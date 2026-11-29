@@ -31,7 +31,7 @@ everything multi-tenant.
 |---|---|---|---|
 | [Identity](modules/identity/README.md) | `identity` | 1 | built |
 | [Audit](modules/audit/README.md) | `audit` | 1 | planned |
-| [Notifications](modules/notifications/README.md) | `notifications` | 1 | planned |
+| [Notifications](modules/notifications/README.md) | `notifications` | 1 | docs written |
 | [Media](modules/media/README.md) | `media` | 1 | planned |
 | [Catalog](modules/catalog/README.md) (destinations, tours, festivals) | `catalog` | 1 | planned |
 | [Content](modules/content/README.md) (pages, guides, stories, redirects, site settings) | `content` | 1 / 3 | planned |
