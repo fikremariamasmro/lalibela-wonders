@@ -1,0 +1,21 @@
+{
+  "chrome": {
+    "skip": "Aller au contenu",
+    "tours": "Circuits",
+    "shop": "Boutique",
+    "stories": "Récits",
+    "contact": "Contact",
+    "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Éthiopie",
+    "language": "Langue"
+  },
+  "meta": {
+    "title": "Récits Lalibela Wonders | Histoire, fêtes et guides de voyage",
+    "description": "Récits, films et guides sur les églises de Lalibela, ses fêtes et le voyage dans le nord de l'Éthiopie."
+  },
+  "home": {
+    "title": "Récits de Lalibela",
+    "lead": "Films, guides et l'histoire derrière les églises, racontés par ceux qui vivent ici.",
+    "cta": "Nos circuits",
+    "secondary": "Voir la boutique"
+  }
+}

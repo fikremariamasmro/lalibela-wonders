@@ -1,0 +1,21 @@
+{
+  "chrome": {
+    "skip": "Skip to content",
+    "tours": "Tours",
+    "shop": "Shop",
+    "stories": "Stories",
+    "contact": "Contact",
+    "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Ethiopia",
+    "language": "Language"
+  },
+  "meta": {
+    "title": "Lalibela Wonders Admin",
+    "description": "Staff administration for Lalibela Wonders."
+  },
+  "home": {
+    "title": "Lalibela Wonders admin",
+    "lead": "Sign-in arrives with the Identity module.",
+    "cta": "Open the tours site",
+    "secondary": "Open the shop"
+  }
+}

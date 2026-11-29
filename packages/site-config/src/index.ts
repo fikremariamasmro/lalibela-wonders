@@ -1,0 +1,64 @@
+/**
+ * Where each app lives in this deployment, and the languages the public apps speak. Read on the
+ * server at request time (never baked into a bundle), so one image serves test and production.
+ * See docs/standards/environments.md.
+ */
+
+export const LOCALES = ["en", "de", "fr"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "en";
+
+export const isLocale = (value: string | undefined): value is Locale => (LOCALES as readonly string[]).includes(value ?? "");
+
+/** BCP 47 tags for hreflang and Open Graph. */
+export const LOCALE_TAGS: Record<Locale, { hreflang: string; og: string; name: string }> = {
+  en: { hreflang: "en", og: "en_US", name: "English" },
+  de: { hreflang: "de", og: "de_DE", name: "Deutsch" },
+  fr: { hreflang: "fr", og: "fr_FR", name: "Français" },
+};
+
+export type AppName = "web" | "shop" | "media" | "admin";
+
+const URL_KEYS: Record<AppName, string> = {
+  web: "WEB_PUBLIC_URL",
+  shop: "SHOP_PUBLIC_URL",
+  media: "MEDIA_PUBLIC_URL",
+  admin: "ADMIN_PUBLIC_URL",
+};
+
+/** The local development addresses (docs/standards/environments.md#hosts-and-ports). */
+const LOCAL_URLS: Record<AppName, string> = {
+  web: "http://localhost:7203",
+  shop: "http://localhost:7204",
+  media: "http://localhost:7205",
+  admin: "http://localhost:7206",
+};
+
+/** An app's public origin in this deployment, without a trailing slash. */
+export function publicUrl(app: AppName): string {
+  const value = process.env[URL_KEYS[app]]?.trim();
+  return (value && /^https?:\/\//.test(value) ? value : LOCAL_URLS[app]).replace(/\/+$/, "");
+}
+
+/** An absolute link into another (or the same) app, in a language. Cross-app links are always absolute. */
+export function appUrl(app: AppName, locale: Locale, path = ""): string {
+  const clean = path === "" || path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
+  return `${publicUrl(app)}/${locale}${clean}`;
+}
+
+/** The API, as the apps' servers reach it (inside Docker: http://api:8080). */
+export function apiUrl(): string {
+  return (process.env.LW_API_URL?.trim() || "http://localhost:7202").replace(/\/+$/, "");
+}
+
+/** The language-choice cookie, shared by every app of the deployment. */
+export const LANG_COOKIE = "lw_lang";
+
+/** The parent domain the shared cookies (language, consent) are set on, e.g. ".lalibelawonderstours.com"; none locally. */
+export function sharedCookieDomain(): string | undefined {
+  const value = process.env.COOKIE_DOMAIN?.trim();
+  return value && /^\.?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(value) ? value : undefined;
+}
+
+/** The organisation's identity, the same on every app and in every JSON-LD block (ADR 0006). */
+export const ORGANIZATION_ID_PATH = "/#organization";

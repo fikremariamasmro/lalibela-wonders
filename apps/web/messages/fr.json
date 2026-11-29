@@ -1,0 +1,21 @@
+{
+  "chrome": {
+    "skip": "Aller au contenu",
+    "tours": "Circuits",
+    "shop": "Boutique",
+    "stories": "Récits",
+    "contact": "Contact",
+    "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Éthiopie",
+    "language": "Langue"
+  },
+  "meta": {
+    "title": "Lalibela Wonders Tours | Guides locaux à Lalibela, Éthiopie",
+    "description": "Circuits privés des églises rupestres de Lalibela et du nord de l'Éthiopie avec un guide local agréé."
+  },
+  "home": {
+    "title": "Découvrez les merveilles de Lalibela",
+    "lead": "Parcourez des églises taillées dans la roche avec un guide qui a grandi à leurs côtés.",
+    "cta": "Voir la boutique",
+    "secondary": "Lire nos récits"
+  }
+}

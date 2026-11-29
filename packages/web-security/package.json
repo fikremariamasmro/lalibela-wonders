@@ -1,0 +1,23 @@
+{
+  "name": "@lalibela/web-security",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.cjs",
+  "types": "./src/index.d.cts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.cts",
+      "default": "./src/index.cjs"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "node --check src/index.cjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  }
+}

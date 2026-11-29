@@ -1,0 +1,58 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { correlationId, isCrossSiteRequest, nonceRequestHeaders } from "@lalibela/web-security";
+import { DEFAULT_LOCALE, LANG_COOKIE, sharedCookieDomain, type Locale } from "./index";
+
+export interface LocaleProxyOptions {
+  locales: readonly Locale[];
+  /** Admin: a per-request nonce policy set here. Public apps: their static policy comes from next.config. */
+  nonce?: boolean;
+}
+
+/** The language a visitor arrives in: the one they chose before, else their browser's, else English. */
+function preferredLocale(request: NextRequest, locales: readonly Locale[]): Locale {
+  const chosen = request.cookies.get(LANG_COOKIE)?.value;
+  if (chosen && (locales as readonly string[]).includes(chosen)) return chosen as Locale;
+  for (const part of (request.headers.get("accept-language") ?? "").split(",")) {
+    const tag = part.split(";")[0].trim().slice(0, 2).toLowerCase();
+    if ((locales as readonly string[]).includes(tag)) return tag as Locale;
+  }
+  return locales.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : locales[0];
+}
+
+/**
+ * Every app's request proxy: refuses cross-site form posts, sends a visitor without a language in
+ * the address to their language's page, remembers the language on the shared cookie, and passes a
+ * correlation ID on. With `nonce`, it also sets the per-request Content Security Policy.
+ */
+export function createLocaleProxy(options: LocaleProxyOptions) {
+  return function proxy(request: NextRequest) {
+    if (isCrossSiteRequest(request)) return NextResponse.json({ success: false, message: "Cross-site request refused." }, { status: 403 });
+
+    const { pathname } = request.nextUrl;
+    const first = pathname.split("/")[1];
+    const isRoute = pathname.startsWith("/api/") || pathname === "/health" || pathname.includes(".");
+    const hasLocale = (options.locales as readonly string[]).includes(first);
+    if (!isRoute && !hasLocale) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${preferredLocale(request, options.locales)}${pathname === "/" ? "" : pathname}`;
+      return NextResponse.redirect(url, 307);
+    }
+
+    let response: NextResponse;
+    if (options.nonce) {
+      const { headers, csp, correlationId: id } = nonceRequestHeaders(request.headers);
+      response = NextResponse.next({ request: { headers } });
+      response.headers.set("Content-Security-Policy", csp);
+      response.headers.set("X-Correlation-Id", id);
+    } else {
+      const headers = new Headers(request.headers);
+      const id = correlationId(request.headers);
+      headers.set("x-correlation-id", id);
+      response = NextResponse.next({ request: { headers } });
+      response.headers.set("X-Correlation-Id", id);
+    }
+    if (hasLocale && request.cookies.get(LANG_COOKIE)?.value !== first)
+      response.cookies.set(LANG_COOKIE, first, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, domain: sharedCookieDomain() });
+    return response;
+  };
+}

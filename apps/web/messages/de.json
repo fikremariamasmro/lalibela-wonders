@@ -1,0 +1,21 @@
+{
+  "chrome": {
+    "skip": "Zum Inhalt springen",
+    "tours": "Reisen",
+    "shop": "Shop",
+    "stories": "Geschichten",
+    "contact": "Kontakt",
+    "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Äthiopien",
+    "language": "Sprache"
+  },
+  "meta": {
+    "title": "Lalibela Wonders Tours | Lokale Guides in Lalibela, Äthiopien",
+    "description": "Private Touren zu den Felsenkirchen von Lalibela und durch Nordäthiopien mit einem lizenzierten lokalen Guide."
+  },
+  "home": {
+    "title": "Entdecken Sie die Wunder von Lalibela",
+    "lead": "Gehen Sie durch Kirchen, die aus dem Fels gehauen wurden, mit einem Guide, der neben ihnen aufgewachsen ist.",
+    "cta": "Zum Shop",
+    "secondary": "Unsere Geschichten"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "chrome": {
+    "skip": "Zum Inhalt springen",
+    "tours": "Reisen",
+    "shop": "Shop",
+    "stories": "Geschichten",
+    "contact": "Kontakt",
+    "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Äthiopien",
+    "language": "Sprache"
+  },
+  "meta": {
+    "title": "Lalibela Wonders Geschichten | Geschichte, Feste und Reiseführer",
+    "description": "Geschichten, Filme und Reiseführer über die Kirchen von Lalibela, seine Feste und Reisen in Nordäthiopien."
+  },
+  "home": {
+    "title": "Geschichten aus Lalibela",
+    "lead": "Filme, Reiseführer und die Geschichte hinter den Kirchen, erzählt von den Menschen, die hier leben.",
+    "cta": "Unsere Reisen",
+    "secondary": "Zum Shop"
+  }
+}

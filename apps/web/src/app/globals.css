@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@lalibela/ui/tokens.css";
+@source "../../../../packages/ui/src";
+
+@theme {
+  --color-primary: var(--lw-primary);
+  --color-secondary: var(--lw-secondary);
+  --color-accent: var(--lw-accent);
+  --color-highlight: var(--lw-highlight);
+  --color-ink: var(--lw-ink);
+  --color-canvas: var(--lw-canvas);
+  --font-heading: var(--lw-font-heading);
+  --font-body: var(--lw-font-body);
+}
+
+html { font-size: var(--lw-text-base); }
+body { margin: 0; font-family: var(--font-body); color: var(--lw-ink); background: var(--lw-canvas); }
+h1, h2, h3 { font-family: var(--font-heading); color: var(--lw-primary-strong); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lw-accent); outline-offset: 2px; }
+
+.lw-skip { position: absolute; left: -9999px; }
+.lw-skip:focus { left: 1rem; top: 1rem; background: var(--lw-surface); padding: 0.5rem 1rem; }
+.lw-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--lw-border); background: var(--lw-surface); }
+.lw-brand { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; text-decoration: none; color: var(--lw-primary); }
+.lw-header ul, .lw-footer ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.lw-header a:not(.lw-brand), .lw-footer a { display: inline-flex; align-items: center; min-height: var(--lw-touch); text-decoration: none; }
+.lw-header a[aria-current="page"] { color: var(--lw-primary); font-weight: 700; }
+.lw-hero { max-width: 48rem; margin: 0 auto; padding: clamp(3rem, 10vw, 7rem) clamp(1rem, 4vw, 3rem); }
+.lw-hero h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; margin: 0 0 1rem; }
+.lw-hero p { font-size: 1.125rem; line-height: 1.6; color: var(--lw-ink-muted); }
+.lw-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.lw-button { display: inline-flex; align-items: center; min-height: var(--lw-touch); padding: 0 1.5rem; border-radius: 999px; background: var(--lw-accent); color: var(--lw-ink); font-weight: 700; text-decoration: none; }
+.lw-button-quiet { background: transparent; border: 2px solid var(--lw-primary); color: var(--lw-primary); }
+.lw-footer { padding: 2rem clamp(1rem, 4vw, 3rem); border-top: 1px solid var(--lw-border); color: var(--lw-ink-muted); }

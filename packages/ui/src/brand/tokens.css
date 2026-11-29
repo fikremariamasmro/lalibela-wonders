@@ -1,0 +1,34 @@
+/* Lalibela Wonders brand tokens: the source of truth for every app (docs/standards/ui-design-system.md).
+   Apps map these into Tailwind with @theme. Never use raw hex values in components. */
+:root {
+  --lw-primary: #6b4f3a;        /* earth brown */
+  --lw-primary-strong: #4f3a2a;
+  --lw-secondary: #e6c9a8;      /* warm sand */
+  --lw-secondary-soft: #f5ebdf;
+  --lw-accent: #e0a106;         /* golden sun: CTAs, text on it is ink */
+  --lw-highlight: #d62828;      /* cultural red: urgency and festival badges, never body text */
+  --lw-ink: #1a1a1a;
+  --lw-ink-muted: #5c5148;
+  --lw-surface: #ffffff;
+  --lw-canvas: #fdfbf7;
+  --lw-border: #e8ddd0;
+
+  --lw-success: #2f7d4f;
+  --lw-warning: #b45309;
+  --lw-danger: #b42318;
+  --lw-info: #1d5fa8;
+  --lw-test: #b45309;
+  --lw-dev: #6d28d9;
+
+  --lw-font-heading: "Playfair Display Variable", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --lw-font-body: "Open Sans Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+
+  --lw-radius-sm: 8px;
+  --lw-radius: 14px;
+  --lw-radius-lg: 24px;
+  --lw-shadow: 0 8px 30px rgb(26 26 26 / 0.08);
+
+  /* Phone minimums: readable text and comfortable touch targets. */
+  --lw-text-base: 16px;
+  --lw-touch: 44px;
+}

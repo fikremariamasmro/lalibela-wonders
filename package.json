@@ -1,0 +1,20 @@
+{
+  "name": "lalibela-wonders",
+  "private": true,
+  "packageManager": "pnpm@11.4.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @lalibela/web dev",
+    "dev:shop": "pnpm --filter @lalibela/shop dev",
+    "dev:media": "pnpm --filter @lalibela/media dev",
+    "dev:admin": "pnpm --filter @lalibela/admin dev",
+    "build": "pnpm -r --filter \"./apps/*\" build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --filter \"./packages/*\" test",
+    "check:messages": "node scripts/check-messages.mjs",
+    "audit:security": "bash scripts/security-audit.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Pre-approved to run their install scripts (native binaries Next.js genuinely needs); without this
+# a non-interactive install (Docker, CI) fails rather than prompting.
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
