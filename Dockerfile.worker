@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1.7
+# The worker: outbox dispatch, notifications, reminders, feeds. Built from the repo root.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+COPY api/global.json api/Directory.Build.props api/LalibelaWonders.slnx ./api/
+COPY api/src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj api/src/LalibelaWonders.Shared/
+COPY api/src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj api/src/LalibelaWonders.Worker/
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
+    dotnet restore api/src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj -r linux-musl-x64
+
+COPY api/ api/
+ARG GIT_SHA=unknown
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
+    dotnet publish api/src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj -c Release -r linux-musl-x64 --self-contained false --no-restore -o /app/publish \
+    && echo "$GIT_SHA" > /app/publish/git-sha.txt
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+RUN apk add --no-cache wget krb5-libs
+WORKDIR /app
+COPY --from=build /app/publish .
+RUN mkdir -p /app/dp-keys && chown app:app /app/dp-keys
+USER app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
+    CMD wget -qO- http://localhost:8080/health || exit 1
+ENTRYPOINT ["dotnet", "LalibelaWonders.Worker.dll"]

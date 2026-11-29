@@ -1,0 +1,134 @@
+# Test and production stack (docs/standards/environments.md, docs/standards/docker-and-deployment.md).
+# Images come from GitHub Container Registry, built and tested by .github/workflows/ci.yml;
+# .github/workflows/deploy.yml writes .env from the environment's ENV_FILE secret and runs
+# scripts/deploy/deploy.sh. The same file serves test and production: only .env differs.
+# Every port is on BIND_ADDRESS (127.0.0.1), in the 65xx range, clear of BranaPay's 64xx;
+# nginx on the server terminates TLS for each host name.
+
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Production
+  LW_ENVIRONMENT: ${LW_ENVIRONMENT:?LW_ENVIRONMENT is required (test or production)}
+  ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+  DataProtection__KeyPath: /app/dp-keys
+  Email__Smtp__Host: ${EMAIL_SMTP_HOST:-smtp.zoho.com}
+  Email__Smtp__Port: ${EMAIL_SMTP_PORT:-587}
+  Email__Smtp__StartTls: ${EMAIL_SMTP_STARTTLS:-true}
+  Email__Smtp__Username: ${EMAIL_SMTP_USERNAME}
+  Email__Smtp__Password: ${EMAIL_SMTP_PASSWORD}
+  Email__FromAddress: ${EMAIL_FROM_ADDRESS}
+  Email__FromName: ${EMAIL_FROM_NAME:-Lalibela Wonders}
+  Email__MaxPerMinute: ${EMAIL_MAX_PER_MINUTE:-10}
+  Email__MaxPerDay: ${EMAIL_MAX_PER_DAY:-300}
+  Email__DevelopmentRecipient: ${EMAIL_DEV_RECIPIENT:-}
+  SeedMode: ${SEED_MODE:-System}
+
+x-web-env: &web-env
+  LW_ENVIRONMENT: ${LW_ENVIRONMENT}
+  LW_API_URL: http://api:8080
+  WEB_PUBLIC_URL: ${WEB_PUBLIC_URL}
+  SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL}
+  MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL}
+  ADMIN_PUBLIC_URL: ${ADMIN_PUBLIC_URL}
+  COOKIE_DOMAIN: ${COOKIE_DOMAIN}
+
+x-web: &web
+  restart: always
+  depends_on:
+    api:
+      condition: service_healthy
+  environment: *web-env
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 20s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Only the server itself (backups, an SSH tunnel) reaches the database.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-6501}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Run once per deploy, before the new API starts (scripts/deploy/deploy.sh).
+  migrator:
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/migrator:${IMAGE_TAG:-latest}
+    profiles: ["migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+
+  api:
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/api:${IMAGE_TAG:-latest}
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *dotnet-env
+      Jwt__SigningKey: ${JWT_SIGNING_KEY}
+      Bootstrap__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL}
+      Bootstrap__Admin__Password: ${BOOTSTRAP_ADMIN_PASSWORD}
+      AllowedOrigins__0: ${WEB_PUBLIC_URL}
+      AllowedOrigins__1: ${SHOP_PUBLIC_URL}
+      AllowedOrigins__2: ${MEDIA_PUBLIC_URL}
+      AllowedOrigins__3: ${ADMIN_PUBLIC_URL}
+      # The reverse proxy and the web apps name the client in X-Forwarded-For; believed only from here.
+      ReverseProxy__KnownNetworks__0: ${API_TRUSTED_PROXY_NETWORK:-172.16.0.0/12}
+      ReverseProxy__KnownProxies__0: ${API_TRUSTED_PROXY:-127.0.0.1}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-6502}:8080"
+    volumes:
+      - dp_keys:/app/dp-keys
+
+  worker:
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/worker:${IMAGE_TAG:-latest}
+    restart: always
+    depends_on:
+      api:
+        condition: service_healthy
+    environment: *dotnet-env
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-6507}:8080"
+    volumes:
+      - dp_keys:/app/dp-keys
+
+  web:
+    <<: *web
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/web:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-6503}:3000"]
+
+  shop:
+    <<: *web
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/shop:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${SHOP_PORT:-6504}:3000"]
+
+  media:
+    <<: *web
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/media:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT:-6505}:3000"]
+
+  admin:
+    <<: *web
+    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/admin:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-6506}:3000"]
+
+volumes:
+  postgres_data:
+  dp_keys:

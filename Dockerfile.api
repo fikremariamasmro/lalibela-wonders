@@ -1,0 +1,54 @@
+# syntax=docker/dockerfile:1.7
+# The API, and (target "migrator") its EF Core migration bundle. Built from the repo root.
+#   docker build -f Dockerfile.api -t lw-api .
+#   docker build -f Dockerfile.api --target migrator -t lw-migrator .
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+
+# Project files first, so the restore layer is reused until a dependency changes. The NuGet cache
+# is shared with the worker build and locked, so two parallel restores never write the same file.
+COPY api/global.json api/Directory.Build.props api/LalibelaWonders.slnx ./api/
+COPY api/.config/dotnet-tools.json ./api/.config/
+COPY api/src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj api/src/LalibelaWonders.Shared/
+COPY api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj api/src/LalibelaWonders.ApiHost/
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
+    dotnet restore api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj -r linux-musl-x64
+
+COPY api/ api/
+ARG GIT_SHA=unknown
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
+    dotnet publish api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj -c Release -r linux-musl-x64 --self-contained false --no-restore -o /app/publish \
+    && echo "$GIT_SHA" > /app/publish/git-sha.txt
+
+# The migration bundle: one self-contained executable that applies pending migrations and exits.
+FROM build AS bundle
+RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
+    cd api && dotnet tool restore \
+    && dotnet ef migrations bundle --project src/LalibelaWonders.ApiHost --context AppDbContext \
+       -r linux-musl-x64 --self-contained --configuration Release -o /app/efbundle --force
+
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-alpine AS migrator
+# The base image already has the non-root "app" user; krb5-libs quiets Npgsql's GSSAPI probe.
+RUN apk add --no-cache krb5-libs
+WORKDIR /app
+COPY --from=bundle /app/efbundle ./efbundle
+USER app
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+# Reads the connection string from ConnectionStrings__Postgres.
+ENTRYPOINT ["sh", "-c", "exec ./efbundle --connection \"$ConnectionStrings__Postgres\""]
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+# wget for the health check; krb5-libs so Npgsql's GSSAPI probe doesn't log a missing library on every connection.
+RUN apk add --no-cache wget krb5-libs
+WORKDIR /app
+COPY --from=build /app/publish .
+# Created and owned here, so a named volume mounted at this path starts writable by the non-root user.
+RUN mkdir -p /app/dp-keys && chown app:app /app/dp-keys
+USER app
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
+    CMD wget -qO- http://localhost:8080/health || exit 1
+ENTRYPOINT ["dotnet", "LalibelaWonders.ApiHost.dll"]

@@ -1,0 +1,55 @@
+# syntax=docker/dockerfile:1.7
+# Every Next.js app (web, shop, media, admin), chosen with --build-arg APP=<app>. Built from the
+# repo root so pnpm can link the workspace packages into the app. Adapted from BranaPay:
+# - deps: packages fetched from the lockfile alone, so this stage is shared by all four apps and
+#   changes only when pnpm-lock.yaml does;
+# - the pnpm store and Next.js's build cache are cache mounts, so rebuilds fetch and compile only
+#   what changed;
+# - output "standalone" ships only what the running app needs.
+# Images carry no deployment settings: URLs and LW_ENVIRONMENT are read at run time.
+
+ARG NODE_IMAGE=node:22.14.0-alpine
+
+FROM ${NODE_IMAGE} AS base
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json /tmp/package.json
+RUN corepack enable && corepack prepare "$(node -p "require('/tmp/package.json').packageManager")" --activate
+WORKDIR /repo
+
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm config set store-dir /pnpm/store \
+    && pnpm config set fetch-retries 5 && pnpm config set fetch-timeout 300000 \
+    && pnpm fetch --frozen-lockfile
+
+FROM deps AS build
+COPY package.json ./
+COPY apps apps
+COPY packages packages
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --offline
+ARG APP
+RUN test -n "$APP" || (echo "Set --build-arg APP=web|shop|media|admin" >&2; exit 1)
+RUN --mount=type=cache,id=next-cache-${APP},target=/repo/apps/${APP}/.next/cache \
+    pnpm --filter "@lalibela/${APP}" build
+
+FROM ${NODE_IMAGE} AS runtime
+ARG APP
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    APP=${APP}
+RUN apk add --no-cache wget && addgroup -S app && adduser -S app -G app
+COPY --from=build --chown=app:app /repo/apps/${APP}/.next/standalone ./
+COPY --from=build --chown=app:app /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
+COPY --from=build --chown=app:app /repo/apps/${APP}/public ./apps/${APP}/public
+USER app
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 \
+    CMD wget -qO- "http://localhost:3000/health" || exit 1
+CMD ["sh", "-c", "exec node apps/${APP}/server.js"]

@@ -1,0 +1,128 @@
+# Local development stack (docs/standards/environments.md). `cp .env.example .env && docker compose up --build`.
+# Every port is on 127.0.0.1 and in the 72xx range, so it runs beside a local BranaPay stack.
+# Email never leaves the machine: the API and worker send to Mailpit, read at http://localhost:7225.
+# To run an app or the API on the host instead (pnpm dev, dotnet watch), start only the services
+# it needs: `docker compose up postgres mailpit`.
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Development
+  LW_ENVIRONMENT: ${LW_ENVIRONMENT:-development}
+  ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-lalibela_dev};Username=${POSTGRES_USER:-lalibela};Password=${POSTGRES_PASSWORD:-lalibela_dev_only}"
+  DataProtection__KeyPath: /app/dp-keys
+  Email__Smtp__Host: mailpit
+  Email__Smtp__Port: "1025"
+  Email__Smtp__StartTls: "false"
+  Email__FromAddress: ${EMAIL_FROM_ADDRESS:-no-reply@lalibelawonderstours.local}
+  Email__FromName: ${EMAIL_FROM_NAME:-Lalibela Wonders (DEV)}
+  SeedMode: ${SEED_MODE:-Demo}
+
+x-web-env: &web-env
+  LW_ENVIRONMENT: ${LW_ENVIRONMENT:-development}
+  LW_API_URL: http://api:8080
+  WEB_PUBLIC_URL: ${WEB_PUBLIC_URL:-http://localhost:7203}
+  SHOP_PUBLIC_URL: ${SHOP_PUBLIC_URL:-http://localhost:7204}
+  MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL:-http://localhost:7205}
+  ADMIN_PUBLIC_URL: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
+  COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+
+x-web: &web
+  depends_on:
+    api:
+      condition: service_healthy
+  environment: *web-env
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 20s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lalibela_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-lalibela}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lalibela_dev_only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-7201}:5432"
+    volumes:
+      - postgres_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lalibela} -d ${POSTGRES_DB:-lalibela_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The local mailbox (the same image BranaPay uses). SMTP on 1025, inbox at http://localhost:7225.
+  mailpit:
+    image: axllent/mailpit:v1.31.5
+    environment:
+      MP_MAX_MESSAGES: "2000"
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-7225}:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+      target: runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      <<: *dotnet-env
+      # Development only: the API applies pending migrations as it starts. Test and production run the migration bundle.
+      Database__MigrateOnStartup: "true"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-lalibela-local-signing-key-dev_only-0123456789}
+      Bootstrap__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL:-admin@lalibelawonderstours.local}
+      Bootstrap__Admin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:-Lalibela-Dev-2026!}
+      AllowedOrigins__0: ${WEB_PUBLIC_URL:-http://localhost:7203}
+      AllowedOrigins__1: ${SHOP_PUBLIC_URL:-http://localhost:7204}
+      AllowedOrigins__2: ${MEDIA_PUBLIC_URL:-http://localhost:7205}
+      AllowedOrigins__3: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
+      ReverseProxy__KnownNetworks__0: 172.16.0.0/12
+    ports:
+      - "127.0.0.1:${API_PORT:-7202}:8080"
+    volumes:
+      - dp_keys_dev:/app/dp-keys
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    depends_on:
+      api:
+        condition: service_healthy
+    environment: *dotnet-env
+    ports:
+      - "127.0.0.1:${WORKER_PORT:-7207}:8080"
+    volumes:
+      - dp_keys_dev:/app/dp-keys
+
+  web:
+    <<: *web
+    build: { context: ., dockerfile: Dockerfile.web, args: { APP: web } }
+    ports: ["127.0.0.1:${WEB_PORT:-7203}:3000"]
+
+  shop:
+    <<: *web
+    build: { context: ., dockerfile: Dockerfile.web, args: { APP: shop } }
+    ports: ["127.0.0.1:${SHOP_PORT:-7204}:3000"]
+
+  media:
+    <<: *web
+    build: { context: ., dockerfile: Dockerfile.web, args: { APP: media } }
+    ports: ["127.0.0.1:${MEDIA_PORT:-7205}:3000"]
+
+  admin:
+    <<: *web
+    build: { context: ., dockerfile: Dockerfile.web, args: { APP: admin } }
+    ports: ["127.0.0.1:${ADMIN_PORT:-7206}:3000"]
+
+volumes:
+  postgres_dev:
+  dp_keys_dev:
