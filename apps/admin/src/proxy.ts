@@ -1,7 +1,20 @@
+import type { NextRequest } from "next/server";
 import { createLocaleProxy } from "@lalibela/site-config/proxy";
+import { applyToRequest, applyToResponse, refreshIfDue } from "@/lib/session-refresh";
 
-/** Language routing, cross-site refusal and the per-request nonce policy for the admin app. */
-export const proxy = createLocaleProxy({ locales: ["en"], nonce: true });
+const localeProxy = createLocaleProxy({ locales: ["en"], nonce: true });
+
+/**
+ * Language routing, cross-site refusal and the per-request nonce policy, plus the session: when the
+ * access token is about to expire it is refreshed here, before any page renders.
+ */
+export async function proxy(request: NextRequest) {
+  const outcome = request.nextUrl.pathname.startsWith("/api/session/") ? null : await refreshIfDue(request);
+  applyToRequest(request, outcome);
+  const response = localeProxy(request);
+  applyToResponse(response, outcome);
+  return response;
+}
 
 // Every page and route except build assets and static files. Next.js reads this statically.
 export const config = {

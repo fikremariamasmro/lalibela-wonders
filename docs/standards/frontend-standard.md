@@ -41,6 +41,11 @@ from `packages/ui`; every cross-app link is built from `packages/site-config`.
 - The admin renders per request (`connection()`), with the nonce from `proxy.ts`.
 - Interface text comes through `next-intl` without its middleware: `src/i18n/request.ts` loads
   `messages/<locale>.json` and each layout and page calls `setRequestLocale(locale)`.
+- **Admin session** (BranaPay portal pattern): the admin's server holds the tokens in httpOnly
+  cookies and is the only API client. Pages read the signed-in user with `requireMe()`
+  (`src/lib/session.ts`, cached per request); browser actions go to the admin's own route handlers
+  (`src/app/api/*`), which accept only the fields they expect (`pick`) and forward with
+  `apiFetch`; `proxy.ts` refreshes the session before rendering. Tokens never reach browser script.
 - Packages are `@lalibela/ui`, `@lalibela/site-config`, `@lalibela/web-security` (more as they land);
   apps consume their TypeScript source through `transpilePackages`.
 

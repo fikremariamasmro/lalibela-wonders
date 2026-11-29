@@ -15,7 +15,7 @@
 ## Refresh and sign out
 1. The admin server refreshes shortly before the access token expires: `POST /refresh` with the refresh token.
 2. Valid and unused: it is marked used and a new one in the same family is returned.
-3. Already used: the family is revoked, `identity.session_revoked_reuse` is staged, and the response is 401. The admin sends the user to sign in.
+3. Already used within the last 30 seconds: 409 `already_refreshed`, nothing revoked (a parallel request from the same device won). Used longer ago: the family is revoked, `identity.session_revoked_reuse` is staged, and the response is 401. The admin sends the user to sign in.
 4. Sign-out revokes the family. Signing a device out from "My sessions" does the same for another family.
 
 ## Invite a staff member

@@ -27,7 +27,7 @@ Out of scope:
 - Public surface: none
 - Postgres schema: `identity`
 - Owner: tech lead
-- Status: docs in review (Phase 1.1)
+- Status: built (Phase 1.1): API, admin sign-in, account and team screens
 
 ## Module Rules
 - References only `LalibelaWonders.Shared`; other modules learn who the caller is from the

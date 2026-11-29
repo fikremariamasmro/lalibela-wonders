@@ -4,6 +4,13 @@ All endpoints follow [API Standards](../../api/api-standards.md). The admin app 
 its server: it keeps the tokens in httpOnly, Secure, SameSite=Lax cookies on the `admin.` host
 and sends `Authorization: Bearer <access token>` to the API. Browsers never hold the tokens in script.
 
+## Admin app surface
+The admin's server is the only API client for these routes. Its browser-facing route handlers
+(`apps/admin/src/app/api/session/*`, `account/*`, `team/*`) forward to the endpoints below and
+keep the tokens in the cookies `lw_admin_at` (access), `lw_admin_rt` (refresh) and `lw_admin_exp`
+(access expiry): httpOnly, SameSite=Lax, Secure over HTTPS, host-only on `admin.`. Its `proxy.ts`
+refreshes when the access token has under 2 minutes left.
+
 ## Route Groups
 - Sign-in and account recovery (anonymous, rate limited `sign-in`): `/api/v1/identity`
 - Own account (authenticated): `/api/v1/identity/me`
@@ -17,7 +24,7 @@ and sends `Authorization: Bearer <access token>` to the API. Browsers never hold
 | POST | `/sign-in/two-factor` | Public, `sign-in` limit | `challenge` + `code` (or `recoveryCode`) → tokens |
 | POST | `/two-factor/enroll` | Public, `sign-in` limit | `challenge` (enroll) → `{ secret, otpauthUri }` for the authenticator app |
 | POST | `/two-factor/enroll/confirm` | Public, `sign-in` limit | `challenge` + first `code` → tokens + 10 recovery codes (shown once) |
-| POST | `/refresh` | Public (the refresh token is the credential) | Rotate: old refresh token → new tokens; reuse revokes the session |
+| POST | `/refresh` | Public (the refresh token is the credential) | Rotate: old refresh token → new tokens; reuse within 30 s → 409 `already_refreshed`; later reuse revokes the session |
 | POST | `/sign-out` | Public (refresh token) | Revoke this device session |
 | POST | `/password-reset` | Public, `sign-in` limit | Email → always 202; emails a link if the account exists and is active |
 | POST | `/password-reset/complete` | Public, `sign-in` limit | Token + new password; signs every device out |

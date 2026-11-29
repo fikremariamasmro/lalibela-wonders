@@ -15,6 +15,9 @@ public sealed class IdentityOptions
     public TimeSpan PasswordResetLifetime { get; init; } = TimeSpan.FromMinutes(30);
     public TimeSpan ChallengeLifetime { get; init; } = TimeSpan.FromMinutes(5);
     public TimeSpan NewDeviceWindow { get; init; } = TimeSpan.FromDays(30);
+
+    /// <summary>A rotated refresh token presented again this soon is a parallel request from the same device, not a copy.</summary>
+    public TimeSpan RefreshReuseGrace { get; init; } = TimeSpan.FromSeconds(30);
     public string AdminPublicUrl { get; init; } = "http://localhost:7206";
     public string? BootstrapEmail { get; init; }
     public string? BootstrapPassword { get; init; }

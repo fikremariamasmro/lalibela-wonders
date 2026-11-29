@@ -90,7 +90,8 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] `api/` skeleton: ApiHost, Shared (`IModule`, `ApiEnvelope`, `ModuleDbContext`, `AppDbContext`, outbox, audit, correlation, exception handler, startup secrets check), Worker
 - [x] Architecture tests: module, host, sender and provider boundaries
 - [ ] Architecture tests per module as modules land: CQRS conventions, data ownership, every command audits
-- [ ] Identity module (docs → code): staff login, roles, TOTP 2FA, refresh rotation, bootstrap admin from env
+- [x] Identity module (docs → code): staff sign-in, roles, TOTP 2FA, refresh rotation with reuse detection, invitations, password reset, bootstrap admin; admin sign-in, account and team screens
+- [ ] Identity follow-ups: role editing and recovery-code regeneration screens; Web Push registration (with Notifications)
 - [ ] Audit module (docs → code)
 - [ ] Notifications framework (docs → code): templates, deliveries, dispatcher, Zoho SMTP sender, Mailpit locally, inbox, Web Push sender
 - [x] Packages: `ui` (brand tokens, shared header/footer with cross-app nav, environment badge), `web-security`, `site-config`

@@ -11,6 +11,7 @@ WORKDIR /src
 COPY api/global.json api/Directory.Build.props api/LalibelaWonders.slnx ./api/
 COPY api/.config/dotnet-tools.json ./api/.config/
 COPY api/src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj api/src/LalibelaWonders.Shared/
+COPY api/src/LalibelaWonders.Modules.Identity/LalibelaWonders.Modules.Identity.csproj api/src/LalibelaWonders.Modules.Identity/
 COPY api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj api/src/LalibelaWonders.ApiHost/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet restore api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj -r linux-musl-x64

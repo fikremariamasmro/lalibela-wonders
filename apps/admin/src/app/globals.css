@@ -33,3 +33,45 @@ a { color: inherit; }
 .lw-button { display: inline-flex; align-items: center; min-height: var(--lw-touch); padding: 0 1.5rem; border-radius: 999px; background: var(--lw-accent); color: var(--lw-ink); font-weight: 700; text-decoration: none; }
 .lw-button-quiet { background: transparent; border: 2px solid var(--lw-primary); color: var(--lw-primary); }
 .lw-footer { padding: 2rem clamp(1rem, 4vw, 3rem); border-top: 1px solid var(--lw-border); color: var(--lw-ink-muted); }
+
+/* Admin */
+.lw-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lw-auth { min-height: 100vh; display: grid; place-content: center; gap: 1rem; padding: 1.5rem; }
+.lw-auth .lw-brand { text-align: center; }
+.lw-card { background: var(--lw-surface); border: 1px solid var(--lw-border); border-radius: var(--lw-radius); box-shadow: var(--lw-shadow); padding: clamp(1.25rem, 4vw, 2rem); }
+.lw-auth .lw-card { width: min(28rem, calc(100vw - 3rem)); }
+.lw-page { max-width: 72rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+.lw-stack { display: flex; flex-direction: column; gap: 1rem; }
+.lw-stack > h1, .lw-stack > h2, .lw-stack > p { margin: 0; }
+.lw-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.lw-field label, .lw-fieldset legend { font-weight: 600; }
+.lw-field input { min-height: var(--lw-touch); padding: 0 0.85rem; border: 1px solid var(--lw-border); border-radius: var(--lw-radius-sm); font: inherit; background: var(--lw-surface); }
+.lw-field input[aria-invalid="true"] { border-color: var(--lw-danger); }
+.lw-fieldset { border: 1px solid var(--lw-border); border-radius: var(--lw-radius-sm); padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.lw-check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--lw-touch); }
+.lw-hint { color: var(--lw-ink-muted); font-size: 0.9rem; margin: 0; }
+.lw-error { color: var(--lw-danger); font-size: 0.9rem; margin: 0; }
+.lw-alert { border-radius: var(--lw-radius-sm); padding: 0.75rem 1rem; }
+.lw-alert-error { background: #fdecea; color: var(--lw-danger); }
+.lw-alert-success { background: #e8f5ee; color: var(--lw-success); }
+.lw-alert-info { background: var(--lw-secondary-soft); color: var(--lw-ink); }
+.lw-button { border: 0; cursor: pointer; font: inherit; justify-content: center; }
+.lw-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.lw-button-small { min-height: 36px; padding: 0 0.9rem; font-size: 0.9rem; }
+.lw-button-danger { background: transparent; border: 2px solid var(--lw-danger); color: var(--lw-danger); }
+.lw-link { background: none; border: 0; padding: 0; color: var(--lw-primary); font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--lw-touch); align-self: flex-start; }
+.lw-qr { align-self: center; border-radius: var(--lw-radius-sm); border: 1px solid var(--lw-border); }
+.lw-secret { font-size: 0.95rem; word-break: break-all; }
+.lw-codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+.lw-codes code { display: block; text-align: center; padding: 0.4rem; background: var(--lw-secondary-soft); border-radius: var(--lw-radius-sm); }
+.lw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.lw-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--lw-border); padding-bottom: 0.75rem; }
+.lw-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--lw-secondary-soft); font-size: 0.85rem; font-weight: 600; }
+.lw-badge-active { background: #e8f5ee; color: var(--lw-success); }
+.lw-badge-invited { background: #fff4e0; color: var(--lw-warning); }
+.lw-badge-deactivated { background: #f1f1f1; color: var(--lw-ink-muted); }
+.lw-table-wrap { overflow-x: auto; }
+.lw-table { width: 100%; border-collapse: collapse; background: var(--lw-surface); }
+.lw-table caption { text-align: left; padding: 0.5rem 0; }
+.lw-table th, .lw-table td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--lw-border); vertical-align: top; }
+.lw-row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }

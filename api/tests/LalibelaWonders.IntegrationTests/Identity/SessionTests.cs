@@ -13,7 +13,7 @@ public sealed class SessionTests(ApiFixture api)
         identity.PostAsync("/api/v1/identity/refresh", new { refreshToken = token });
 
     [Fact]
-    public async Task Refreshing_rotates_and_a_reused_token_ends_the_whole_session()
+    public async Task Refreshing_rotates_and_a_parallel_reuse_is_answered_without_revoking()
     {
         var staff = await identity.CreateStaffAsync("Editor");
 
@@ -22,12 +22,26 @@ public sealed class SessionTests(ApiFixture api)
         var rotated = Data(body).GetProperty("refreshToken").GetString()!;
         Assert.NotEqual(staff.RefreshToken, rotated);
 
+        var (parallel, parallelBody) = await Refresh(staff.RefreshToken);
+        Assert.Equal(HttpStatusCode.Conflict, parallel.StatusCode);
+        Assert.Equal("already_refreshed", parallelBody.GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await Refresh(rotated)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_token_reused_after_the_grace_window_ends_the_whole_session()
+    {
+        var staff = await identity.CreateStaffAsync("Editor");
+        var (_, body) = await Refresh(staff.RefreshToken);
+        var rotated = Data(body).GetProperty("refreshToken").GetString()!;
+        await using (var db = api.NewDbContext())
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(db.Database,
+                "UPDATE identity.refresh_tokens SET used_at_utc = used_at_utc - interval '5 minutes' WHERE user_id = {0} AND used_at_utc IS NOT NULL", staff.Id);
+
         var (reuse, reuseBody) = await Refresh(staff.RefreshToken);
         Assert.Equal(HttpStatusCode.Unauthorized, reuse.StatusCode);
         Assert.Equal("session_expired", reuseBody.GetProperty("code").GetString());
-
-        var (afterReuse, _) = await Refresh(rotated);
-        Assert.Equal(HttpStatusCode.Unauthorized, afterReuse.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Refresh(rotated)).Response.StatusCode);
         Assert.NotNull(await identity.LatestFieldsAsync(LalibelaWonders.Modules.Identity.IdentityNotifications.SessionRevokedReuse, staff.Email));
     }
 

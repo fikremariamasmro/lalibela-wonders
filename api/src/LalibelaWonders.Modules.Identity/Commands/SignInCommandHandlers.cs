@@ -137,6 +137,7 @@ internal sealed class SignInCommandHandlers(
 
         var now = clock.GetUtcNow();
         var user = await db.Users.Include(u => u.Roles).FirstAsync(u => u.Id == token.UserId, ct);
+        if (token.UsedAtUtc is not null && now - token.UsedAtUtc.Value <= options.RefreshReuseGrace) return IdentityResults.AlreadyRefreshed();
         if (token.UsedAtUtc is not null)
         {
             // A rotated token came back: it was copied. End that whole device session.

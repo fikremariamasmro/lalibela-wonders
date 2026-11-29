@@ -39,7 +39,7 @@ Every module must:
 0. Docs from template → review.
 1. Entities, configuration, migration.
 2. Handlers (commands with audit and outbox, queries with permission checks).
-3. Endpoints and OpenAPI; regenerate `packages/api-client`.
+3. Endpoints and OpenAPI; regenerate `packages/api-client`. Add the project to `HostModules` and to the restore layer of `Dockerfile.api` (and `Dockerfile.worker` if the worker runs it); `DockerfileTests` fails otherwise.
 4. Unit tests (rules), integration tests (Testcontainers: constraints, migrations, 403s, idempotency), architecture tests.
 5. Admin feature.
 6. Public pages in the owning app (`web`, `shop` or `media`), if any, with the SEO checklist ([SEO and AI](seo-and-ai.md)).

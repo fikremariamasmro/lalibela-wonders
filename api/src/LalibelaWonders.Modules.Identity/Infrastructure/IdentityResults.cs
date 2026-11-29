@@ -19,6 +19,12 @@ internal static class IdentityResults
     public static IResult SessionExpired() =>
         Results.Json(ApiEnvelope.Fail("Your sign-in has expired. Please sign in again.", SessionExpiredCode), statusCode: StatusCodes.Status401Unauthorized);
 
+    public const string AlreadyRefreshedCode = "already_refreshed";
+
+    /// <summary>Another request from the same device refreshed a moment ago: keep the tokens it got.</summary>
+    public static IResult AlreadyRefreshed() =>
+        Results.Json(ApiEnvelope.Fail("This session was just refreshed by another request.", AlreadyRefreshedCode), statusCode: StatusCodes.Status409Conflict);
+
     public static IResult LinkInvalid() =>
         ApiResults.Validation("This link has expired or was already used. Ask for a new one.");
 }
