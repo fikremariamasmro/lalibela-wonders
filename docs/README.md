@@ -30,7 +30,7 @@ everything multi-tenant.
 | Module | Code | Phase | Status |
 |---|---|---|---|
 | [Identity](modules/identity/README.md) | `identity` | 1 | built |
-| [Audit](modules/audit/README.md) | `audit` | 1 | planned |
+| [Audit](modules/audit/README.md) | `audit` | 1 | in-progress |
 | [Notifications](modules/notifications/README.md) | `notifications` | 1 | built |
 | [Media](modules/media/README.md) | `media` | 1 | planned |
 | [Catalog](modules/catalog/README.md) (destinations, tours, festivals) | `catalog` | 1 | planned |

@@ -19,3 +19,14 @@ goes wrong we must know who changed what, when, and which request caused it.
 ## Consequences
 - Handlers can't "forget" auditing: an architecture or integration test checks that each command
   handler writes one.
+
+## Revision 2026-11-29: action catalogue and enforcement
+- Each module declares its action codes in an `IAuditActionCatalog` (Shared): code, description and
+  outcome (`Success`, `Change`, `Warning`, `Critical`). The admin shows the log in words and filters it
+  by outcome from these declarations. BranaPay guesses the outcome from the action's last word; declaring
+  it is clearer, and a test catches a code nobody declared.
+- The check named above is an architecture test that reads the command handlers' source. Each public
+  method audits, directly or through a private helper of its class, or carries `[NotAudited("why")]`.
+  A second test keeps `Audit` and `SaveChanges` out of query handlers.
+- Actor names are read from Identity through `IStaffNames` (Shared) when the log is shown, so the log
+  stores ids only.

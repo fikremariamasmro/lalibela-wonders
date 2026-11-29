@@ -19,7 +19,7 @@ Every module must:
 4. **Authorize in every handler, queries included.** Staff endpoints check the permission code
    (`caller.HasPermission(...)`); verify the 403 path with a test before calling a handler done.
    Public handlers state why they are public in `api-reference.md`.
-5. **Audit** every state-changing action with `db.Audit(...)` in the same `SaveChangesAsync`.
+5. **Audit** every state-changing action with `db.Audit(...)` in the same `SaveChangesAsync`. Action codes are constants in `<Module>AuditActions` and declared, with a description and an outcome, in the module's `IAuditActionCatalog`. A public command method that saves nothing worth auditing says why with `[NotAudited("…")]`. Architecture tests check all three ([Audit domain model](../modules/audit/domain-model.md#business-rules)).
 6. **Own its data.** Entities, configurations and its `ModuleDbContext` subclass live in the module,
    registered with `services.AddModuleDbContext<T>()`, tables in the module's own schema. Schema
    changes are EF Core migrations in the API host's single history. Cross-module writes go through
