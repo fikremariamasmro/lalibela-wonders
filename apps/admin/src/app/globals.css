@@ -75,3 +75,14 @@ a { color: inherit; }
 .lw-table caption { text-align: left; padding: 0.5rem 0; }
 .lw-table th, .lw-table td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--lw-border); vertical-align: top; }
 .lw-row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lw-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.lw-bell { position: relative; font-size: 1.15rem; }
+.lw-bell-count { position: absolute; top: 4px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--lw-highlight); color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.lw-inbox li { border: 0; padding: 0; }
+.lw-notification { width: 100%; display: flex; flex-direction: column; gap: 0.25rem; text-align: left; padding: 0.9rem 1rem; border: 1px solid var(--lw-border); border-radius: var(--lw-radius-sm); background: var(--lw-surface); font: inherit; cursor: pointer; }
+.lw-notification.lw-unread { border-left: 4px solid var(--lw-accent); background: var(--lw-secondary-soft); }
+.lw-badge-sent { background: #e8f5ee; color: var(--lw-success); }
+.lw-badge-failed { background: #fdecea; color: var(--lw-danger); }
+.lw-badge-pending { background: #fff4e0; color: var(--lw-warning); }
+.lw-badge-skipped { background: #f1f1f1; color: var(--lw-ink-muted); }
+.lw-row-actions a[aria-current="page"] { background: var(--lw-primary); color: #fff; }

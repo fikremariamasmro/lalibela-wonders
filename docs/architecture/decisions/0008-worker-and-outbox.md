@@ -19,6 +19,13 @@ outbox and a `BackgroundService` worker, which the team already operates.
 - Failures retry with exponential backoff and give up after a configured age, leaving a visible
   failed record and an alert.
 
+## Revision (2026-11-29): waiting isn't failing
+A message whose type has no handler yet, or whose handler throws `OutboxRetryLaterException`
+(a notification event no module declares yet), is looked at again every 5 minutes **without
+counting an attempt**, so it is never marked failed while it waits. Only real failures use the
+backoff and the attempt limit. Modules' recurring work runs through `IRecurringJob`, which only the
+worker hosts (`RecurringJobsWorker`).
+
 ## Consequences
 - No Redis and no Hangfire dashboard; job visibility is in the admin (deliveries, outbox lag) and in logs.
 - The worker needs the same configuration as the API (database, R2, providers) and its own health endpoint.

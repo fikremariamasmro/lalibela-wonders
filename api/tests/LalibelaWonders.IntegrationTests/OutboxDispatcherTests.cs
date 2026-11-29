@@ -86,5 +86,28 @@ public sealed class OutboxDispatcherTests(ApiFixture api)
         Assert.Null(stored.ProcessedAtUtc);
         Assert.Null(stored.FailedAtUtc);
         Assert.Contains("No handler", stored.LastError);
+        Assert.Equal(0, stored.Attempts);
+        Assert.True(stored.NextAttemptAtUtc > DateTimeOffset.UtcNow.AddMinutes(4));
+    }
+
+    [Fact]
+    public async Task Waiting_for_a_handler_never_uses_up_the_attempts()
+    {
+        var type = $"test.later.{Guid.NewGuid():N}";
+        var message = await StageAsync(type);
+        for (var i = 0; i < OutboxDispatcher.MaxAttempts + 2; i++)
+        {
+            await DispatchAsync();
+            await using var db = api.NewDbContext();
+            await db.OutboxMessages.Where(m => m.Id == message.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.NextAttemptAtUtc, DateTimeOffset.UtcNow.AddSeconds(-1)));
+        }
+        var stored = await ReloadAsync(message.Id);
+        Assert.Null(stored.FailedAtUtc);
+        Assert.Equal(0, stored.Attempts);
+
+        var handler = new RecordingHandler(type);
+        await DispatchAsync(handler);
+        Assert.Equal([message.Id], handler.Handled);
     }
 }

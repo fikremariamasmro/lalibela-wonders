@@ -9,7 +9,9 @@
     "dashboard": "Dashboard",
     "team": "Team",
     "account": "My account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, {count} unread"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -112,6 +114,52 @@
       "BookingsManager": "Bookings manager",
       "ShopManager": "Shop manager",
       "Guide": "Guide"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing new. Notifications about your account, bookings and orders appear here.",
+    "markAllRead": "Mark all as read",
+    "settings": "Settings",
+    "log": "Delivery log",
+    "settingsTitle": "Notification settings",
+    "channelsTitle": "What reaches you where",
+    "channelsLead": "Security messages always reach you by email and here in the admin.",
+    "event": "Notification",
+    "notOffered": "Not offered",
+    "always": "Always",
+    "save": "Save settings",
+    "saving": "Saving…",
+    "saved": "Your notification settings are saved.",
+    "channel": {
+      "in_app": "In the admin",
+      "email": "Email",
+      "push": "This phone or computer"
+    },
+    "pushTitle": "Notify me on this device",
+    "pushOn": "Turn on notifications",
+    "pushOff": "Turn off on this device",
+    "pushFailed": "We couldn't turn on notifications on this device. Try again, or use another browser.",
+    "pushStatus": {
+      "checking": "Checking this device…",
+      "unsupported": "This browser can't receive notifications from the admin. On an iPhone, add the admin to your home screen first.",
+      "denied": "Notifications are blocked for this site in your browser settings.",
+      "off": "Get an alert on this device for new enquiries, payments and security messages, even when the admin isn't open.",
+      "on": "This device receives notifications."
+    },
+    "filter": "Filter by status",
+    "when": "When",
+    "recipient": "Recipient",
+    "statusLabel": "Status",
+    "result": "Last result",
+    "retry": "Retry",
+    "testEmail": "Send me a test email",
+    "statusFilter": {
+      "all": "All",
+      "pending": "Waiting",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Skipped"
     }
   }
 }

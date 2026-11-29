@@ -91,9 +91,10 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] Architecture tests: module, host, sender and provider boundaries
 - [ ] Architecture tests per module as modules land: CQRS conventions, data ownership, every command audits
 - [x] Identity module (docs → code): staff sign-in, roles, TOTP 2FA, refresh rotation with reuse detection, invitations, password reset, bootstrap admin; admin sign-in, account and team screens
-- [ ] Identity follow-ups: role editing and recovery-code regeneration screens; Web Push registration (with Notifications)
+- [ ] Identity follow-ups: role editing and recovery-code regeneration screens
 - [ ] Audit module (docs → code)
-- [ ] Notifications framework (docs → code): templates, deliveries, dispatcher, Zoho SMTP sender, Mailpit locally, inbox, Web Push sender
+- [x] Notifications (docs → code): event catalogue, deliveries, dispatcher, Zoho SMTP sender, Mailpit locally, inbox and bell, preferences, Web Push sender and device opt-in, delivery log
+- [ ] Notifications follow-ups: template editing in the admin (1.4), retention clean-up job
 - [x] Packages: `ui` (brand tokens, shared header/footer with cross-app nav, environment badge), `web-security`, `site-config`
 - [ ] Packages still to add: consent banner, `api-client` codegen (with the first module's endpoints), `ethiopian-calendar`, `seo`
 - [x] App scaffolds `web`, `shop`, `media`, `admin`: `[locale]` routing in `proxy.ts`, CSP ([ADR 0013](architecture/decisions/0013-csp-and-rendering.md)), `/health`, `manifest.ts`, `sw.js`, fonts, sitemap/robots per host

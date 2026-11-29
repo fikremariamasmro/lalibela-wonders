@@ -30,7 +30,7 @@ Out of scope:
 - Public surface: none
 - Postgres schema: `notifications`
 - Owner: tech lead
-- Status: docs written (Phase 1.1)
+- Status: built (Phase 1.1): pipeline, email, in-app, Web Push, admin inbox, settings and log
 
 ## Module Rules
 - References only `LalibelaWonders.Shared`. Recipients' staff details come from Shared `IStaffDirectory` (implemented by Identity), never from Identity's tables.

@@ -19,7 +19,7 @@ runs with. The pattern follows BranaPay.
 | Seed data | `SEED_MODE=Demo` (v1 content, demo enquiries) | `SEED_MODE=Demo` | `SEED_MODE=System` (roles and the bootstrap admin only) |
 | Turnstile | Cloudflare's always-pass test keys | Test keys | Real keys |
 | Analytics and pixels | Off | Off | On after consent |
-| Web Push | Local VAPID pair from `.env.example` | Own VAPID pair | Own VAPID pair |
+| Web Push | Published development VAPID pair from `.env.example` | Own pair (`node scripts/generate-vapid-keys.mjs`) | Own pair; the development pair is refused |
 | AI calls | Off unless `ANTHROPIC_API_KEY` is set | On with a test budget | On |
 
 `LW_ENVIRONMENT` decides the badge, `noindex`, and whether emails are redirected. Production is
@@ -49,6 +49,7 @@ container holds one.
 - `docker compose up` always starts Mailpit (`axllent/mailpit`, the same image as BranaPay). The API and worker send to `mailpit:1025` with no TLS or authentication.
 - Read every email the platform sends at **http://localhost:7225**: booking acknowledgements, payment instructions, staff alerts, password resets.
 - Running the API outside Docker (`dotnet watch`) sends to `localhost:1025`. Compose publishes that SMTP port on 127.0.0.1 only.
+- Test the mail settings any time from the admin: Notifications → Delivery log → *Send me a test email*.
 - Unlike BranaPay, where Mailpit is an opt-in profile, the local stack can't reach a real mail server unless a developer edits `.env` on purpose. Nothing can email a real customer from a laptop.
 
 ## Quick start (local)

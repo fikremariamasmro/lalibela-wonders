@@ -15,7 +15,8 @@
     Team (list, invite, resend, reset 2FA, deactivate, reactivate). Tokens stay in httpOnly cookies.
   - Tests: unit (TOTP vectors, base32, policies, resolver), architecture (CQRS, docs folder,
     Dockerfile restore layers), 23 integration tests on Postgres; end-to-end smoke through the admin.
+- 2026-11-29: with Notifications: implements `IStaffDirectory`; declares its seven events with texts; push
+  subscriptions only for known push services; a device's push subscription is removed when it signs out, and
+  all of a user's when their security changes.
 - Not yet: changing a user's roles from the admin screen (the API's `PUT /users/{id}/roles` is
-  ready), regenerating recovery codes from My account, registering Web Push from the browser
-  (arrives with Notifications). The emails Identity stages wait in the outbox until the
-  Notifications module sends them.
+  ready), regenerating recovery codes from My account.

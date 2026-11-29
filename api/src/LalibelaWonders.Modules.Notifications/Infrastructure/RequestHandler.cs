@@ -19,7 +19,7 @@ internal sealed class RequestHandler(NotificationsDbContext db, EventCatalog cat
     {
         var request = NotificationRequests.Read(message.Payload);
         var definition = catalog.Find(request.Event)
-            ?? throw new InvalidOperationException($"Unknown notification event {request.Event}: kept for when a module declares it.");
+            ?? throw new OutboxRetryLaterException($"Unknown notification event {request.Event}: kept for when a module declares it.");
         var fields = NotificationRequests.Fields(protection, request);
 
         var contact = request.Recipient.UserId is { } userId ? await staff.FindAsync(userId, ct) : null;

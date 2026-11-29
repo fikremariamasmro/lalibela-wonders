@@ -34,6 +34,10 @@ public sealed class OutboxMessage
     };
 }
 
+/// <summary>Thrown by a handler that can't act on a message yet (an event no module declares yet):
+/// the dispatcher keeps the message and looks again later, without counting an attempt.</summary>
+public sealed class OutboxRetryLaterException(string reason) : Exception(reason);
+
 /// <summary>Carries out one type of outbox message. Registered by the module that owns the message
 /// type and run by the worker. It must be safe to run twice for the same message.</summary>
 public interface IOutboxHandler

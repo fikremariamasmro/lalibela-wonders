@@ -49,6 +49,6 @@ adapted from BranaPay. Restore is tested quarterly and the result noted in `docs
 The full list, with defaults, is `.env.example`; differences per environment are in [Environments](environments.md).
 `POSTGRES_*`, `JWT_SIGNING_KEY`, `WEB_PUBLIC_URL`, `SHOP_PUBLIC_URL`, `MEDIA_PUBLIC_URL`, `ADMIN_PUBLIC_URL`, `API_PUBLIC_URL`,
 `FILES_PUBLIC_URL`, `R2_*`, `SMTP_HOST` (Zoho), `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS`,
-`VAPID_*`, `TURNSTILE_*`, `ANTHROPIC_API_KEY`, `REVALIDATE_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`,
+`WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY`, `WEBPUSH_SUBJECT`, `EMAIL_REPLY_TO`, `TURNSTILE_*`, `ANTHROPIC_API_KEY`, `REVALIDATE_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`,
 `BOOTSTRAP_ADMIN_PASSWORD`, `DEPLOYMENT_BADGE` (empty in production).
 `deploy.yml` refuses to deploy if a required key is empty.

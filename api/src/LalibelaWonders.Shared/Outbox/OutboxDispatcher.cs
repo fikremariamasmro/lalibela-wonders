@@ -8,12 +8,15 @@ namespace LalibelaWonders.Shared.Outbox;
 /// <summary>Carries out due outbox messages through their type's <see cref="IOutboxHandler"/>. Each
 /// message is claimed first (its attempt count is a concurrency token), so two workers never run
 /// the same one. A failure is retried with growing delays up to <see cref="MaxAttempts"/>, then
-/// marked failed. A message whose type has no handler yet is retried, never dropped.</summary>
+/// marked failed. A message whose type has no handler yet, or whose handler says
+/// <see cref="OutboxRetryLaterException"/>, waits <see cref="WaitForHandler"/> and is looked at again,
+/// never dropped and never counted as an attempt (ADR 0008).</summary>
 public sealed class OutboxDispatcher(AppDbContext db, IEnumerable<IOutboxHandler> handlers, ILogger<OutboxDispatcher> logger, TimeProvider clock)
 {
     public const int BatchSize = 50;
     public const int MaxAttempts = 8;
     public static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
+    public static readonly TimeSpan WaitForHandler = TimeSpan.FromMinutes(5);
 
     private readonly Dictionary<string, IOutboxHandler> byType = handlers.ToDictionary(h => h.Type, StringComparer.Ordinal);
 
@@ -48,7 +51,7 @@ public sealed class OutboxDispatcher(AppDbContext db, IEnumerable<IOutboxHandler
             if (!byType.TryGetValue(message.Type, out var handler))
             {
                 logger.LogWarning("No handler for outbox message type {Type}; trying {Id} again later", message.Type, message.Id);
-                await RecordFailureAsync(message, $"No handler registered for {message.Type}.", ct);
+                await WaitAsync(message, $"No handler registered for {message.Type}.", ct);
                 continue;
             }
 
@@ -60,6 +63,11 @@ public sealed class OutboxDispatcher(AppDbContext db, IEnumerable<IOutboxHandler
                 await db.SaveChangesAsync(ct);
                 done++;
             }
+            catch (OutboxRetryLaterException ex)
+            {
+                logger.LogWarning("Outbox message {Id} of type {Type} can't be handled yet: {Reason}", message.Id, message.Type, ex.Message);
+                await WaitAsync(message, ex.Message, ct);
+            }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
                 logger.LogError(ex, "Outbox message {Id} of type {Type} failed on attempt {Attempt}", message.Id, message.Type, message.Attempts);
@@ -67,6 +75,14 @@ public sealed class OutboxDispatcher(AppDbContext db, IEnumerable<IOutboxHandler
             }
         }
         return done;
+    }
+
+    private async Task WaitAsync(OutboxMessage message, string reason, CancellationToken ct)
+    {
+        message.Attempts--; // the claim counted one; waiting for a handler isn't an attempt
+        message.LastError = reason.Length > 2000 ? reason[..2000] : reason;
+        message.NextAttemptAtUtc = clock.GetUtcNow() + WaitForHandler;
+        await db.SaveChangesAsync(ct);
     }
 
     private async Task RecordFailureAsync(OutboxMessage message, string error, CancellationToken ct)

@@ -42,3 +42,28 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Web Push from the platform (docs/modules/notifications): show it, and open its link when tapped.
+// Only links on this admin are opened.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(data.title || "Lalibela Wonders", {
+    body: data.body || "",
+    icon: "/icons/icon.svg",
+    badge: "/icons/icon.svg",
+    data: { url: data.url || "/en/notifications" },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/en/notifications", self.location.origin);
+  const url = target.origin === self.location.origin ? target.href : new URL("/en/notifications", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => w.url === url);
+      return open ? open.focus() : self.clients.openWindow(url);
+    }),
+  );
+});
