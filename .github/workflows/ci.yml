@@ -1,0 +1,160 @@
+# Every pull request into dev, and every push to staging or master: the API's test suites, the web
+# workspace's checks, the dependency scan and the docs-with-code rule. Work reaches staging and
+# master by fast-forward from dev, already checked. A push to staging or master that passes also
+# builds the images and pushes them to GitHub Container Registry tagged sha-<commit> and the
+# branch; deploy.yml then deploys that commit: staging to the test server, master to production.
+name: CI
+
+on:
+  push:
+    branches: [master, staging]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: api/global.json
+      - name: Build (warnings are errors)
+        run: dotnet build LalibelaWonders.slnx -c Release
+      - name: Unit tests
+        run: dotnet test tests/LalibelaWonders.UnitTests -c Release --no-build
+      - name: Architecture tests
+        run: dotnet test tests/LalibelaWonders.ArchitectureTests -c Release --no-build
+      # A real Postgres in a container (Testcontainers): migrations, triggers, constraints.
+      - name: Integration tests
+        run: dotnet test tests/LalibelaWonders.IntegrationTests -c Release --no-build
+      - name: Migrations match the model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/LalibelaWonders.ApiHost --context AppDbContext --no-build --configuration Release
+
+  web:
+    name: Web checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Interface text is complete in every language
+        run: pnpm check:messages
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Package tests
+        run: pnpm test
+      - name: Build every app
+        run: pnpm build
+
+  security:
+    name: Dependency scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: api/global.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: dotnet restore api/LalibelaWonders.slnx
+      - name: Known vulnerabilities
+        run: bash scripts/security-audit.sh
+      - name: No secrets in the history
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docs:
+    name: Docs change with code
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash scripts/check-docs.sh "origin/${{ github.base_ref }}" HEAD
+
+  images:
+    name: Image ${{ matrix.image }}
+    needs: [api, web, security]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-latest
+    # Images carry no deployment's settings: each server's .env supplies them at run time.
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { image: api, file: Dockerfile.api, target: runtime }
+          - { image: migrator, file: Dockerfile.api, target: migrator }
+          - { image: worker, file: Dockerfile.worker, target: runtime }
+          - { image: web, file: Dockerfile.web, target: runtime }
+          - { image: shop, file: Dockerfile.web, target: runtime }
+          - { image: media, file: Dockerfile.web, target: runtime }
+          - { image: admin, file: Dockerfile.web, target: runtime }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name
+        id: name
+        run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          load: true
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            APP=${{ matrix.image }}
+          tags: ${{ steps.name.outputs.repo }}:sha-${{ github.sha }}
+          cache-from: |
+            type=gha,scope=${{ matrix.image }}
+            ${{ matrix.file == 'Dockerfile.web' && 'type=gha,scope=web' || '' }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }},ignore-error=true
+      - name: Scan the image
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ steps.name.outputs.repo }}:sha-${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push
+        run: |
+          repo="${{ steps.name.outputs.repo }}"
+          docker tag "$repo:sha-${{ github.sha }}" "$repo:${{ github.ref_name }}"
+          docker push "$repo:sha-${{ github.sha }}"
+          docker push "$repo:${{ github.ref_name }}"
+          if [ "${{ github.ref_name }}" = master ]; then docker tag "$repo:sha-${{ github.sha }}" "$repo:latest" && docker push "$repo:latest"; fi

@@ -1,0 +1,33 @@
+# Weekly upgrade pull requests into dev, grouped so a week's patch and minor updates arrive as one
+# pull request per ecosystem; majors come one by one. Security fixes arrive as soon as published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Addis_Ababa }
+    open-pull-requests-limit: 5
+    groups:
+      web-minor-and-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: nuget
+    directory: /api
+    target-branch: dev
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Addis_Ababa }
+    open-pull-requests-limit: 5
+    groups:
+      api-minor-and-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Addis_Ababa }
+    groups:
+      base-images: { patterns: ["*"] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

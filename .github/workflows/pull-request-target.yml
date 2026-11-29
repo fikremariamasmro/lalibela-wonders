@@ -1,0 +1,19 @@
+# Pull requests go into dev. Staging and master move only by fast-forward from dev (test, then
+# production), so a pull request into either is turned away here, in seconds.
+name: Pull request target
+
+on:
+  pull_request:
+    branches: [staging, master]
+
+permissions: {}
+
+jobs:
+  target:
+    name: Pull requests go into dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: |
+          echo "::error::This pull request is into ${{ github.base_ref }}. Open it into dev; staging and master move by fast-forward from dev."
+          exit 1
