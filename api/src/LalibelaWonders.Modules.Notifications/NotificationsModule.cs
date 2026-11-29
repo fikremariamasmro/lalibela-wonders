@@ -4,6 +4,7 @@ using LalibelaWonders.Modules.Notifications.Infrastructure;
 using LalibelaWonders.Modules.Notifications.Persistence;
 using LalibelaWonders.Modules.Notifications.Queries;
 using LalibelaWonders.Shared;
+using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Shared.Notifications;
@@ -27,6 +28,7 @@ public sealed class NotificationsModule : IModule
         services.AddSingleton(NotificationOptions.From(configuration));
         services.AddModuleDbContext<NotificationsDbContext>();
         services.AddSingleton<IPermissionCatalog, NotificationsPermissions>();
+        services.AddSingleton<IAuditActionCatalog, NotificationsAuditCatalog>();
         services.AddSingleton<INotificationCatalog, OwnEvents>();
         services.AddSingleton<EventCatalog>();
         services.AddSingleton<MessageRenderer>();

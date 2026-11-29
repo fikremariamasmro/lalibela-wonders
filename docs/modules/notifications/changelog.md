@@ -18,5 +18,6 @@
     end-to-end through Mailpit: invitation email → accepted in the admin → two-factor → inbox.
 - Fixed with this module (Shared outbox, ADR 0008): waiting for a handler, or for an event no module declares yet,
   no longer uses up the outbox message's attempts, so such messages are never failed while they wait.
+- 2026-11-29: with Audit: declares its three action codes; marking inbox items read is `[NotAudited]` (a user's own read state).
 - Not yet: editing template texts in the admin (Phase 1.4; texts ship in code); retention clean-up of old
   deliveries and inbox items; German and French texts arrive with the first customer-facing events (Bookings).

@@ -26,7 +26,7 @@ Out of scope:
 - Public surface: none
 - Postgres schema: `audit` (table owned by Shared, read by this module)
 - Owner: tech lead
-- Status: in-progress (Phase 1.1)
+- Status: built (Phase 1.1)
 
 ## Module Rules
 - References only `LalibelaWonders.Shared`. Actor names come from Identity through `IStaffNames` (Shared), never from Identity's tables.

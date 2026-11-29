@@ -2,6 +2,7 @@ using LalibelaWonders.Modules.Identity.Contracts;
 using LalibelaWonders.Modules.Identity.Infrastructure;
 using LalibelaWonders.Modules.Identity.Persistence;
 using LalibelaWonders.Modules.Identity.Persistence.Entities;
+using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -90,6 +91,7 @@ internal sealed class SignInCommandHandlers(
         return ApiResults.Ok(response);
     }
 
+    [NotAudited("Issues the enrollment challenge only; nothing is saved. Confirming is audited.")]
     public async Task<IResult> EnrollAsync(EnrollRequest request, CancellationToken ct)
     {
         var challenge = challenges.Read(request.Challenge, ChallengePurposes.Enroll);
@@ -188,6 +190,7 @@ internal sealed class SignInCommandHandlers(
         if (user is null || !user.IsActive || user.InvitationPending) return accepted;
 
         var token = await OneTimeTokens.IssueAsync(db, user.Id, OneTimeTokenPurposes.PasswordReset, options.PasswordResetLifetime, clock.GetUtcNow(), ct);
+        db.Audit(null, IdentityAuditActions.PasswordResetRequested, "user", user.Id.ToString());
         notifier.Send(db, IdentityNotifications.PasswordReset, user, new()
         {
             ["link"] = notifier.AdminUrl($"/reset-password?token={Uri.EscapeDataString(token)}"),

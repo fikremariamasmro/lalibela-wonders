@@ -89,10 +89,10 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [ ] ADR 0011 (AI scope and budget) confirmed
 - [x] `api/` skeleton: ApiHost, Shared (`IModule`, `ApiEnvelope`, `ModuleDbContext`, `AppDbContext`, outbox, audit, correlation, exception handler, startup secrets check), Worker
 - [x] Architecture tests: module, host, sender and provider boundaries
-- [ ] Architecture tests per module as modules land: CQRS conventions, data ownership, every command audits
+- [ ] Architecture tests per module as modules land: CQRS conventions and "every command audits" done; data ownership still to add (with the first cross-module read)
 - [x] Identity module (docs → code): staff sign-in, roles, TOTP 2FA, refresh rotation with reuse detection, invitations, password reset, bootstrap admin; admin sign-in, account and team screens
 - [ ] Identity follow-ups: role editing and recovery-code regeneration screens
-- [ ] Audit module (docs → code)
+- [x] Audit module (docs → code): action catalogue with outcomes, search with actor names, entity history links, CSV export, enforcement tests
 - [x] Notifications (docs → code): event catalogue, deliveries, dispatcher, Zoho SMTP sender, Mailpit locally, inbox and bell, preferences, Web Push sender and device opt-in, delivery log
 - [ ] Notifications follow-ups: template editing in the admin (1.4), retention clean-up job
 - [x] Packages: `ui` (brand tokens, shared header/footer with cross-app nav, environment badge), `web-security`, `site-config`

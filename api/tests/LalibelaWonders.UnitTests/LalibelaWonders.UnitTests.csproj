@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\src\LalibelaWonders.Shared\LalibelaWonders.Shared.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Identity\LalibelaWonders.Modules.Identity.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Notifications\LalibelaWonders.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Audit\LalibelaWonders.Modules.Audit.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Senders.Smtp\LalibelaWonders.Senders.Smtp.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Senders.WebPush\LalibelaWonders.Senders.WebPush.csproj" />
   </ItemGroup>

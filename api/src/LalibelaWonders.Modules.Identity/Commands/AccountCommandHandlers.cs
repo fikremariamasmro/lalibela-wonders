@@ -2,6 +2,7 @@ using LalibelaWonders.Modules.Identity.Contracts;
 using LalibelaWonders.Modules.Identity.Infrastructure;
 using LalibelaWonders.Modules.Identity.Persistence;
 using LalibelaWonders.Modules.Identity.Persistence.Entities;
+using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Contracts;
 using LalibelaWonders.Shared.Notifications;
@@ -78,6 +79,7 @@ internal sealed class AccountCommandHandlers(IdentityDbContext db, Passwords pas
             CreatedAtUtc = clock.GetUtcNow(),
         };
         db.PushSubscriptions.Add(subscription);
+        db.Audit(caller.UserId, IdentityAuditActions.PushDeviceAdded, "push_device", subscription.Id.ToString(), AuditEntries.Details(new { service = new Uri(subscription.Endpoint).Host }));
         await db.SaveChangesAsync(ct);
         return ApiResults.Ok(new { subscription.Id });
     }
@@ -87,6 +89,7 @@ internal sealed class AccountCommandHandlers(IdentityDbContext db, Passwords pas
         var subscription = await db.PushSubscriptions.FirstOrDefaultAsync(s => s.Id == id && s.UserId == caller.UserId, ct);
         if (subscription is null) return ApiResults.NotFound("That device isn't registered for notifications.");
         db.PushSubscriptions.Remove(subscription);
+        db.Audit(caller.UserId, IdentityAuditActions.PushDeviceRemoved, "push_device", subscription.Id.ToString());
         await db.SaveChangesAsync(ct);
         return Results.Json(ApiEnvelope.Ok("Push notifications are off on that device."));
     }

@@ -1,12 +1,22 @@
 using LalibelaWonders.Modules.Identity.Persistence;
+using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Notifications;
 using Microsoft.EntityFrameworkCore;
 
 namespace LalibelaWonders.Modules.Identity.Infrastructure;
 
-/// <summary>Where to reach a staff member, for Notifications (Shared <see cref="IStaffDirectory"/>).</summary>
-internal sealed class StaffDirectory(IdentityDbContext db) : IStaffDirectory
+/// <summary>Where to reach a staff member, for Notifications (Shared <see cref="IStaffDirectory"/>), and
+/// who they are, for the audit log and other modules (<see cref="IStaffNames"/>).</summary>
+internal sealed class StaffDirectory(IdentityDbContext db) : IStaffDirectory, IStaffNames
 {
+    public async Task<IReadOnlyDictionary<Guid, StaffName>> FindAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct)
+    {
+        if (userIds.Count == 0) return new Dictionary<Guid, StaffName>();
+        return await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id))
+            .Select(u => new StaffName(u.Id, u.FullName, u.Email))
+            .ToDictionaryAsync(u => u.UserId, ct);
+    }
+
     public async Task<StaffContact?> FindAsync(Guid userId, CancellationToken ct)
     {
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);

@@ -54,7 +54,11 @@ Security events can't be turned off. Until the Notifications module lands, these
 `identity.user.deactivated`, `identity.user.reactivated`, `identity.2fa.enrolled`, `identity.2fa.reset`,
 `identity.recovery_codes.regenerated`, `identity.password.changed`, `identity.password.reset`,
 `identity.sign_in.succeeded`, `identity.sign_in.failed`, `identity.account.locked`, `identity.session.revoked`,
-`identity.session.reuse_detected`, `identity.user.bootstrapped`. Details never contain passwords, codes or tokens.
+`identity.session.reuse_detected`, `identity.user.bootstrapped`, `identity.password.reset_requested` (no actor: the
+request is anonymous), `identity.push_device.added`, `identity.push_device.removed`. Details never contain passwords,
+codes or tokens. Each is declared with its description and outcome in `IdentityAuditCatalog` (see
+[Audit](../audit/domain-model.md#action-codes)). Not audited, by `[NotAudited]`: starting two-factor enrollment (nothing
+is saved). Routine refresh-token rotation isn't audited either; its reuse detection is.
 
 ## Acceptance Criteria
 - Unknown email, wrong password, locked and deactivated accounts get byte-identical 401 responses.

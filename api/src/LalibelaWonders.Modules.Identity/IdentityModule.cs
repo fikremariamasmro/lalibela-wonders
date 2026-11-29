@@ -4,6 +4,7 @@ using LalibelaWonders.Modules.Identity.Infrastructure;
 using LalibelaWonders.Modules.Identity.Persistence;
 using LalibelaWonders.Modules.Identity.Queries;
 using LalibelaWonders.Shared;
+using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Contracts;
 using LalibelaWonders.Shared.Hosting;
@@ -41,7 +42,10 @@ public sealed class IdentityModule : IModule
         services.AddScoped<AccountQueryHandlers>();
         services.AddScoped<TeamQueryHandlers>();
         services.AddScoped<IStartupTask, BootstrapAdmin>();
-        services.AddScoped<IStaffDirectory, StaffDirectory>();
+        services.AddScoped<StaffDirectory>();
+        services.AddScoped<IStaffDirectory>(sp => sp.GetRequiredService<StaffDirectory>());
+        services.AddScoped<IStaffNames>(sp => sp.GetRequiredService<StaffDirectory>());
+        services.AddSingleton<IAuditActionCatalog, IdentityAuditCatalog>();
         services.AddSingleton<INotificationCatalog, IdentityEvents>();
     }
 

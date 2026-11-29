@@ -1,3 +1,4 @@
+using LalibelaWonders.Modules.Audit;
 using LalibelaWonders.Modules.Identity;
 using LalibelaWonders.Modules.Notifications;
 using LalibelaWonders.Shared;
@@ -9,7 +10,7 @@ namespace LalibelaWonders.ApiHost.Infrastructure;
 /// after its docs are complete (docs/standards/module-development-standard.md).</summary>
 public static class HostModules
 {
-    public static IModule[] Create() => [new IdentityModule(), new NotificationsModule()];
+    public static IModule[] Create() => [new IdentityModule(), new NotificationsModule(), new AuditModule()];
 
     /// <summary>Puts every module's tables in the migration model (migrations, design time, tests).</summary>
     public static void RegisterSchemas()

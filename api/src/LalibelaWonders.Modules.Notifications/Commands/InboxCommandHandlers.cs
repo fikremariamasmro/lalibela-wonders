@@ -1,4 +1,5 @@
 using LalibelaWonders.Modules.Notifications.Persistence;
+using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Contracts;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +10,7 @@ namespace LalibelaWonders.Modules.Notifications.Commands;
 /// <summary>Marking the caller's own inbox items read.</summary>
 internal sealed class InboxCommandHandlers(NotificationsDbContext db, TimeProvider clock)
 {
+    [NotAudited("A user's own read marks, not a business change.")]
     public async Task<IResult> MarkReadAsync(Caller caller, Guid id, CancellationToken ct)
     {
         var item = await db.InboxItems.FirstOrDefaultAsync(i => i.Id == id && i.UserId == caller.UserId, ct);
@@ -18,6 +20,7 @@ internal sealed class InboxCommandHandlers(NotificationsDbContext db, TimeProvid
         return Results.Json(ApiEnvelope.Ok());
     }
 
+    [NotAudited("A user's own read marks, not a business change.")]
     public async Task<IResult> MarkAllReadAsync(Caller caller, CancellationToken ct)
     {
         var now = clock.GetUtcNow();

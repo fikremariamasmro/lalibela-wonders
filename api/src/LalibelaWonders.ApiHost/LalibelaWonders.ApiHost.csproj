@@ -4,6 +4,7 @@
     <ProjectReference Include="..\LalibelaWonders.Shared\LalibelaWonders.Shared.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Modules.Identity\LalibelaWonders.Modules.Identity.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Modules.Notifications\LalibelaWonders.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Audit\LalibelaWonders.Modules.Audit.csproj" />
   </ItemGroup>
 
   <ItemGroup>

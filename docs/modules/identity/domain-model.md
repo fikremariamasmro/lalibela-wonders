@@ -36,5 +36,6 @@
 |---|---|---|
 | All modules | Need the caller's identity and permissions | `Caller` (Shared) built from the access token's claims by the API host |
 | All modules | Declare their permission codes and which roles hold them | `IPermissionCatalog` registrations (Shared) collected by Identity for token issue and the team screen |
+| Audit | Shows staff names beside audit rows; Identity declares its action codes | Shared `IStaffNames` implemented by Identity; `IAuditActionCatalog` |
 | Notifications | Sends invitation, reset and security emails; resolves staff audiences; sends Web Push | Outbox `notifications.requested`; Shared `IStaffDirectory` (users by permission, push subscriptions) implemented by Identity |
 | Audit | Stores Identity's audit rows | `ModuleDbContext.Audit(...)` in the same save |

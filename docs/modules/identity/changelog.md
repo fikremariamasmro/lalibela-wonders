@@ -18,5 +18,7 @@
 - 2026-11-29: with Notifications: implements `IStaffDirectory`; declares its seven events with texts; push
   subscriptions only for known push services; a device's push subscription is removed when it signs out, and
   all of a user's when their security changes.
+- 2026-11-29: with Audit: declares its 20 action codes with descriptions and outcomes; implements `IStaffNames`;
+  now audits password-reset requests and push devices added or removed; Team rows link to each member's history.
 - Not yet: changing a user's roles from the admin screen (the API's `PUT /users/{id}/roles` is
   ready), regenerating recovery codes from My account.
