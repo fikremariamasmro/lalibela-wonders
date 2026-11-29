@@ -1,0 +1,46 @@
+using LalibelaWonders.Shared;
+using LalibelaWonders.Shared.Configuration;
+using LalibelaWonders.Shared.Outbox;
+using LalibelaWonders.Shared.Persistence;
+using LalibelaWonders.Worker;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+StartupSecrets.EnsureConfigured(builder.Configuration, builder.Environment, issuesTokens: false);
+
+builder.Logging.ClearProviders();
+if (builder.Environment.IsDevelopment()) builder.Logging.AddSimpleConsole(o => { o.IncludeScopes = true; o.SingleLine = true; });
+else builder.Logging.AddJsonConsole(o => { o.IncludeScopes = true; o.UseUtcTimestamp = true; });
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
+
+var connectionString = builder.Configuration.GetConnectionString("Postgres")
+    ?? throw new InvalidOperationException("ConnectionStrings:Postgres is missing.");
+// Same connection shape as the API host (snake_case names); migrations are the API host's.
+void Connect(DbContextOptionsBuilder options) => options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention();
+builder.Services.AddDbContext<AppDbContext>(Connect);
+builder.Services.ConfigureModuleDbContexts((_, options) => Connect(options));
+
+builder.Services.AddDataProtection()
+    .SetApplicationName("lalibela-wonders")
+    .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:KeyPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "dp-keys")));
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<OutboxDispatcher>();
+builder.Services.AddHostedService<OutboxDispatchWorker>();
+builder.Services.AddHostedService<WorkerHeartbeatService>();
+builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
+
+// Business modules register their outbox handlers and background jobs here, in the API host's order.
+IModule[] modules = [];
+foreach (var module in modules)
+{
+    module.AddServices(builder.Services, builder.Configuration);
+    AppDbContext.RegisterModuleAssembly(module.GetType().Assembly);
+}
+
+var app = builder.Build();
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+await app.RunAsync();

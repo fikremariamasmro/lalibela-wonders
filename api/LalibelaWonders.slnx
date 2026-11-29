@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj" />
+    <Project Path="src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj" />
+    <Project Path="src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LalibelaWonders.UnitTests/LalibelaWonders.UnitTests.csproj" />
+    <Project Path="tests/LalibelaWonders.ArchitectureTests/LalibelaWonders.ArchitectureTests.csproj" />
+    <Project Path="tests/LalibelaWonders.IntegrationTests/LalibelaWonders.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

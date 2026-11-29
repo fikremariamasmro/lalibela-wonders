@@ -1,0 +1,112 @@
+using System.Net;
+using LalibelaWonders.ApiHost.Infrastructure;
+using LalibelaWonders.Shared;
+using LalibelaWonders.Shared.Configuration;
+using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Persistence;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+StartupSecrets.EnsureConfigured(builder.Configuration, builder.Environment, issuesTokens: true);
+
+builder.Logging.ClearProviders();
+if (builder.Environment.IsDevelopment()) builder.Logging.AddSimpleConsole(o => { o.IncludeScopes = true; o.SingleLine = true; });
+else builder.Logging.AddJsonConsole(o => { o.IncludeScopes = true; o.UseUtcTimestamp = true; });
+
+// No server banner; bodies past a small limit are refused before anything reads them. An upload
+// endpoint raises its own limit.
+builder.WebHost.ConfigureKestrel(o =>
+{
+    o.AddServerHeader = false;
+    o.Limits.MaxRequestBodySize = builder.Configuration.GetValue<long?>("RequestLimits:MaxBodyBytes") ?? 256 * 1024;
+});
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddProblemDetails();
+builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
+
+// The reverse proxy and the web apps' servers name the client in X-Forwarded-For; it is believed
+// only from these networks.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+    foreach (var network in builder.Configuration.GetSection("ReverseProxy:KnownNetworks").Get<string[]>() ?? [])
+        o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+    foreach (var proxy in builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
+        o.KnownProxies.Add(IPAddress.Parse(proxy));
+});
+
+var connectionString = builder.Configuration.GetConnectionString("Postgres")
+    ?? throw new InvalidOperationException("ConnectionStrings:Postgres is missing.");
+builder.Services.AddHostDatabase(connectionString);
+
+builder.Services.AddDataProtection()
+    .SetApplicationName("lalibela-wonders")
+    .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:KeyPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "dp-keys")));
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(policy => policy
+    .WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [])
+    .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+builder.Services.AddApiRateLimiting(builder.Configuration);
+builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
+builder.Services.AddOpenApi();
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Business modules, in registration order. Each one's docs are completed before it is added here.
+IModule[] modules = [];
+foreach (var module in modules)
+{
+    module.AddServices(builder.Services, builder.Configuration);
+    AppDbContext.RegisterModuleAssembly(module.GetType().Assembly);
+}
+
+var app = builder.Build();
+
+if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+app.UseForwardedHeaders();
+app.UseMiddleware<CorrelationMiddleware>();
+app.UseMiddleware<SecurityHeaders>();
+app.UseExceptionHandler();
+app.UseStatusCodePages(async context =>
+{
+    var response = context.HttpContext.Response;
+    if (response.ContentLength is null && string.IsNullOrEmpty(response.ContentType))
+        await response.WriteAsJsonAsync(response.StatusCode == StatusCodes.Status404NotFound
+            ? ApiEnvelope.Fail("Not found.", ErrorCodes.NotFound)
+            : ApiEnvelope.Fail("The request was refused.", ErrorCodes.BadRequest));
+});
+app.UseCors();
+app.UseRateLimiter();
+
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
+app.MapGet("/robots.txt", () => Results.Text(SecurityHeaders.RobotsTxt, "text/plain")).ExcludeFromDescription();
+app.MapGet("/api/v1/meta", (IConfiguration configuration) => ApiResults.Ok(new
+{
+    name = "Lalibela Wonders API",
+    environment = AppEnvironment.From(configuration).ToString().ToLowerInvariant(),
+    version = AppVersion.Current,
+})).WithName("GetMeta");
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+foreach (var module in modules) module.MapEndpoints(app);
+
+await app.RunAsync();
+
+/// <summary>Exposed for the integration tests' WebApplicationFactory.</summary>
+public partial class Program;
