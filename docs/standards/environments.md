@@ -14,8 +14,8 @@ runs with. The pattern follows BranaPay.
 | Badge on every app | **DEV** (purple) | **TEST** (amber) | none |
 | Search engines | `noindex` | `noindex` + basic auth | indexed |
 | Email | **Mailpit** local mailbox — nothing leaves the machine | Zoho SMTP; every email goes to `EMAIL_DEV_RECIPIENT` only, unless it is empty | Zoho SMTP, real recipients |
-| Media storage | Local folder (`./data/media`) | Cloudflare R2 bucket `lw-test` | Cloudflare R2 bucket `lw-prod` |
-| Database | Postgres container, data in `./data/postgres` | Postgres container, named volume | Postgres container, named volume, nightly off-site backup |
+| Media storage | Docker named volume `media_dev` (added with the Media module) | Cloudflare R2 bucket `lw-test` | Cloudflare R2 bucket `lw-prod` |
+| Database | Postgres container, named volume `postgres_dev` (`docker compose down -v` resets it) | Postgres container, named volume | Postgres container, named volume, nightly off-site backup |
 | Seed data | `SEED_MODE=Demo` (v1 content, demo enquiries) | `SEED_MODE=Demo` | `SEED_MODE=System` (roles and the bootstrap admin only) |
 | Turnstile | Cloudflare's always-pass test keys | Test keys | Real keys |
 | Analytics and pixels | Off | Off | On after consent |
@@ -50,6 +50,18 @@ container holds one.
 - Read every email the platform sends at **http://localhost:7225**: booking acknowledgements, payment instructions, staff alerts, password resets.
 - Running the API outside Docker (`dotnet watch`) sends to `localhost:1025`. Compose publishes that SMTP port on 127.0.0.1 only.
 - Unlike BranaPay, where Mailpit is an opt-in profile, the local stack can't reach a real mail server unless a developer edits `.env` on purpose. Nothing can email a real customer from a laptop.
+
+## Quick start (local)
+```bash
+cp .env.example .env
+docker compose up --build          # everything: Postgres, Mailpit, API, worker, four apps
+# or, to work on code with hot reload:
+docker compose up postgres mailpit
+cd api && dotnet watch --project src/LalibelaWonders.ApiHost   # http://localhost:7202 (migrates on start)
+pnpm install && pnpm dev:web                                    # http://localhost:7203
+ENV_FILE=.env bash scripts/smoke/run-all.sh                     # checks every service
+```
+The API reference (Scalar) is at http://localhost:7202/scalar in Development.
 
 ## Files
 - `.env.example`: every key, with safe development defaults. Copy it to `.env` and it works with no edits. Committed.

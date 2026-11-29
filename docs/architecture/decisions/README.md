@@ -19,6 +19,7 @@ lead's confirmation before the work they affect starts.
 | [0010](0010-notifications.md) | Notifications: email (Zoho), in-app inbox and Web Push from one template catalogue | Accepted |
 | [0011](0011-ai-features.md) | AI runs only on the server, assists staff first, and never publishes on its own | Proposed |
 | [0012](0012-audit-and-traceability.md) | Every change is audited and every request is traceable | Accepted |
+| [0013](0013-csp-and-rendering.md) | Public pages render once at run time and are cached; only the admin uses a per-request CSP nonce | Accepted |
 
 ## Still to decide
 - **Payment gateway** (global, card + wallets): a new ADR when chosen; until then [0007](0007-payments-manual-first.md) applies.

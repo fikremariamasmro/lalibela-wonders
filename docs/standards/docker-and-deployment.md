@@ -7,18 +7,19 @@
 | `api` | `Dockerfile.api` | .NET 10 SDK Alpine build → `aspnet:10.0-alpine` runtime; restore with csproj-only layer + NuGet cache mount; publish `-r linux-musl-x64`; `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`; non-root `app`; `HEALTHCHECK /health`; writes `git-sha.txt` |
 | `worker` | `Dockerfile.worker` | Same build stages as `api`, different entry point and health port |
 | `web`, `shop`, `media`, `admin` | `Dockerfile.web` (`--build-arg APP=web|shop|media|admin`) | `deps` stage runs `pnpm fetch` from the lockfile only (shared by all four apps); pnpm store and `.next/cache` as cache mounts; `output: "standalone"` + `outputFileTracingRoot` at repo root; runtime copies only `standalone`, `static`, `public`; non-root; `HEALTHCHECK /health` |
-| `migrator` | `Dockerfile.api` target `migrations` | EF Core migration bundle (`dotnet ef migrations bundle`), run once before the new API starts |
+| `migrator` | `Dockerfile.api` target `migrator` | EF Core migration bundle (`dotnet ef migrations bundle`), run once before the new API starts |
 
 Rules:
 - Base images pinned by version (Dependabot `docker` ecosystem updates them weekly).
 - `.dockerignore` excludes `.git`, `node_modules`, `.next`, `bin`, `obj`, `.env*`, test output, `docs`.
 - Images contain no environment settings; everything comes from `.env` at run time, except
   `NEXT_PUBLIC_*` values that must be baked at build time (kept to the public app URLs from `site-config`).
-- Every image is scanned with Trivy in CI; high or critical findings fail the build.
+- Every image is scanned with Trivy in CI; high or critical findings with a fix fail the build.
+- The NuGet cache mount is `sharing=locked`: the API and worker images restore in parallel and would otherwise collide.
 
 ## Local development (`docker-compose.yml`)
-Postgres 17, Mailpit (local mailbox, UI on 7225), API, worker, web, shop, media, admin; media in
-`./data/media`. Ports, hosts and per-environment differences: [Environments](environments.md).
+Postgres 17, Mailpit (local mailbox, UI on 7225), API (applies migrations as it starts), worker,
+web, shop, media, admin; data in named volumes. Ports, hosts and per-environment differences: [Environments](environments.md).
 `pnpm dev` and `dotnet watch` can run outside Docker against the same Postgres.
 `.env.example` documents every key with a safe development default.
 

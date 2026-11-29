@@ -17,7 +17,7 @@ Versions are the target at the start of Phase 1; Dependabot keeps them current
 | Images | SixLabors.ImageSharp (or NetVips) for variants; HEIC decoded in the import script |
 | Email | SMTP sender adapter to **Zoho** (Zoho Mail; ZeptoMail if volume grows); Mailpit locally |
 | Payments | Manual recording in the Payments module now; a global gateway adapter later ([ADR 0007](../architecture/decisions/0007-payments-manual-first.md)) |
-| Logging | Serilog (JSON), OpenTelemetry traces and metrics, correlation id per request |
+| Logging | Built-in .NET JSON console logging with scopes (as BranaPay); OpenTelemetry traces and metrics (Phase 1.5); correlation id per request |
 | Tests | xUnit, NetArchTest-style architecture tests, Testcontainers PostgreSQL |
 
 ## Front end

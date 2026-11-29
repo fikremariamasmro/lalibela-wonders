@@ -17,7 +17,7 @@ apps/web/src/
 ├─ features/     # per domain: tours, destinations, festivals, booking (data loaders + components)
 ├─ lib/          # api-server.ts, seo.ts, site.ts, currency.ts
 ├─ i18n/         # routing.ts, request.ts, navigation.ts
-└─ proxy.ts      # locale redirect, CSP nonce, cross-site POST refusal, correlation id
+└─ proxy.ts      # createLocaleProxy (packages/site-config): locale redirect, language cookie, cross-site POST refusal, correlation id; admin adds the CSP nonce
 apps/web/messages/ en.json · de.json · fr.json   (am.json, it.json in Phase 3)
 ```
 
@@ -29,6 +29,20 @@ from `packages/ui`; every cross-app link is built from `packages/site-config`.
 
 `apps/admin` follows the BranaPay portal shape: `app/[locale]/(auth)`, `app/[locale]/(app)`,
 `features/<module-code>/`, `components/app-shell.tsx`, `sidebar.tsx`, `top-bar.tsx`, `notification-bell.tsx`, `install-app.tsx`.
+
+## Rendering ([ADR 0013](../architecture/decisions/0013-csp-and-rendering.md))
+- Public `[locale]` segments export an empty `generateStaticParams()` with `dynamicParams = true`:
+  each page renders on its first request in the running deployment, then stays cached until the
+  worker revalidates its tag. Never prerender content at build time (the API isn't there, and one
+  image serves test and production).
+- Public pages never call `cookies()`, `headers()` or read `searchParams` while rendering. Per-visitor
+  behaviour lives in `proxy.ts`, route handlers or client components.
+- `robots.ts`, `sitemap.ts`, `manifest.ts`, `llms.txt` and `/health` are `force-dynamic`, so they read the deployment's settings.
+- The admin renders per request (`connection()`), with the nonce from `proxy.ts`.
+- Interface text comes through `next-intl` without its middleware: `src/i18n/request.ts` loads
+  `messages/<locale>.json` and each layout and page calls `setRequestLocale(locale)`.
+- Packages are `@lalibela/ui`, `@lalibela/site-config`, `@lalibela/web-security` (more as they land);
+  apps consume their TypeScript source through `transpilePackages`.
 
 ## Rules
 - **Server components by default.** `"use client"` only on the smallest interactive leaf
@@ -51,5 +65,5 @@ from `packages/ui`; every cross-app link is built from `packages/site-config`.
   visible, 44 px targets, contrast checked, keyboard-usable menus and dialogs.
 - **Mobile first:** design at 360 px first; sticky Book + WhatsApp bar on tour pages and Add to cart + WhatsApp on product pages.
 - **Third-party scripts** (analytics, pixels) only after consent, via `next/script` with
-  `strategy="afterInteractive"` and the CSP nonce.
+  `strategy="afterInteractive"` (and the nonce on admin pages).
 - **Packages:** `packages/ui` has no app imports; `packages/seo` is pure functions; `packages/web-security` is plain CommonJS so `next.config.ts` can load it.

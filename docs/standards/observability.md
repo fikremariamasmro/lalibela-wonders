@@ -1,6 +1,6 @@
 # Observability Standard
 
-- **Logs:** Serilog JSON to stdout from API and worker; Next.js server logs JSON. Every line
+- **Logs:** the built-in .NET logger (as BranaPay), JSON console with scopes outside Development and single-line text in Development; Next.js server logs to stdout. Every line
   carries the correlation id, environment and version (`git-sha`). Personal data (email, phone,
   names) is masked; secrets never logged.
 - **Traces and metrics:** OpenTelemetry (ASP.NET Core, HttpClient, EF Core, Npgsql) exported via

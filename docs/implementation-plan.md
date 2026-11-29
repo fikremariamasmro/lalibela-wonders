@@ -85,17 +85,21 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 ## 4. Phase 1 — Tours platform (12 weeks)
 
 ### 1.1 Foundation — weeks 1–2
-- [ ] Docs reviewed and committed; ADR 0011 confirmed
-- [ ] `api/` skeleton: ApiHost, Shared (`IModule`, `ApiEnvelope`, Result, `ModuleDbContext`, outbox, audit, correlation, exception handler, startup secrets check), Worker
-- [ ] Architecture tests: module boundaries, CQRS conventions, data ownership, sender boundaries
+- [x] Docs reviewed and committed
+- [ ] ADR 0011 (AI scope and budget) confirmed
+- [x] `api/` skeleton: ApiHost, Shared (`IModule`, `ApiEnvelope`, `ModuleDbContext`, `AppDbContext`, outbox, audit, correlation, exception handler, startup secrets check), Worker
+- [x] Architecture tests: module, host, sender and provider boundaries
+- [ ] Architecture tests per module as modules land: CQRS conventions, data ownership, every command audits
 - [ ] Identity module (docs → code): staff login, roles, TOTP 2FA, refresh rotation, bootstrap admin from env
 - [ ] Audit module (docs → code)
 - [ ] Notifications framework (docs → code): templates, deliveries, dispatcher, Zoho SMTP sender, Mailpit locally, inbox, Web Push sender
-- [ ] Packages: `ui` (brand tokens, shared header/footer with cross-app nav, consent banner), `web-security`, `api-client` codegen, `ethiopian-calendar`, `seo`, `site-config`
-- [ ] App scaffolds `web`, `shop`, `media`, `admin`: `[locale]` routing in `proxy.ts`, CSP nonce, `/health`, `manifest.ts`, `sw.js`, fonts, sitemap/robots per host
-- [ ] Environments dev/test/prod per [Environments](standards/environments.md): `.env.example`, `.env.production.example`, `LW_ENVIRONMENT` badge
-- [ ] Docker: three Dockerfiles, `docker-compose.yml` (Postgres, Mailpit local mailbox, API, worker, four apps), `docker-compose.prod.yml`
-- [ ] CI: api, web, security, docs-check jobs; image matrix to GHCR; deploy to test via the runner; Dependabot; CodeQL
+- [x] Packages: `ui` (brand tokens, shared header/footer with cross-app nav, environment badge), `web-security`, `site-config`
+- [ ] Packages still to add: consent banner, `api-client` codegen (with the first module's endpoints), `ethiopian-calendar`, `seo`
+- [x] App scaffolds `web`, `shop`, `media`, `admin`: `[locale]` routing in `proxy.ts`, CSP ([ADR 0013](architecture/decisions/0013-csp-and-rendering.md)), `/health`, `manifest.ts`, `sw.js`, fonts, sitemap/robots per host
+- [x] Environments dev/test/prod per [Environments](standards/environments.md): `.env.example`, `.env.production.example`, `LW_ENVIRONMENT` badge
+- [x] Docker: three Dockerfiles (plus the migrator target), `docker-compose.yml` (Postgres, Mailpit local mailbox, API, worker, four apps), `docker-compose.prod.yml`
+- [x] CI: api, web, security, docs-check jobs; image matrix to GHCR; deploy workflow; Dependabot; CodeQL
+- [ ] Push the repository and run CI on GitHub for the first time; register the runners and fill the `test` environment's `DEPLOY_DIR` and `ENV_FILE`
 - [ ] Test environment hosts on BranaPay's test server: `staging.`, `shop.staging.`, `media.staging.`, `admin.staging.`, `api.staging.` — basic auth, `noindex`, TEST badge
 - [ ] Wireframes: tours home, tour list, tour detail, booking, admin shell
 
@@ -128,7 +132,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 ### 1.5 Hardening — weeks 9–10
 - [ ] Rate limits (enquiry, trip request, login), Turnstile, CORS to own origins, request size limits
 - [ ] Security headers test, ZAP baseline clean, Trivy clean, secrets scan clean
-- [ ] Observability: Serilog JSON, OpenTelemetry, uptime checks (each public host, a tour, enquiry, admin login), Telegram alerts
+- [ ] Observability: JSON logs, OpenTelemetry, uptime checks (each public host, a tour, enquiry, admin login), Telegram alerts
 - [ ] Backups: nightly encrypted `pg_dump` off-site, R2 versioning, restore test documented
 
 ### 1.6 Content and launch — weeks 10–12
