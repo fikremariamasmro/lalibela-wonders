@@ -29,7 +29,7 @@ everything multi-tenant.
 
 | Module | Code | Phase | Status |
 |---|---|---|---|
-| [Identity](modules/identity/README.md) | `identity` | 1 | planned |
+| [Identity](modules/identity/README.md) | `identity` | 1 | docs in review |
 | [Audit](modules/audit/README.md) | `audit` | 1 | planned |
 | [Notifications](modules/notifications/README.md) | `notifications` | 1 | planned |
 | [Media](modules/media/README.md) | `media` | 1 | planned |
