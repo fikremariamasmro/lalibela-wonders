@@ -2,6 +2,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\LalibelaWonders.Shared\LalibelaWonders.Shared.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Identity\LalibelaWonders.Modules.Identity.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Notifications\LalibelaWonders.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Senders.Smtp\LalibelaWonders.Senders.Smtp.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Senders.WebPush\LalibelaWonders.Senders.WebPush.csproj" />
   </ItemGroup>
 
   <ItemGroup>

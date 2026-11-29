@@ -1,3 +1,7 @@
+using LalibelaWonders.Modules.Identity;
+using LalibelaWonders.Modules.Notifications;
+using LalibelaWonders.Senders.Smtp;
+using LalibelaWonders.Senders.WebPush;
 using LalibelaWonders.Shared;
 using LalibelaWonders.Shared.Configuration;
 using LalibelaWonders.Shared.Outbox;
@@ -30,15 +34,20 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<OutboxDispatcher>();
 builder.Services.AddHostedService<OutboxDispatchWorker>();
 builder.Services.AddHostedService<WorkerHeartbeatService>();
+builder.Services.AddHostedService<RecurringJobsWorker>();
 builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
 
-// Business modules register their outbox handlers and background jobs here, in the API host's order.
-IModule[] modules = [];
+// The modules whose outbox handlers and recurring jobs the worker runs, in the API host's order.
+IModule[] modules = [new IdentityModule(), new NotificationsModule()];
 foreach (var module in modules)
 {
     module.AddServices(builder.Services, builder.Configuration);
     AppDbContext.RegisterModuleAssembly(module.GetType().Assembly);
 }
+
+// Senders, configured from the environment; a channel without one waits (docs/modules/notifications).
+builder.Services.AddSmtpSender(builder.Configuration);
+builder.Services.AddWebPushSender(builder.Configuration);
 
 var app = builder.Build();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });

@@ -5,6 +5,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 WORKDIR /src
 COPY api/global.json api/Directory.Build.props api/LalibelaWonders.slnx ./api/
 COPY api/src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj api/src/LalibelaWonders.Shared/
+COPY api/src/LalibelaWonders.Modules.Identity/LalibelaWonders.Modules.Identity.csproj api/src/LalibelaWonders.Modules.Identity/
+COPY api/src/LalibelaWonders.Modules.Notifications/LalibelaWonders.Modules.Notifications.csproj api/src/LalibelaWonders.Modules.Notifications/
+COPY api/src/LalibelaWonders.Senders.Smtp/LalibelaWonders.Senders.Smtp.csproj api/src/LalibelaWonders.Senders.Smtp/
+COPY api/src/LalibelaWonders.Senders.WebPush/LalibelaWonders.Senders.WebPush.csproj api/src/LalibelaWonders.Senders.WebPush/
 COPY api/src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj api/src/LalibelaWonders.Worker/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet restore api/src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj -r linux-musl-x64

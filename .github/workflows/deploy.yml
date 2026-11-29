@@ -67,7 +67,7 @@ jobs:
           printf '%s\n' "$ENV_FILE" > "$DEPLOY_DIR/.env"
           for key in LW_ENVIRONMENT POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD JWT_SIGNING_KEY \
                      WEB_PUBLIC_URL SHOP_PUBLIC_URL MEDIA_PUBLIC_URL ADMIN_PUBLIC_URL API_PUBLIC_URL COOKIE_DOMAIN \
-                     EMAIL_SMTP_HOST EMAIL_SMTP_USERNAME EMAIL_SMTP_PASSWORD EMAIL_FROM_ADDRESS; do
+                     EMAIL_SMTP_HOST EMAIL_SMTP_USERNAME EMAIL_SMTP_PASSWORD EMAIL_FROM_ADDRESS WEBPUSH_PUBLIC_KEY WEBPUSH_PRIVATE_KEY; do
             grep -Eq "^${key}=.+" "$DEPLOY_DIR/.env" || { echo "ENV_FILE has no value for $key."; exit 1; }
           done
           env_name="$(grep -E '^LW_ENVIRONMENT=' "$DEPLOY_DIR/.env" | cut -d= -f2- | tr -d '"')"

@@ -4,6 +4,7 @@ using LalibelaWonders.Modules.Identity.Persistence;
 using LalibelaWonders.Modules.Identity.Persistence.Entities;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Notifications;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,7 @@ internal sealed class AccountCommandHandlers(IdentityDbContext db, Passwords pas
         var owns = await db.RefreshTokens.AnyAsync(t => t.FamilyId == familyId && t.UserId == caller.UserId, ct);
         if (!owns) return ApiResults.NotFound("That session doesn't exist.");
         await Sessions.RevokeFamilyAsync(db, familyId, "signed_out_remotely", clock.GetUtcNow(), ct);
+        db.PushSubscriptions.RemoveRange(await db.PushSubscriptions.Where(s => s.FamilyId == familyId).ToListAsync(ct));
         db.Audit(caller.UserId, IdentityAuditActions.SessionRevoked, "session", familyId.ToString(), """{"reason":"signed_out_remotely"}""");
         await db.SaveChangesAsync(ct);
         return Results.Json(ApiEnvelope.Ok("That device is signed out."));
@@ -58,9 +60,9 @@ internal sealed class AccountCommandHandlers(IdentityDbContext db, Passwords pas
 
     public async Task<IResult> AddPushSubscriptionAsync(Caller caller, Guid? currentSession, PushSubscriptionRequest request, string? userAgent, CancellationToken ct)
     {
-        if (!Uri.TryCreate(request.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps || request.Endpoint!.Length > 1000
+        if (!PushServices.IsAllowed(request.Endpoint) || request.Endpoint!.Length > 1000
             || string.IsNullOrWhiteSpace(request.P256dh) || request.P256dh.Length > 200 || string.IsNullOrWhiteSpace(request.Auth) || request.Auth.Length > 100)
-            return ApiResults.Validation("That push subscription isn't valid.");
+            return ApiResults.Validation("That push subscription isn't valid, or isn't from a known push service.");
 
         var existing = await db.PushSubscriptions.FirstOrDefaultAsync(s => s.Endpoint == request.Endpoint, ct);
         if (existing is not null) db.PushSubscriptions.Remove(existing);

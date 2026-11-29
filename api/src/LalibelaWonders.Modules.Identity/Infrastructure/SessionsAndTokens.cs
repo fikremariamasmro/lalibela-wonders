@@ -22,6 +22,7 @@ internal static class Sessions
     {
         user.SecurityVersion++;
         user.UpdatedAtUtc = now;
+        db.PushSubscriptions.RemoveRange(await db.PushSubscriptions.Where(s => s.UserId == user.Id && s.FamilyId != keepFamily).ToListAsync(ct));
         foreach (var token in await db.RefreshTokens.Where(t => t.UserId == user.Id && t.RevokedAtUtc == null && t.FamilyId != keepFamily).ToListAsync(ct))
         {
             token.RevokedAtUtc = now;

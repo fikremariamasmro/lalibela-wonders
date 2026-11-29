@@ -15,6 +15,9 @@ public static class StartupSecrets
     /// <summary>Values that appear in .env.example and the compose files' defaults.</summary>
     public static readonly string[] PublishedValues = ["lalibela_dev_only", "Lalibela-Dev-2026!", "lalibela_test_only"];
 
+    /// <summary>The VAPID private key in .env.example: fine on a laptop, refused anywhere else.</summary>
+    public const string DevelopmentWebPushPrivateKey = "f95TvfjrC7bOKjneNZQPuSjDDuzT5Nv97mx4DMHxHi0";
+
     public static void EnsureConfigured(IConfiguration configuration, IHostEnvironment environment, bool issuesTokens)
     {
         if (environment.IsDevelopment()) return;
@@ -44,6 +47,9 @@ public static class StartupSecrets
 
         if (configuration["Bootstrap:Admin:Password"] is { Length: > 0 } adminPassword)
             Check(problems, "Bootstrap:Admin:Password", adminPassword, minLength: 12);
+
+        if (configuration["WebPush:PrivateKey"] is { Length: > 0 } pushKey && pushKey.Trim() == DevelopmentWebPushPrivateKey)
+            problems.Add("WebPush:PrivateKey is the published development key; generate one with scripts/generate-vapid-keys.mjs.");
 
         if (configuration["Email:Smtp:Password"] is { Length: > 0 } smtpPassword)
             Check(problems, "Email:Smtp:Password", smtpPassword, minLength: 1);

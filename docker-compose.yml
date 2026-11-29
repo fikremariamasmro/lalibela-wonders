@@ -15,6 +15,11 @@ x-dotnet-env: &dotnet-env
   Email__FromAddress: ${EMAIL_FROM_ADDRESS:-no-reply@lalibelawonderstours.local}
   Email__FromName: ${EMAIL_FROM_NAME:-Lalibela Wonders (DEV)}
   SeedMode: ${SEED_MODE:-Demo}
+  WebPush__PublicKey: ${WEBPUSH_PUBLIC_KEY:-BNj7bTCjaxGRlH0Y_tb0nOmf3SKQeoowx3HQu3PismvSL9cXgPymvHdXN4bjskxJmL6sDzZZlxoWx7fdoiAEyyM}
+  WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY:-f95TvfjrC7bOKjneNZQPuSjDDuzT5Nv97mx4DMHxHi0}
+  WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:dev@lalibelawonderstours.local}
+  Web__PublicUrl: ${WEB_PUBLIC_URL:-http://localhost:7203}
+  Admin__PublicUrl: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
 
 x-web-env: &web-env
   LW_ENVIRONMENT: ${LW_ENVIRONMENT:-development}

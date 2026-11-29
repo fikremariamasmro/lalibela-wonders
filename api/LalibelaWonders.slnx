@@ -1,6 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj" />
+    <Project Path="src/LalibelaWonders.Modules.Identity/LalibelaWonders.Modules.Identity.csproj" />
+    <Project Path="src/LalibelaWonders.Modules.Notifications/LalibelaWonders.Modules.Notifications.csproj" />
+    <Project Path="src/LalibelaWonders.Senders.Smtp/LalibelaWonders.Senders.Smtp.csproj" />
+    <Project Path="src/LalibelaWonders.Senders.WebPush/LalibelaWonders.Senders.WebPush.csproj" />
     <Project Path="src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj" />
     <Project Path="src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj" />
   </Folder>

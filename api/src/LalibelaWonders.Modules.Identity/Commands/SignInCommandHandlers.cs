@@ -172,6 +172,7 @@ internal sealed class SignInCommandHandlers(
             if (token is not null && token.RevokedAtUtc is null)
             {
                 await RevokeFamilyAsync(token.FamilyId, "sign_out", ct);
+                db.PushSubscriptions.RemoveRange(await db.PushSubscriptions.Where(s => s.FamilyId == token.FamilyId).ToListAsync(ct));
                 db.Audit(token.UserId, IdentityAuditActions.SessionRevoked, "session", token.FamilyId.ToString(), """{"reason":"sign_out"}""");
                 await db.SaveChangesAsync(ct);
             }

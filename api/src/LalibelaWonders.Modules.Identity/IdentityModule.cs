@@ -8,6 +8,7 @@ using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Contracts;
 using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Shared.Http;
+using LalibelaWonders.Shared.Notifications;
 using LalibelaWonders.Shared.Observability;
 using LalibelaWonders.Shared.Persistence;
 using Microsoft.AspNetCore.Builder;
@@ -40,6 +41,8 @@ public sealed class IdentityModule : IModule
         services.AddScoped<AccountQueryHandlers>();
         services.AddScoped<TeamQueryHandlers>();
         services.AddScoped<IStartupTask, BootstrapAdmin>();
+        services.AddScoped<IStaffDirectory, StaffDirectory>();
+        services.AddSingleton<INotificationCatalog, IdentityEvents>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)

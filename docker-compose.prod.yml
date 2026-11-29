@@ -22,6 +22,12 @@ x-dotnet-env: &dotnet-env
   Email__MaxPerDay: ${EMAIL_MAX_PER_DAY:-300}
   Email__DevelopmentRecipient: ${EMAIL_DEV_RECIPIENT:-}
   SeedMode: ${SEED_MODE:-System}
+  WebPush__PublicKey: ${WEBPUSH_PUBLIC_KEY}
+  WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY}
+  WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:hello@lalibelawonderstours.com}
+  Web__PublicUrl: ${WEB_PUBLIC_URL}
+  Admin__PublicUrl: ${ADMIN_PUBLIC_URL}
+  Email__ReplyTo: ${EMAIL_REPLY_TO:-}
 
 x-web-env: &web-env
   LW_ENVIRONMENT: ${LW_ENVIRONMENT}

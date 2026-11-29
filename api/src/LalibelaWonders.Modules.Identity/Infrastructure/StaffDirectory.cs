@@ -1,0 +1,25 @@
+using LalibelaWonders.Modules.Identity.Persistence;
+using LalibelaWonders.Shared.Notifications;
+using Microsoft.EntityFrameworkCore;
+
+namespace LalibelaWonders.Modules.Identity.Infrastructure;
+
+/// <summary>Where to reach a staff member, for Notifications (Shared <see cref="IStaffDirectory"/>).</summary>
+internal sealed class StaffDirectory(IdentityDbContext db) : IStaffDirectory
+{
+    public async Task<StaffContact?> FindAsync(Guid userId, CancellationToken ct)
+    {
+        var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, ct);
+        if (user is null) return null;
+        var subscriptions = await db.PushSubscriptions.AsNoTracking().Where(s => s.UserId == userId)
+            .Select(s => new PushTarget(s.Id, s.Endpoint, s.P256dh, s.Auth)).ToListAsync(ct);
+        return new StaffContact(user.Id, user.Email, user.FullName, user.IsActive, subscriptions);
+    }
+
+    public Task<PushTarget?> FindPushSubscriptionAsync(Guid subscriptionId, CancellationToken ct) =>
+        db.PushSubscriptions.AsNoTracking().Where(s => s.Id == subscriptionId)
+            .Select(s => new PushTarget(s.Id, s.Endpoint, s.P256dh, s.Auth)).FirstOrDefaultAsync(ct);
+
+    public async Task RemovePushSubscriptionAsync(Guid subscriptionId, CancellationToken ct) =>
+        await db.PushSubscriptions.Where(s => s.Id == subscriptionId).ExecuteDeleteAsync(ct);
+}
