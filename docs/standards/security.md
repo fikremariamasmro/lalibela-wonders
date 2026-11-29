@@ -1,0 +1,25 @@
+# Security Standard
+
+Target: OWASP ASVS level 2; PCI DSS SAQ A (we never see card data).
+
+| Area | Control |
+|---|---|
+| Identity | ASP.NET Core Identity; 15-minute JWT access token + rotating refresh token, both in `httpOnly`, `Secure`, `SameSite=Lax` cookies set by the admin app; TOTP 2FA required for all staff; lockout after repeated failures; new-device login notification |
+| Authorization | Roles `Admin`, `Editor`, `BookingsManager`, `ShopManager`, `Guide` mapped to permission codes; every handler checks its permission; 403 paths tested |
+| Cookies across subdomains | Only language choice and consent on `.lalibelawonderstours.com`; session cookies host-only on `admin.`; cart cookie host-only on `shop.` |
+| Admin exposure | `admin.` host only, `noindex`, optional Cloudflare Access allow-list |
+| CSRF / cross-site | Front-end `proxy.ts` refuses cross-site non-GET requests (`isCrossSiteRequest`); cookies `SameSite`; API CORS limited to own origins |
+| Headers | Per-request CSP with nonce (no `unsafe-eval` in production), HSTS (preload after launch), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `frame-ancestors 'none'`, `poweredByHeader: false`, Kestrel `AddServerHeader = false`. `SecurityHeadersTests` asserts them |
+| Input | Validation on every command with length limits; body size limit 256 KB (uploads raised per endpoint); EF parameterised queries; rich text sanitised on save (allow-list); email templates HTML-encode every field |
+| Uploads | Type sniffed from content, size limit, re-encoded, EXIF/GPS stripped, stored in R2 outside the web root, served from the media host with `Content-Disposition` for non-images |
+| Abuse | Rate limits per IP on enquiry, trip request, checkout, login, AI planner; Turnstile on public forms; Cloudflare WAF managed rules and bot rules |
+| Payments | Now: server-computed amounts; payments recorded only by staff with `payments.record` permission, audited, with reference and optional proof; second-person confirmation above a threshold; bank details shown only in emails and the order page, from site settings. Later (gateway): hosted checkout only (SAQ A), signature-verified idempotent webhooks, verify call before marking paid ([ADR 0007](../architecture/decisions/0007-payments-manual-first.md)) |
+| Secrets | Never in git (`.env*` ignored; gitleaks in CI). Per-environment `ENV_FILE` GitHub secret written at deploy with `umask 177`; `StartupSecrets.EnsureConfigured` refuses to start with missing or default secrets; JWT key ≥ 32 chars; rotated yearly |
+| Data | Collect only what bookings and shipping need; no passport numbers online; personal data masked in logs and audit diffs; Postgres not exposed beyond localhost; encrypted off-site backups |
+| Supply chain | NuGet audit fails the build; `scripts/security-audit.sh` (dotnet vulnerable + `pnpm audit --prod`); Dependabot weekly; CodeQL; Trivy scan of images; base images pinned; pnpm `allowBuilds` and `overrides` reviewed |
+| Dynamic testing | OWASP ZAP baseline against staging on every release (`scripts/zap-baseline.sh`, rules in `scripts/zap/rules.tsv`) |
+| Privacy | Cookie consent before analytics/pixels; privacy policy covering Ethiopia's Personal Data Protection Proclamation and GDPR; data export and deletion on request |
+| Containers | Non-root users, read-only where possible, only required packages, healthchecks, ports bound to `127.0.0.1` |
+
+## Reporting
+Security issues go to the tech lead privately; fixes ship as a patch release with notes in `docs/releases/`.

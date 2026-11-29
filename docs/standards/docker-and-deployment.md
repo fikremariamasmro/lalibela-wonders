@@ -1,0 +1,53 @@
+# Docker and Deployment Standard
+
+## Images (built once per commit by CI)
+
+| Image | File | Notes |
+|---|---|---|
+| `api` | `Dockerfile.api` | .NET 10 SDK Alpine build → `aspnet:10.0-alpine` runtime; restore with csproj-only layer + NuGet cache mount; publish `-r linux-musl-x64`; `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`; non-root `app`; `HEALTHCHECK /health`; writes `git-sha.txt` |
+| `worker` | `Dockerfile.worker` | Same build stages as `api`, different entry point and health port |
+| `web`, `shop`, `media`, `admin` | `Dockerfile.web` (`--build-arg APP=web|shop|media|admin`) | `deps` stage runs `pnpm fetch` from the lockfile only (shared by all four apps); pnpm store and `.next/cache` as cache mounts; `output: "standalone"` + `outputFileTracingRoot` at repo root; runtime copies only `standalone`, `static`, `public`; non-root; `HEALTHCHECK /health` |
+| `migrator` | `Dockerfile.api` target `migrations` | EF Core migration bundle (`dotnet ef migrations bundle`), run once before the new API starts |
+
+Rules:
+- Base images pinned by version (Dependabot `docker` ecosystem updates them weekly).
+- `.dockerignore` excludes `.git`, `node_modules`, `.next`, `bin`, `obj`, `.env*`, test output, `docs`.
+- Images contain no environment settings; everything comes from `.env` at run time, except
+  `NEXT_PUBLIC_*` values that must be baked at build time (kept to the public app URLs from `site-config`).
+- Every image is scanned with Trivy in CI; high or critical findings fail the build.
+
+## Local development (`docker-compose.yml`)
+Postgres 17, Mailpit (local mailbox, UI on 7225), API, worker, web, shop, media, admin; media in
+`./data/media`. Ports, hosts and per-environment differences: [Environments](environments.md).
+`pnpm dev` and `dotnet watch` can run outside Docker against the same Postgres.
+`.env.example` documents every key with a safe development default.
+
+## Production (`docker-compose.prod.yml`)
+- Images from `ghcr.io/<owner>/<repo>/<image>:${IMAGE_TAG}`.
+- All ports bound to `${BIND_ADDRESS:-127.0.0.1}`; port range `65xx` to stay clear of other stacks ([Environments](environments.md#hosts-and-ports)).
+- `restart: always`, healthchecks, `depends_on: condition: service_healthy`.
+- Postgres on a named volume; Data Protection keys on a named volume owned by `app`.
+- nginx (`scripts/deploy/nginx-sites.sh`) terminates TLS and routes the five hosts per environment; the `www.` → apex redirect lives there.
+- Runs on BranaPay's test and production servers as its own compose project (`lalibela-wonders-test`, `lalibela-wonders`), own `DEPLOY_DIR`, own `.env`, own ports; `deploy.sh` checks the ports are not taken by the other stack.
+
+## Deploy (`scripts/deploy/deploy.sh`, run by `deploy.yml`)
+1. Pull the six images for `IMAGE_TAG`.
+2. Run the migration bundle; stop on failure.
+3. `docker compose up -d` the new version; wait for all healthchecks.
+4. Run smoke checks (`scripts/smoke/run-all.sh`: each public host's home, a tour, a product, enquiry with the Turnstile test key, admin login page).
+5. On failure, redeploy the previous tag and alert.
+
+Migrations must be backward-compatible with the previous app version (expand, then contract in a later release) so a rollback is always safe.
+
+## Operations scripts
+`backup.sh` (nightly encrypted `pg_dump`), `offsite-backup.sh` (to R2, 30-day retention),
+`restore.sh` / `restore-latest.sh`, `server-check.sh` (disk, certificates, containers),
+adapted from BranaPay. Restore is tested quarterly and the result noted in `docs/releases/`.
+
+## Environment keys (minimum)
+The full list, with defaults, is `.env.example`; differences per environment are in [Environments](environments.md).
+`POSTGRES_*`, `JWT_SIGNING_KEY`, `WEB_PUBLIC_URL`, `SHOP_PUBLIC_URL`, `MEDIA_PUBLIC_URL`, `ADMIN_PUBLIC_URL`, `API_PUBLIC_URL`,
+`FILES_PUBLIC_URL`, `R2_*`, `SMTP_HOST` (Zoho), `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS`,
+`VAPID_*`, `TURNSTILE_*`, `ANTHROPIC_API_KEY`, `REVALIDATE_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`,
+`BOOTSTRAP_ADMIN_PASSWORD`, `DEPLOYMENT_BADGE` (empty in production).
+`deploy.yml` refuses to deploy if a required key is empty.
