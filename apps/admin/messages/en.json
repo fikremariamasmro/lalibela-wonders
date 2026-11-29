@@ -11,7 +11,8 @@
     "account": "My account",
     "signOut": "Sign out",
     "notifications": "Notifications",
-    "notificationsUnread": "Notifications, {count} unread"
+    "notificationsUnread": "Notifications, {count} unread",
+    "audit": "Audit log"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -114,7 +115,9 @@
       "BookingsManager": "Bookings manager",
       "ShopManager": "Shop manager",
       "Guide": "Guide"
-    }
+    },
+    "history": "History",
+    "historyOf": "History of {name}"
   },
   "notifications": {
     "title": "Notifications",
@@ -160,6 +163,53 @@
       "sent": "Sent",
       "failed": "Failed",
       "skipped": "Skipped"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "lead": "Every change to staff accounts, settings, tours, bookings, payments and orders: who made it, when, and from which request. Entries can't be edited or deleted.",
+    "caption": "Audit entries, newest first",
+    "filters": "Search the audit log",
+    "from": "From",
+    "to": "To",
+    "what": "What happened",
+    "everything": "Everything",
+    "allIn": "Everything in {module}",
+    "outcome": "Outcome",
+    "anyOutcome": "Any outcome",
+    "outcomes": {
+      "success": "Done",
+      "change": "Change",
+      "warning": "Undone or removed",
+      "critical": "Needs attention"
+    },
+    "who": "Who",
+    "anyone": "Anyone",
+    "system": "System",
+    "formerStaff": "Former staff member",
+    "recordType": "Record type",
+    "recordId": "Record id",
+    "requestId": "Request id",
+    "search": "Search",
+    "clear": "Clear filters",
+    "utc": "Times are in UTC.",
+    "empty": "No entries match this search.",
+    "when": "When",
+    "record": "Record",
+    "more": "More",
+    "details": "Details",
+    "noDetails": "No further details.",
+    "ip": "IP address",
+    "historyOf": "Everything that happened to this {type}",
+    "pages": "Pages",
+    "newest": "Newest",
+    "older": "Older entries",
+    "export": "Export CSV",
+    "exportFailed": "The export couldn't be made. An export holds at most 10,000 entries: narrow the period or the filters and try again.",
+    "module": {
+      "identity": "Staff and sign-in",
+      "notifications": "Notifications",
+      "audit": "Audit log"
     }
   }
 }

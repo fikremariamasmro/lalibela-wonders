@@ -24,6 +24,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
     apiFetch<Role[]>("/api/v1/identity/roles", { token }),
   ]);
   const manage = can(me, "identity.user.manage");
+  const history = can(me, "audit.log.view");
   return (
     <div className="lw-stack">
       <h1>{t("title")}</h1>
@@ -36,7 +37,10 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
           <tbody>
             {(users.body.data?.items ?? []).map((u) => (
               <tr key={u.id}>
-                <td><strong>{u.fullName}</strong><br /><span className="lw-hint">{u.email}</span></td>
+                <td>
+                  <strong>{u.fullName}</strong><br /><span className="lw-hint">{u.email}</span>
+                  {history ? <><br /><a href={`/${locale}/audit?entityType=user&entityId=${u.id}`} aria-label={t("historyOf", { name: u.fullName })}>{t("history")}</a></> : null}
+                </td>
                 <td>{u.roles.map((r) => t(`role.${r}`)).join(", ")}</td>
                 <td><span className={`lw-badge lw-badge-${u.status}`}>{t(`statusName.${u.status}`)}</span></td>
                 <td>{u.twoFactorEnabled ? t("on") : t("off")}</td>

@@ -44,3 +44,18 @@ export async function apiFetch<T>(path: string, options: { method?: string; body
   }
   return { status: response.status, body };
 }
+
+/** A call whose answer isn't the JSON envelope (a CSV export): the raw response, for a route handler to pass on. Server-side only. */
+export async function apiDownload(path: string, options: { method?: string; body?: unknown; token?: string | null } = {}): Promise<Response> {
+  const incoming = await headers();
+  return fetch(`${apiUrl()}${path}`, {
+    method: options.method ?? "POST",
+    headers: {
+      ...(options.body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...apiCallHeaders(incoming),
+      ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+    },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    cache: "no-store",
+  });
+}
