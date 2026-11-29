@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LalibelaWonders.Shared\LalibelaWonders.Shared.csproj" />
+    <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Identity\LalibelaWonders.Modules.Identity.csproj" />
   </ItemGroup>
 
   <ItemGroup>

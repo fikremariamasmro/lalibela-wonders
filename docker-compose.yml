@@ -80,6 +80,9 @@ services:
       Jwt__SigningKey: ${JWT_SIGNING_KEY:-lalibela-local-signing-key-dev_only-0123456789}
       Bootstrap__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL:-admin@lalibelawonderstours.local}
       Bootstrap__Admin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:-Lalibela-Dev-2026!}
+      Bootstrap__Admin__FullName: ${BOOTSTRAP_ADMIN_FULLNAME:-Local Admin}
+      # Invitation and password-reset links point here.
+      Admin__PublicUrl: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
       AllowedOrigins__0: ${WEB_PUBLIC_URL:-http://localhost:7203}
       AllowedOrigins__1: ${SHOP_PUBLIC_URL:-http://localhost:7204}
       AllowedOrigins__2: ${MEDIA_PUBLIC_URL:-http://localhost:7205}

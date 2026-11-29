@@ -85,6 +85,9 @@ services:
       Jwt__SigningKey: ${JWT_SIGNING_KEY}
       Bootstrap__Admin__Email: ${BOOTSTRAP_ADMIN_EMAIL}
       Bootstrap__Admin__Password: ${BOOTSTRAP_ADMIN_PASSWORD}
+      Bootstrap__Admin__FullName: ${BOOTSTRAP_ADMIN_FULLNAME:-Administrator}
+      # Invitation and password-reset links point here.
+      Admin__PublicUrl: ${ADMIN_PUBLIC_URL}
       AllowedOrigins__0: ${WEB_PUBLIC_URL}
       AllowedOrigins__1: ${SHOP_PUBLIC_URL}
       AllowedOrigins__2: ${MEDIA_PUBLIC_URL}

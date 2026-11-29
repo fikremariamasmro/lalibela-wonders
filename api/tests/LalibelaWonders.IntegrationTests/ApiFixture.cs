@@ -31,6 +31,12 @@ public sealed class ApiFixture : IAsyncLifetime
             host.UseSetting("Database:MigrateOnStartup", "true");
             host.UseSetting("DataProtection:KeyPath", Path.Combine(Path.GetTempPath(), "lw-tests-dp-keys"));
             host.UseSetting("RateLimits:PublicWritePerMinute", "1000");
+            host.UseSetting("RateLimits:SignInPerMinute", "1000");
+            host.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
+            host.UseSetting("Bootstrap:Admin:Email", IdentityClient.BootstrapEmail);
+            host.UseSetting("Bootstrap:Admin:Password", IdentityClient.BootstrapPassword);
+            host.UseSetting("Bootstrap:Admin:FullName", "Bootstrap Admin");
+            host.UseSetting("Admin:PublicUrl", "https://admin.test.example");
         });
         _ = Factory.Server; // starts the host, which applies the migrations
     }

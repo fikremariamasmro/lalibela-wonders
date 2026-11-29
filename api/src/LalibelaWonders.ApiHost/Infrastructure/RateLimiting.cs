@@ -1,17 +1,12 @@
 using System.Threading.RateLimiting;
 using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Http;
 
 namespace LalibelaWonders.ApiHost.Infrastructure;
 
-/// <summary>Named per-IP limits that endpoints opt into with <c>RequireRateLimiting</c>.</summary>
+/// <summary>The named per-IP limits (<see cref="RateLimitPolicies"/>) endpoints opt into with <c>RequireRateLimiting</c>.</summary>
 public static class RateLimiting
 {
-    /// <summary>Public forms: enquiry, trip request, newsletter, checkout.</summary>
-    public const string PublicWrite = "public-write";
-
-    /// <summary>Sign-in, password reset and 2FA attempts.</summary>
-    public const string SignIn = "sign-in";
-
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         var publicPerMinute = configuration.GetValue("RateLimits:PublicWritePerMinute", 10);
@@ -21,8 +16,8 @@ public static class RateLimiting
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = async (context, ct) =>
                 await context.HttpContext.Response.WriteAsJsonAsync(ApiEnvelope.Fail("Too many requests. Please wait a minute and try again.", ErrorCodes.RateLimited), ct);
-            options.AddPolicy(PublicWrite, http => PerIp(http, publicPerMinute));
-            options.AddPolicy(SignIn, http => PerIp(http, signInPerMinute));
+            options.AddPolicy(RateLimitPolicies.PublicWrite, http => PerIp(http, publicPerMinute));
+            options.AddPolicy(RateLimitPolicies.SignIn, http => PerIp(http, signInPerMinute));
         });
     }
 

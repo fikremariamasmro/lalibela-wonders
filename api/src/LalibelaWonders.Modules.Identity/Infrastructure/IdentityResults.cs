@@ -1,0 +1,24 @@
+using LalibelaWonders.Shared.Contracts;
+using Microsoft.AspNetCore.Http;
+
+namespace LalibelaWonders.Modules.Identity.Infrastructure;
+
+/// <summary>Identity's repeated answers. Every sign-in failure is the same answer, whatever the reason.</summary>
+internal static class IdentityResults
+{
+    public const string InvalidCredentialsCode = "invalid_credentials";
+    public const string InvalidCodeCode = "invalid_code";
+    public const string SessionExpiredCode = "session_expired";
+
+    public static IResult InvalidCredentials() =>
+        Results.Json(ApiEnvelope.Fail("Email or password is incorrect.", InvalidCredentialsCode), statusCode: StatusCodes.Status401Unauthorized);
+
+    public static IResult InvalidCode() =>
+        Results.Json(ApiEnvelope.Fail("That code didn't work. Check the time on your phone and try again.", InvalidCodeCode), statusCode: StatusCodes.Status401Unauthorized);
+
+    public static IResult SessionExpired() =>
+        Results.Json(ApiEnvelope.Fail("Your sign-in has expired. Please sign in again.", SessionExpiredCode), statusCode: StatusCodes.Status401Unauthorized);
+
+    public static IResult LinkInvalid() =>
+        ApiResults.Validation("This link has expired or was already used. Ask for a new one.");
+}

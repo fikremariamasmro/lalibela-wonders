@@ -3,6 +3,7 @@ using LalibelaWonders.ApiHost.Infrastructure;
 using LalibelaWonders.Shared;
 using LalibelaWonders.Shared.Configuration;
 using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Shared.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -53,24 +54,22 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(policy => policy
     .WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [])
     .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 builder.Services.AddApiRateLimiting(builder.Configuration);
+builder.Services.AddApiAuthentication(builder.Configuration);
 builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
 
-// Business modules, in registration order. Each one's docs are completed before it is added here.
-IModule[] modules = [];
-foreach (var module in modules)
-{
-    module.AddServices(builder.Services, builder.Configuration);
-    AppDbContext.RegisterModuleAssembly(module.GetType().Assembly);
-}
+var modules = HostModules.Create();
+foreach (var module in modules) module.AddServices(builder.Services, builder.Configuration);
+HostModules.RegisterSchemas();
 
 var app = builder.Build();
 
-if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    foreach (var task in scope.ServiceProvider.GetServices<IStartupTask>()) await task.RunAsync(CancellationToken.None);
 }
 
 app.UseForwardedHeaders();
@@ -81,11 +80,18 @@ app.UseStatusCodePages(async context =>
 {
     var response = context.HttpContext.Response;
     if (response.ContentLength is null && string.IsNullOrEmpty(response.ContentType))
-        await response.WriteAsJsonAsync(response.StatusCode == StatusCodes.Status404NotFound
-            ? ApiEnvelope.Fail("Not found.", ErrorCodes.NotFound)
-            : ApiEnvelope.Fail("The request was refused.", ErrorCodes.BadRequest));
+        await response.WriteAsJsonAsync(response.StatusCode switch
+        {
+            StatusCodes.Status401Unauthorized => ApiEnvelope.Fail("Sign in to continue.", ErrorCodes.Unauthenticated),
+            StatusCodes.Status403Forbidden => ApiEnvelope.Fail("Not permitted.", ErrorCodes.NotPermitted),
+            StatusCodes.Status404NotFound => ApiEnvelope.Fail("Not found.", ErrorCodes.NotFound),
+            StatusCodes.Status405MethodNotAllowed => ApiEnvelope.Fail("That method isn't allowed here.", ErrorCodes.BadRequest),
+            _ => ApiEnvelope.Fail("The request was refused.", ErrorCodes.BadRequest),
+        });
 });
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();

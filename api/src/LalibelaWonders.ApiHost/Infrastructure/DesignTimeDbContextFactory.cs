@@ -10,6 +10,7 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
 {
     public AppDbContext CreateDbContext(string[] args)
     {
+        HostModules.RegisterSchemas();
         var options = new DbContextOptionsBuilder<AppDbContext>();
         HostDatabase.Configure(options, Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
             ?? "Host=localhost;Port=7201;Database=lalibela_dev;Username=lalibela;Password=lalibela_dev_only");
