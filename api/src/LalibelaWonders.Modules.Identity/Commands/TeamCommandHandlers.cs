@@ -121,9 +121,7 @@ internal sealed class TeamCommandHandlers(IdentityDbContext db, IdentityNotifier
         if (user is null) return ApiResults.NotFound("That user doesn't exist.");
 
         var now = clock.GetUtcNow();
-        user.TwoFactorSecret = null;
-        user.TwoFactorEnabledAtUtc = null;
-        user.LastTotpStep = 0;
+        TwoFactorSetup.Clear(user);
         db.RecoveryCodes.RemoveRange(await db.RecoveryCodes.Where(c => c.UserId == user.Id).ToListAsync(ct));
         await Sessions.SecurityChangeAsync(db, user, "2fa_reset", now, ct);
         db.Audit(caller.UserId, IdentityAuditActions.TwoFactorReset, "user", user.Id.ToString());

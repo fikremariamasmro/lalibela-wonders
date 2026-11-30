@@ -3,13 +3,13 @@
 ## Sign in
 1. Staff enter email and password on the admin's sign-in page; the admin server calls `POST /sign-in`.
 2. Unknown email, wrong password, deactivated or locked account: the same 401 "Email or password is incorrect." A wrong password increments the failed-attempt counter.
-3. Correct password with 2FA enrolled: `{ step: "two-factor", challenge }`. Without 2FA (new user, bootstrap admin, after a 2FA reset): `{ step: "enroll", challenge }`.
-4. The user enters the authenticator code: `POST /sign-in/two-factor`. On success the counter resets, a refresh-token family starts for this device, and the admin server sets the cookies.
+3. Correct password with 2FA on: `{ step: "two-factor", method, challenge }` (for the email method, the code is emailed now). Without 2FA: `{ step: "enroll", challenge }` when the policy is `required`; signed in at once (`step: "done"`) when it is `optional` or `off`. With `off`, nobody is asked for a second factor.
+4. The user enters the authenticator or emailed code: `POST /sign-in/two-factor`. On success the counter resets, a refresh-token family starts for this device, and the admin server sets the cookies.
 5. If the device (user agent and IP) hasn't been seen for this user in 30 days, `identity.new_device_login` is staged for the user.
 
 ## Enroll two-factor
-1. With an enroll challenge, `POST /two-factor/enroll` returns a new secret and an `otpauth://` URI; the admin shows a QR code and the secret.
-2. The user scans it and enters the first code: `POST /two-factor/enroll/confirm`.
+1. With an enroll challenge (or signed in, from My account with `POST /me/two-factor`), the user chooses a method where email codes are allowed. Authenticator: a new secret and an `otpauth://` URI; the admin shows a QR code and the secret. Email: a code is emailed.
+2. The user enters the first code: `POST /two-factor/enroll/confirm` (or `/me/two-factor/confirm`).
 3. The secret is stored encrypted, 10 recovery codes are generated and shown once, tokens are issued, and `identity.2fa_changed` is staged.
 
 ## Refresh and sign out
@@ -27,6 +27,9 @@
 1. `POST /password-reset` with an email always answers 202.
 2. For an active user, a 30-minute token is created (older unused ones are voided) and `identity.password_reset` is staged.
 3. `POST /password-reset/complete` sets the new password, increments the security version, revokes every session and stages `identity.password_changed`. 2FA stays as it was.
+
+## Turn two-factor off (policy `optional` or `off`)
+1. On My account the user confirms with their password: `POST /me/two-factor/disable`. Recovery codes are deleted, `identity.2fa.disabled` is audited and `identity.2fa_changed` staged.
 
 ## Lost authenticator
 1. The user signs in with a recovery code instead of a TOTP code; the code is used up and the user is prompted to regenerate codes.

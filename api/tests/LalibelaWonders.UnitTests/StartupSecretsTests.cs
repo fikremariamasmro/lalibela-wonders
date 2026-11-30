@@ -47,6 +47,14 @@ public sealed class StartupSecretsTests
     }
 
     [Fact]
+    public void Two_factor_can_be_off_only_locally_and_optional_only_on_test()
+    {
+        Assert.Contains(StartupSecrets.Problems(Config([.. Good, ("Identity:TwoFactor", "off")]), issuesTokens: true), p => p.Contains("TwoFactor=off"));
+        Assert.Contains(StartupSecrets.Problems(Config([.. Good, ("Identity:TwoFactor", "optional")]), issuesTokens: true), p => p.Contains("TwoFactor=optional"));
+        Assert.Empty(StartupSecrets.Problems(Config([.. Good.Where(g => g.Item1 != "LW_ENVIRONMENT"), ("LW_ENVIRONMENT", "test"), ("Identity:TwoFactor", "optional")]), issuesTokens: true));
+    }
+
+    [Fact]
     public void A_complete_configuration_has_no_problems() => Assert.Empty(StartupSecrets.Problems(Config(Good), issuesTokens: true));
 
     [Fact]

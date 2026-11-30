@@ -110,6 +110,10 @@ public sealed class ApiFixture : IAsyncLifetime
                 services.AddSingleton<INotificationSender>(Email);
                 services.AddSingleton<INotificationSender>(Push);
                 services.AddSingleton<INotificationCatalog, TestEvents>();
+                // Replace the host's own registration, and fail if it has none: the host must be able to build
+                // every outbox handler by itself (it once didn't, and only the stand-in here hid it).
+                if (!services.Any(d => d.ServiceType == typeof(IPageRevalidator)))
+                    throw new InvalidOperationException("The API host registers no IPageRevalidator.");
                 services.AddSingleton<IPageRevalidator>(Revalidator);
             });
         });

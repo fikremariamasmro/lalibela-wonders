@@ -33,6 +33,9 @@ x-dotnet-env: &dotnet-env
   Web__PublicUrl: ${WEB_PUBLIC_URL}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL}
   Email__ReplyTo: ${EMAIL_REPLY_TO:-}
+  # required in production; optional on test (each user turns it on). Email codes are for test only.
+  Identity__TwoFactor: ${IDENTITY_TWO_FACTOR:-required}
+  Identity__EmailCodes: ${IDENTITY_EMAIL_CODES:-false}
   Revalidation__Secret: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
   Revalidation__Targets__0: http://web:3000
   Revalidation__Targets__1: http://shop:3000

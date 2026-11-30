@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Alert, Field } from "../form-bits";
 import { sendJson } from "../post-json";
-import { EnrollStep } from "./enroll-step";
+import { EnrollStep, signInEnrollment } from "./enroll-step";
 
 /** Accepting an invitation: choose a password, then set up two-factor. */
 export function InvitationFlow({ locale, token }: { locale: string; token: string }) {
@@ -15,7 +15,7 @@ export function InvitationFlow({ locale, token }: { locale: string; token: strin
   const [repeat, setRepeat] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [challenge, setChallenge] = useState<string | null>(null);
+  const [enroll, setEnroll] = useState<{ challenge: string; methods: string[] } | null>(null);
 
   const finish = useCallback(() => { router.replace(`/${locale}`); router.refresh(); }, [locale, router]);
   const expired = useCallback(() => router.replace(`/${locale}/sign-in`), [locale, router]);
@@ -25,13 +25,14 @@ export function InvitationFlow({ locale, token }: { locale: string; token: strin
     if (password !== repeat) { setError(t("passwordsDiffer")); return; }
     setBusy(true);
     setError("");
-    const result = await sendJson<{ challenge: string }>("/api/session/accept-invitation", { token, password });
+    const result = await sendJson<{ step: "enroll" | "done"; challenge?: string; methods?: string[] }>("/api/session/accept-invitation", { token, password });
     setBusy(false);
-    if (result.success && result.data) setChallenge(result.data.challenge);
+    if (result.success && result.data?.step === "done") finish();
+    else if (result.success && result.data?.challenge) setEnroll({ challenge: result.data.challenge, methods: result.data.methods ?? ["authenticator"] });
     else setError(result.errors?.password?.[0] ?? result.message ?? t("linkInvalid"));
   }
 
-  if (challenge) return <EnrollStep challenge={challenge} onDone={finish} onExpired={expired} />;
+  if (enroll) return <EnrollStep endpoints={signInEnrollment(enroll.challenge)} methods={enroll.methods} onDone={finish} onExpired={expired} />;
   return (
     <form className="lw-stack" onSubmit={submit} noValidate>
       <h1>{t("invitationTitle")}</h1>

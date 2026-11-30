@@ -14,6 +14,7 @@ runs with. The pattern follows BranaPay.
 | Badge on every app | **DEV** (purple) | **TEST** (amber) | none |
 | Search engines | `noindex` | `noindex` + basic auth | indexed |
 | Email | **Mailpit** local mailbox — nothing leaves the machine | Zoho SMTP; every email goes to `EMAIL_DEV_RECIPIENT` only, unless it is empty | Zoho SMTP, real recipients |
+| Two-factor sign-in (`IDENTITY_TWO_FACTOR`, `IDENTITY_EMAIL_CODES`) | `off`: password only | `optional`: each user turns it on in My account, authenticator or emailed code (with `EMAIL_DEV_RECIPIENT` set, codes go there) | `required`: authenticator app only |
 | Media storage | **RustFS** container, bucket `lw-media` (public read), named volume `rustfs_dev` | Cloudflare R2 bucket `lw-test`, served at `img.staging.lalibelawonderstours.com` | Cloudflare R2 bucket `lw-prod`, served at `img.lalibelawonderstours.com` |
 | Database | Postgres container, named volume `postgres_dev` (`docker compose down -v` resets it) | Postgres container, named volume | Postgres container, named volume, nightly off-site backup |
 | Seed data | `SEED_MODE=Demo` (v1 content, demo enquiries) | `SEED_MODE=Demo` | `SEED_MODE=System` (roles and the bootstrap admin only) |

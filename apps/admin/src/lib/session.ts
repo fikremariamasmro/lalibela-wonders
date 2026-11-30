@@ -29,6 +29,11 @@ export interface Me {
   twoFactorEnabled: boolean;
   recoveryCodesRemaining: number;
   lastSignInAtUtc: string | null;
+  /** authenticator or email when two-factor is on. */
+  twoFactorMethod?: "authenticator" | "email" | null;
+  /** off (local), optional (test), required (production). */
+  twoFactorPolicy?: "off" | "optional" | "required";
+  twoFactorMethods?: string[];
 }
 
 export interface CookieSpec {

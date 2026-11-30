@@ -6,14 +6,19 @@
 |---|---|---|
 | User | A staff member who signs in to the admin | Email (unique, case-insensitive), full name, roles, active flag, password hash, 2FA state, failed-attempt counter and lockout end, `SecurityVersion` |
 | UserRole | One role held by a user | Role codes are fixed in code (see [Permissions](permissions.md)); a user holds one or more |
-| RecoveryCode | A single-use code for signing in without the authenticator | 10 per user, hashed, regenerated as a set |
+| RecoveryCode | A single-use code for signing in without the second factor | 10 per user, hashed, regenerated as a set |
 | RefreshToken | One link in a device session's chain of refresh tokens | Opaque random value, stored hashed; `FamilyId` groups one device session; rotation marks the old one used |
 | OneTimeToken | An invitation or password-reset link | Purpose, hashed value, expiry, used-at; single use |
 | SignInChallenge | The short-lived step between password and second factor | Not stored: a Data Protection-protected payload (user id, purpose, expiry 5 minutes) |
 | PushSubscription | A device that accepts Web Push for this user | Endpoint, keys, user agent, linked to the device session |
 
 ## Business Rules
-- **Two-factor is mandatory.** A correct password never issues tokens by itself: it yields a challenge for the second factor, or for enrollment if the user has none yet.
+- **Two-factor policy per environment** (`Identity:TwoFactor`, revision 2026-11-30):
+  - `required` (production, and the default): a correct password never issues tokens by itself. It yields a challenge for the second factor, or for setup if the user has none yet.
+  - `optional` (test): a user without two-factor signs in with the password alone; anyone can turn it on, or off with their password, on My account. A user who has it on is always asked for it.
+  - `off` (local development only): the password alone signs in, and nobody is asked for a second factor.
+  The API refuses to start with `off` outside Development, and with `optional` in production.
+- **Two methods:** an authenticator app (TOTP), or a 6-digit code sent by email (`Identity:EmailCodes`, on locally and on test, off in production by default). An email code lasts 10 minutes, works once, is stored only as a hash, and a new one replaces it. In production the authenticator is the only method: whoever controls a mailbox can already reset its password, so an emailed code there would add no protection.
 - **Same answer for unknown email and wrong password** (and for a locked or deactivated account): "Email or password is incorrect." Timing is equalised by hashing against a dummy hash for unknown emails.
 - **Lockout:** 5 consecutive failed password or code attempts lock the account for 15 minutes; a successful sign-in resets the counter. Locking raises a security alert to the user.
 - **Passwords:** at least 12 characters, not containing the email's local part, not in the common-password list; stored with ASP.NET Core's `PasswordHasher` (PBKDF2), rehashed on sign-in when the format is upgraded.

@@ -6,7 +6,7 @@ Tables live in the Postgres schema `identity`, with snake_case names.
 
 | Table | Purpose | Key Constraints |
 |---|---|---|
-| `users` | Staff users | PK `id`; unique `normalized_email`; `password_hash` not null; `two_factor_secret` (Data Protection-protected) nullable; `two_factor_enabled_at_utc` nullable; `failed_attempts` int; `locked_until_utc` nullable; `is_active`; `security_version` int; `last_sign_in_at_utc`; `row_version` concurrency token |
+| `users` | Staff users | PK `id`; unique `normalized_email`; `password_hash` not null; `two_factor_method` (`authenticator`, `email`) nullable; `two_factor_secret` (Data Protection-protected, authenticator only) nullable; `two_factor_enabled_at_utc` nullable; `email_code_hash` (sha256 of the current emailed code) and `email_code_expires_at_utc` nullable; `failed_attempts` int; `locked_until_utc` nullable; `is_active`; `security_version` int; `last_sign_in_at_utc`; `row_version` concurrency token |
 | `user_roles` | Roles held | PK (`user_id`, `role_code`); FK `user_id` → `users` cascade; `role_code` in the code-defined set |
 | `recovery_codes` | Second-factor fallback | PK `id`; FK `user_id`; `code_hash`; `used_at_utc` nullable |
 | `refresh_tokens` | Session chains | PK `id`; unique `token_hash`; FK `user_id`; `family_id`; `created_at_utc`; `expires_at_utc`; `family_expires_at_utc`; `used_at_utc`; `revoked_at_utc`; `revoke_reason`; `user_agent`; `ip_address` |

@@ -38,6 +38,8 @@ public sealed class IdentityModule : IModule
         services.AddScoped<TokenIssuer>();
         services.AddScoped<SignInCommandHandlers>();
         services.AddScoped<AccountCommandHandlers>();
+        services.AddScoped<EmailCodes>();
+        services.AddScoped<TwoFactorSetup>();
         services.AddScoped<TeamCommandHandlers>();
         services.AddScoped<AccountQueryHandlers>();
         services.AddScoped<TeamQueryHandlers>();
@@ -54,13 +56,14 @@ public sealed class IdentityModule : IModule
         var root = app.MapGroup("/api/v1/identity").WithTags("Identity");
 
         var signIn = root.MapGroup("").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.SignIn);
-        signIn.MapPost("/sign-in", (SignInRequest body, SignInCommandHandlers h, CancellationToken ct) => h.SignInAsync(body, ct));
+        signIn.MapPost("/sign-in", (SignInRequest body, HttpContext http, SignInCommandHandlers h, CancellationToken ct) => h.SignInAsync(body, Client(http), ct));
+        signIn.MapPost("/sign-in/two-factor/resend", (ResendCodeRequest body, SignInCommandHandlers h, CancellationToken ct) => h.ResendCodeAsync(body, ct));
         signIn.MapPost("/sign-in/two-factor", (TwoFactorRequest body, HttpContext http, SignInCommandHandlers h, CancellationToken ct) => h.TwoFactorAsync(body, Client(http), ct));
         signIn.MapPost("/two-factor/enroll", (EnrollRequest body, SignInCommandHandlers h, CancellationToken ct) => h.EnrollAsync(body, ct));
         signIn.MapPost("/two-factor/enroll/confirm", (EnrollConfirmRequest body, HttpContext http, SignInCommandHandlers h, CancellationToken ct) => h.ConfirmEnrollAsync(body, Client(http), ct));
         signIn.MapPost("/password-reset", (PasswordResetRequest body, SignInCommandHandlers h, CancellationToken ct) => h.RequestPasswordResetAsync(body, ct));
         signIn.MapPost("/password-reset/complete", (PasswordResetCompleteRequest body, SignInCommandHandlers h, CancellationToken ct) => h.CompletePasswordResetAsync(body, ct));
-        signIn.MapPost("/invitations/accept", (AcceptInvitationRequest body, SignInCommandHandlers h, CancellationToken ct) => h.AcceptInvitationAsync(body, ct));
+        signIn.MapPost("/invitations/accept", (AcceptInvitationRequest body, HttpContext http, SignInCommandHandlers h, CancellationToken ct) => h.AcceptInvitationAsync(body, Client(http), ct));
 
         // The refresh token is the credential; still limited, at the public-write rate.
         var session = root.MapGroup("").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicWrite);
@@ -71,6 +74,10 @@ public sealed class IdentityModule : IModule
         me.MapGet("", (HttpContext http, AccountQueryHandlers h, CancellationToken ct) => h.MeAsync(CallerOf(http), ct));
         me.MapPost("/password", (ChangePasswordRequest body, HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.ChangePasswordAsync(CallerOf(http), SessionOf(http), body, ct));
         me.MapPost("/recovery-codes", (RecoveryCodesRequest body, HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.RegenerateRecoveryCodesAsync(CallerOf(http), body, ct));
+        me.MapPost("/two-factor", (StartTwoFactorRequest body, HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.StartTwoFactorAsync(CallerOf(http), body, ct));
+        me.MapPost("/two-factor/confirm", (ConfirmTwoFactorRequest body, HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.ConfirmTwoFactorAsync(CallerOf(http), body, ct));
+        me.MapPost("/two-factor/disable", (DisableTwoFactorRequest body, HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.DisableTwoFactorAsync(CallerOf(http), body, ct));
+        me.MapPost("/two-factor/email-code", (HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.SendEmailCodeAsync(CallerOf(http), ct));
         me.MapGet("/sessions", (HttpContext http, AccountQueryHandlers h, CancellationToken ct) => h.SessionsAsync(CallerOf(http), SessionOf(http), ct));
         me.MapDelete("/sessions/{familyId:guid}", (Guid familyId, HttpContext http, AccountCommandHandlers h, CancellationToken ct) => h.RevokeSessionAsync(CallerOf(http), familyId, ct));
         me.MapPost("/push-subscriptions", (PushSubscriptionRequest body, HttpContext http, AccountCommandHandlers h, CancellationToken ct) =>

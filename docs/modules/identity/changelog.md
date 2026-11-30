@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-11-30: Two-factor policy per environment (`Identity:TwoFactor`: `off` locally, `optional` on test, `required` in production) and a second method, a 6-digit code by email (`Identity:EmailCodes`, off in production). Users turn two-factor on or off on My account where the policy allows. New: `identity.sign_in_code` email, audit `identity.sign_in.code_sent` and `identity.2fa.disabled`, columns `two_factor_method`, `email_code_hash`, `email_code_expires_at_utc`.
 - 2026-11-29: module documentation drafted from the template and approved by the product owner.
 - 2026-11-29: built.
   - API: sign-in with mandatory TOTP (RFC 6238, replay refused) or recovery code; enrollment with

@@ -29,6 +29,7 @@ public static class IdentityNotifications
     public const string NewDeviceLogin = "identity.new_device_login";
     public const string AccountLocked = "identity.account_locked";
     public const string SessionRevokedReuse = "identity.session_revoked_reuse";
+    public const string SignInCode = "identity.sign_in_code";
 }
 
 public static class IdentityAuditActions
@@ -41,6 +42,8 @@ public static class IdentityAuditActions
     public const string UserReactivated = "identity.user.reactivated";
     public const string TwoFactorEnrolled = "identity.2fa.enrolled";
     public const string TwoFactorReset = "identity.2fa.reset";
+    public const string TwoFactorDisabled = "identity.2fa.disabled";
+    public const string SignInCodeSent = "identity.sign_in.code_sent";
     public const string RecoveryCodesRegenerated = "identity.recovery_codes.regenerated";
     public const string PasswordChanged = "identity.password.changed";
     public const string PasswordReset = "identity.password.reset";
@@ -68,6 +71,8 @@ internal sealed class IdentityAuditCatalog : IAuditActionCatalog
         new(IdentityAuditActions.UserReactivated, "Reactivated a staff member", AuditOutcome.Success),
         new(IdentityAuditActions.TwoFactorEnrolled, "Set up two-factor sign-in", AuditOutcome.Success),
         new(IdentityAuditActions.TwoFactorReset, "Reset a staff member's two-factor sign-in", AuditOutcome.Warning),
+        new(IdentityAuditActions.TwoFactorDisabled, "Turned off their two-factor sign-in", AuditOutcome.Warning),
+        new(IdentityAuditActions.SignInCodeSent, "Was emailed a sign-in code", AuditOutcome.Change),
         new(IdentityAuditActions.RecoveryCodesRegenerated, "Made new recovery codes", AuditOutcome.Change),
         new(IdentityAuditActions.PasswordChanged, "Changed their password", AuditOutcome.Change),
         new(IdentityAuditActions.PasswordResetRequested, "Asked for a password reset link", AuditOutcome.Change),

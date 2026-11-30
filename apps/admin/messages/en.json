@@ -61,7 +61,17 @@
     "backToSignIn": "Back to sign in",
     "resetTitle": "Choose a new password",
     "savePassword": "Save the password",
-    "resetDone": "Your password is changed and every device is signed out. Sign in with the new password."
+    "resetDone": "Your password is changed and every device is signed out. Sign in with the new password.",
+    "chooseMethod": "Every sign-in will need a second step. Choose how you want to get your code.",
+    "methodAuthenticator": "Use an authenticator app",
+    "methodEmail": "Email me a code",
+    "enrollEmailLead": "We emailed you a 6-digit code. Enter it here to confirm. It works for 10 minutes.",
+    "sendAgain": "Send a new code",
+    "otherMethod": "Choose another method",
+    "twoFactorEmailLead": "We emailed you a 6-digit code. Enter it to finish signing in. It works for 10 minutes.",
+    "emailCodeInvalid": "That code didn't work. Use the latest code we emailed: each works once, for 10 minutes.",
+    "codeResent": "A new code is on its way.",
+    "useEmailCode": "Use the emailed code instead"
   },
   "dashboard": {
     "greeting": "Welcome, {name}",
@@ -79,7 +89,19 @@
     "signOutDevice": "Sign out",
     "passwordTitle": "Change your password",
     "currentPassword": "Current password",
-    "passwordChanged": "Your password is changed. Your other devices are signed out."
+    "passwordChanged": "Your password is changed. Your other devices are signed out.",
+    "twoFactorTitle": "Two-factor sign-in",
+    "twoFactorOnAuthenticator": "On: each sign-in asks for a code from your authenticator app.",
+    "twoFactorOnEmail": "On: each sign-in emails you a code.",
+    "twoFactorOff": "Off: your password alone signs you in.",
+    "twoFactorPolicy": {
+      "off": "This is a local development copy: two-factor isn't asked for, even when it's on.",
+      "optional": "Optional here. Turning it on protects your account if your password leaks.",
+      "required": "Required for every staff account here."
+    },
+    "twoFactorTurnOn": "Turn on two-factor sign-in",
+    "twoFactorTurnOff": "Turn off two-factor sign-in",
+    "cancel": "Cancel"
   },
   "team": {
     "title": "Team",

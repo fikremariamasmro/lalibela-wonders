@@ -8,6 +8,18 @@ public static class ChallengePurposes
     public const string TwoFactor = "two-factor";
     public const string Enroll = "enroll";
     public const string EnrollConfirm = "enroll-confirm";
+
+    /// <summary>Turning two-factor on from My account, already signed in.</summary>
+    public const string AccountEnroll = "account-enroll";
+}
+
+public static class TwoFactorMethods
+{
+    public const string Authenticator = "authenticator";
+    public const string Email = "email";
+
+    /// <summary>What an enrollment challenge carries for the email method, in place of a TOTP secret.</summary>
+    public const string EmailMarker = "email";
 }
 
 /// <summary>The short-lived step between a correct password and the second factor, and between

@@ -5,11 +5,19 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Alert, Field } from "../form-bits";
 import { sendJson } from "../post-json";
-import { EnrollStep } from "./enroll-step";
+import { EnrollStep, signInEnrollment } from "./enroll-step";
 
-type Step = { kind: "password" } | { kind: "two-factor"; challenge: string } | { kind: "enroll"; challenge: string };
+type Step =
+  | { kind: "password" }
+  | { kind: "two-factor"; challenge: string; method: "authenticator" | "email" }
+  | { kind: "enroll"; challenge: string; methods: string[] };
 
-/** Email and password, then the authenticator code (or a recovery code), or two-factor setup on the first sign-in. */
+interface StepAnswer { step: "two-factor" | "enroll" | "done"; challenge?: string; method?: "authenticator" | "email"; methods?: string[] }
+
+/**
+ * Email and password; then, where asked, the second factor (authenticator code, emailed code, or a recovery
+ * code) or its setup. Locally, and on test for anyone who hasn't turned it on, the password alone signs in.
+ */
 export function SignInFlow({ locale, next }: { locale: string; next: string }) {
   const t = useTranslations("auth");
   const router = useRouter();
@@ -20,6 +28,7 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
 
   const finish = useCallback(() => {
     router.replace(next);
@@ -35,9 +44,12 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const result = await sendJson<{ step: "two-factor" | "enroll"; challenge: string }>("/api/session/sign-in", { email, password });
+    const result = await sendJson<StepAnswer>("/api/session/sign-in", { email, password });
     setBusy(false);
-    if (result.success && result.data) setStep({ kind: result.data.step, challenge: result.data.challenge });
+    const data = result.data;
+    if (result.success && data?.step === "done") finish();
+    else if (result.success && data?.step === "two-factor") setStep({ kind: "two-factor", challenge: data.challenge!, method: data.method ?? "authenticator" });
+    else if (result.success && data?.step === "enroll") setStep({ kind: "enroll", challenge: data.challenge!, methods: data.methods ?? ["authenticator"] });
     else setError(result.code === "rate_limited" ? t("tooMany") : result.code === "network" ? t("network") : t("invalidCredentials"));
   }
 
@@ -50,16 +62,25 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
     setBusy(false);
     if (result.success) finish();
     else if (result.code === "session_expired") expired();
-    else setError(t("codeInvalid"));
+    else setError(step.method === "email" && !useRecovery ? t("emailCodeInvalid") : t("codeInvalid"));
   }
 
-  if (step.kind === "enroll") return <EnrollStep challenge={step.challenge} onDone={finish} onExpired={expired} />;
+  async function resend() {
+    if (step.kind !== "two-factor") return;
+    setNotice("");
+    const result = await sendJson("/api/session/resend-code", { challenge: step.challenge });
+    if (result.code === "session_expired") expired();
+    else setNotice(result.message || t("codeResent"));
+  }
+
+  if (step.kind === "enroll") return <EnrollStep endpoints={signInEnrollment(step.challenge)} methods={step.methods} onDone={finish} onExpired={expired} />;
 
   if (step.kind === "two-factor") {
     return (
       <form className="lw-stack" onSubmit={submitCode} noValidate>
         <h1>{t("twoFactorTitle")}</h1>
-        <p>{useRecovery ? t("recoveryPrompt") : t("twoFactorLead")}</p>
+        <p>{useRecovery ? t("recoveryPrompt") : step.method === "email" ? t("twoFactorEmailLead") : t("twoFactorLead")}</p>
+        <Alert kind="info">{notice}</Alert>
         <Field
           label={useRecovery ? t("recoveryCode") : t("code")}
           name="code"
@@ -73,8 +94,9 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
         />
         <button className="lw-button" type="submit" disabled={busy || code.length < 6}>{busy ? t("checking") : t("verify")}</button>
         <button className="lw-link" type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(""); setError(""); }}>
-          {useRecovery ? t("useAuthenticator") : t("useRecovery")}
+          {useRecovery ? (step.method === "email" ? t("useEmailCode") : t("useAuthenticator")) : t("useRecovery")}
         </button>
+        {step.method === "email" && !useRecovery ? <button className="lw-link" type="button" onClick={resend}>{t("sendAgain")}</button> : null}
       </form>
     );
   }

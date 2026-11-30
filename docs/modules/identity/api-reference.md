@@ -20,18 +20,23 @@ refreshes when the access token has under 2 minutes left.
 
 | Method | Route | Permission / Public | Purpose |
 |---|---|---|---|
-| POST | `/sign-in` | Public, `sign-in` limit | Email + password → `{ step: "two-factor" \| "enroll", challenge }` |
+| POST | `/sign-in` | Public, `sign-in` limit | Email + password → `{ step: "two-factor", method: "authenticator" \| "email", challenge }`, `{ step: "enroll", challenge, methods }`, or, when no second factor is asked for, `{ step: "done", signedIn }` (tokens). With `method: "email"`, a code has just been emailed. |
 | POST | `/sign-in/two-factor` | Public, `sign-in` limit | `challenge` + `code` (or `recoveryCode`) → tokens |
-| POST | `/two-factor/enroll` | Public, `sign-in` limit | `challenge` (enroll) → `{ secret, otpauthUri }` for the authenticator app |
-| POST | `/two-factor/enroll/confirm` | Public, `sign-in` limit | `challenge` + first `code` → tokens + 10 recovery codes (shown once) |
+| POST | `/sign-in/two-factor/resend` | Public, `sign-in` limit | `challenge` → a new email code (email method only; at most one a minute) |
+| POST | `/two-factor/enroll` | Public, `sign-in` limit | `challenge` (enroll) + `method` → `{ method, secret, otpauthUri, enrollment }` for the authenticator app, or `{ method: "email", enrollment }` after emailing a code |
+| POST | `/two-factor/enroll/confirm` | Public, `sign-in` limit | `enrollment` + first `code` → tokens + 10 recovery codes (shown once) |
 | POST | `/refresh` | Public (the refresh token is the credential) | Rotate: old refresh token → new tokens; reuse within 30 s → 409 `already_refreshed`; later reuse revokes the session |
 | POST | `/sign-out` | Public (refresh token) | Revoke this device session |
 | POST | `/password-reset` | Public, `sign-in` limit | Email → always 202; emails a link if the account exists and is active |
 | POST | `/password-reset/complete` | Public, `sign-in` limit | Token + new password; signs every device out |
-| POST | `/invitations/accept` | Public, `sign-in` limit | Token + password → enroll challenge |
+| POST | `/invitations/accept` | Public, `sign-in` limit | Token + password → enroll challenge (`required`), or signed in (`optional`, `off`) |
 | GET | `/me` | Authenticated | Own profile, roles, permission codes |
 | POST | `/me/password` | Authenticated | Current + new password; signs other devices out |
-| POST | `/me/recovery-codes` | Authenticated + current TOTP code | Replace the recovery codes |
+| POST | `/me/recovery-codes` | Authenticated + current code (authenticator, or one from `/me/two-factor/email-code`) | Replace the recovery codes |
+| POST | `/me/two-factor` | Authenticated, two-factor off | `method` → the same setup answer as `/two-factor/enroll` |
+| POST | `/me/two-factor/confirm` | Authenticated | `enrollment` + first `code` → turns it on; 10 recovery codes (shown once) |
+| POST | `/me/two-factor/disable` | Authenticated, policy not `required` | Current `password` → turns it off |
+| POST | `/me/two-factor/email-code` | Authenticated, email method | Emails a code for confirming an account change |
 | GET | `/me/sessions` | Authenticated | Own device sessions (device, IP, last used) |
 | DELETE | `/me/sessions/{familyId}` | Authenticated | Sign a device out |
 | POST | `/me/push-subscriptions` | Authenticated | Register this device for Web Push |
@@ -54,6 +59,8 @@ refreshes when the access token has under 2 minutes left.
 - Email: required, ≤ 254 chars, valid address; compared case-insensitively.
 - Password: 12–128 chars, rules in [Domain Model](domain-model.md#business-rules). Errors name the rule, never echo the password.
 - TOTP code: 6 digits, ±1 time step (30 s) accepted, each step usable once per user (replay refused).
+- Email code: 6 digits, 10 minutes, once; a wrong one counts towards the lockout like a wrong TOTP code.
+- `GET /me` also answers `twoFactorMethod` and `twoFactorPolicy` (`off`, `optional`, `required`) and `emailCodes`, so the admin knows what to offer.
 - Recovery code: 10 characters from an unambiguous alphabet, single use.
 - Roles: non-empty, each a known role code.
 - Bodies over 16 KB are refused.

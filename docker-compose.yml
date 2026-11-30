@@ -15,6 +15,9 @@ x-dotnet-env: &dotnet-env
   Email__FromAddress: ${EMAIL_FROM_ADDRESS:-no-reply@lalibelawonderstours.local}
   Email__FromName: ${EMAIL_FROM_NAME:-Lalibela Wonders (DEV)}
   SeedMode: ${SEED_MODE:-Demo}
+  # Two-factor sign-in: off on a developer's machine; set IDENTITY_TWO_FACTOR=optional to try it (docs/modules/identity).
+  Identity__TwoFactor: ${IDENTITY_TWO_FACTOR:-off}
+  Identity__EmailCodes: ${IDENTITY_EMAIL_CODES:-true}
   WebPush__PublicKey: ${WEBPUSH_PUBLIC_KEY:-BNj7bTCjaxGRlH0Y_tb0nOmf3SKQeoowx3HQu3PismvSL9cXgPymvHdXN4bjskxJmL6sDzZZlxoWx7fdoiAEyyM}
   WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY:-f95TvfjrC7bOKjneNZQPuSjDDuzT5Nv97mx4DMHxHi0}
   WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:dev@lalibelawonderstours.local}

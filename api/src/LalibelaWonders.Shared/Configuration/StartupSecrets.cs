@@ -65,6 +65,12 @@ public static class StartupSecrets
                 problems.Add("Storage:CreateBucket is for the local RustFS only; R2 buckets are created by hand.");
         }
 
+        // Two-factor: off is for a developer's machine only, and optional isn't for production (docs/modules/identity).
+        var twoFactor = configuration["Identity:TwoFactor"]?.Trim().ToLowerInvariant();
+        if (twoFactor == "off") problems.Add("Identity:TwoFactor=off is for local development only; use optional (test) or required.");
+        if (twoFactor == "optional" && AppEnvironment.From(configuration) == DeploymentKind.Production)
+            problems.Add("Identity:TwoFactor=optional is for the test environment; production requires two-factor.");
+
         if (revalidatesPages)
         {
             Check(problems, "Revalidation:Secret", configuration["Revalidation:Secret"], minLength: 32);

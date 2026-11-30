@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace LalibelaWonders.Modules.Identity.Queries;
 
 /// <summary>The signed-in user's own profile and device sessions.</summary>
-internal sealed class AccountQueryHandlers(IdentityDbContext db, PermissionResolver permissions, TimeProvider clock)
+internal sealed class AccountQueryHandlers(IdentityDbContext db, PermissionResolver permissions, IdentityOptions options, TimeProvider clock)
 {
     public async Task<IResult> MeAsync(Caller caller, CancellationToken ct)
     {
@@ -17,7 +17,8 @@ internal sealed class AccountQueryHandlers(IdentityDbContext db, PermissionResol
         if (user is null) return ApiResults.Unauthorized();
         var remaining = await db.RecoveryCodes.CountAsync(c => c.UserId == user.Id && c.UsedAtUtc == null, ct);
         var roles = user.RoleCodes.Order(StringComparer.Ordinal).ToList();
-        return ApiResults.Ok(new MeResponse(user.Id, user.Email, user.FullName, roles, permissions.For(roles), user.TwoFactorEnabled, remaining, user.LastSignInAtUtc));
+        return ApiResults.Ok(new MeResponse(user.Id, user.Email, user.FullName, roles, permissions.For(roles), user.TwoFactorEnabled, remaining, user.LastSignInAtUtc,
+            user.TwoFactorEnabled ? user.TwoFactorMethod ?? TwoFactorMethods.Authenticator : null, options.TwoFactor.ToString().ToLowerInvariant(), options.Methods));
     }
 
     public async Task<IResult> SessionsAsync(Caller caller, Guid? currentSession, CancellationToken ct)

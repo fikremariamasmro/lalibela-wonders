@@ -8,7 +8,7 @@ separate decision).
 ## Scope
 In scope:
 - Staff users, invitations (no open sign-up), roles and the permission codes they grant
-- Sign-in with password **and** a TOTP authenticator code (two-factor is mandatory for every staff user), recovery codes
+- Sign-in with password and a second factor (an authenticator app, or an emailed code where allowed): required in production, optional on test, off locally; recovery codes
 - Short-lived access tokens and rotating refresh tokens, with reuse detection
 - Lockout after repeated failures; password reset by emailed link; change own password
 - Device sessions: list and sign out a device; new-device sign-in alert

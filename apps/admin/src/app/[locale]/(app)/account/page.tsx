@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ChangePasswordForm, RevokeSessionButton } from "@/components/account/account-actions";
+import { ChangePasswordForm, RevokeSessionButton, TwoFactorSection } from "@/components/account/account-actions";
 import { apiFetch } from "@/lib/api";
 import { accessToken, requireMe } from "@/lib/session";
 
@@ -23,7 +23,11 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
         <h2>{me.fullName}</h2>
         <p>{me.email}</p>
         <p>{t("roles")}: {me.roles.join(", ")}</p>
-        <p>{t("recoveryLeft", { count: me.recoveryCodesRemaining })}</p>
+        {me.twoFactorEnabled ? <p>{t("recoveryLeft", { count: me.recoveryCodesRemaining })}</p> : null}
+      </section>
+      <section className="lw-card">
+        <TwoFactorSection enabled={me.twoFactorEnabled} method={me.twoFactorMethod ?? null} policy={me.twoFactorPolicy ?? "required"}
+          methods={me.twoFactorMethods ?? ["authenticator"]} />
       </section>
       <section className="lw-card lw-stack">
         <h2>{t("sessionsTitle")}</h2>

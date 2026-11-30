@@ -13,12 +13,18 @@ public sealed class User
     public bool IsActive { get; set; }
     public bool InvitationPending { get; set; }
 
-    /// <summary>The TOTP secret, encrypted with Data Protection; null until enrolled.</summary>
+    /// <summary><see cref="Infrastructure.TwoFactorMethods"/>: authenticator or email; null until set up.</summary>
+    public string? TwoFactorMethod { get; set; }
+
+    /// <summary>The TOTP secret, encrypted with Data Protection; null until enrolled, and for the email method.</summary>
     public string? TwoFactorSecret { get; set; }
     public DateTimeOffset? TwoFactorEnabledAtUtc { get; set; }
 
     /// <summary>The last TOTP time step accepted, so a code can't be used twice.</summary>
     public long LastTotpStep { get; set; }
+    /// <summary>The sha256 of the code last emailed, and when it stops working. Cleared once used.</summary>
+    public string? EmailCodeHash { get; set; }
+    public DateTimeOffset? EmailCodeExpiresAtUtc { get; set; }
     public int FailedAttempts { get; set; }
     public DateTimeOffset? LockedUntilUtc { get; set; }
 
@@ -31,7 +37,8 @@ public sealed class User
 
     public List<UserRole> Roles { get; set; } = [];
 
-    public bool TwoFactorEnabled => TwoFactorEnabledAtUtc is not null && TwoFactorSecret is not null;
+    public bool TwoFactorEnabled => TwoFactorEnabledAtUtc is not null
+        && (TwoFactorMethod == Infrastructure.TwoFactorMethods.Email || TwoFactorSecret is not null);
 
     public IEnumerable<string> RoleCodes => Roles.Select(r => r.RoleCode);
 }

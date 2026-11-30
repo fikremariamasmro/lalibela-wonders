@@ -996,6 +996,15 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasColumnType("character varying(254)")
                         .HasColumnName("email");
 
+                    b.Property<DateTimeOffset?>("EmailCodeExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("email_code_expires_at_utc");
+
+                    b.Property<string>("EmailCodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_code_hash");
+
                     b.Property<int>("FailedAttempts")
                         .HasColumnType("integer")
                         .HasColumnName("failed_attempts");
@@ -1045,6 +1054,11 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.Property<DateTimeOffset?>("TwoFactorEnabledAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("two_factor_enabled_at_utc");
+
+                    b.Property<string>("TwoFactorMethod")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("two_factor_method");
 
                     b.Property<string>("TwoFactorSecret")
                         .HasMaxLength(1000)

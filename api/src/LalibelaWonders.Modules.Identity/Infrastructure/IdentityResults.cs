@@ -16,6 +16,9 @@ internal static class IdentityResults
     public static IResult InvalidCode() =>
         Results.Json(ApiEnvelope.Fail("That code didn't work. Check the time on your phone and try again.", InvalidCodeCode), statusCode: StatusCodes.Status401Unauthorized);
 
+    public static IResult InvalidEmailCode() =>
+        Results.Json(ApiEnvelope.Fail("That code didn't work. Use the latest code we emailed: each works once, for 10 minutes.", InvalidCodeCode), statusCode: StatusCodes.Status401Unauthorized);
+
     public static IResult SessionExpired() =>
         Results.Json(ApiEnvelope.Fail("Your sign-in has expired. Please sign in again.", SessionExpiredCode), statusCode: StatusCodes.Status401Unauthorized);
 

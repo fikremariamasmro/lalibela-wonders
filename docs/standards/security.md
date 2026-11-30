@@ -4,7 +4,7 @@ Target: OWASP ASVS level 2; PCI DSS SAQ A (we never see card data).
 
 | Area | Control |
 |---|---|
-| Identity | ASP.NET Core Identity; 15-minute JWT access token + rotating refresh token, both in `httpOnly`, `Secure`, `SameSite=Lax` cookies set by the admin app; TOTP 2FA required for all staff; lockout after repeated failures; new-device login notification |
+| Identity | ASP.NET Core Identity; 15-minute JWT access token + rotating refresh token, both in `httpOnly`, `Secure`, `SameSite=Lax` cookies set by the admin app; 2FA (authenticator app) required for all staff in production; optional on test (authenticator or emailed code) and off on a developer's machine; lockout after repeated failures; new-device login notification |
 | Authorization | Roles `Admin`, `Editor`, `BookingsManager`, `ShopManager`, `Guide` mapped to permission codes; every handler checks its permission; 403 paths tested |
 | Cookies across subdomains | Only language choice and consent on `.lalibelawonderstours.com`; session cookies host-only on `admin.`; cart cookie host-only on `shop.` |
 | Admin exposure | `admin.` host only, `noindex`, optional Cloudflare Access allow-list |

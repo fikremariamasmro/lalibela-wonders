@@ -16,6 +16,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.FullName).HasMaxLength(120).IsRequired();
         builder.Property(x => x.PasswordHash).HasMaxLength(500).IsRequired();
         builder.Property(x => x.TwoFactorSecret).HasMaxLength(1000);
+        builder.Property(x => x.TwoFactorMethod).HasMaxLength(20);
+        builder.Property(x => x.EmailCodeHash).HasMaxLength(64);
         builder.Property(x => x.Version).IsRowVersion();
         builder.Ignore(x => x.TwoFactorEnabled);
         builder.Ignore(x => x.RoleCodes);

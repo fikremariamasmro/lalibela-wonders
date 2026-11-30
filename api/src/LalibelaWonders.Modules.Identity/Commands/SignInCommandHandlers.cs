@@ -15,9 +15,11 @@ namespace LalibelaWonders.Modules.Identity.Commands;
 /// and counts towards the lockout.</summary>
 internal sealed class SignInCommandHandlers(
     IdentityDbContext db, Passwords passwords, Challenges challenges, TwoFactorSecrets secrets, TokenIssuer tokens,
-    IdentityNotifier notifier, IdentityOptions options, TimeProvider clock, ILogger<SignInCommandHandlers> logger)
+    IdentityNotifier notifier, IdentityOptions options, EmailCodes emailCodes, TwoFactorSetup setup, TimeProvider clock, ILogger<SignInCommandHandlers> logger)
 {
-    public async Task<IResult> SignInAsync(SignInRequest request, CancellationToken ct)
+    private const string Done = "done";
+
+    public async Task<IResult> SignInAsync(SignInRequest request, ClientInfo client, CancellationToken ct)
     {
         var email = request.Email?.Trim() ?? "";
         var password = request.Password ?? "";
@@ -51,8 +53,34 @@ internal sealed class SignInCommandHandlers(
             await db.SaveChangesAsync(ct);
         }
 
-        var step = user.TwoFactorEnabled ? ChallengePurposes.TwoFactor : ChallengePurposes.Enroll;
-        return ApiResults.Ok(new SignInStepResponse(step, challenges.Issue(user.Id, step, user.SecurityVersion)));
+        // The policy decides whether a second factor is asked for (off locally, optional on test, required in production).
+        if (options.TwoFactor == TwoFactorPolicy.Off || (!user.TwoFactorEnabled && options.TwoFactor == TwoFactorPolicy.Optional))
+            return ApiResults.Ok(new SignInStepResponse(Done, null, SignedIn: await CompleteSignInAsync(user, client, "password", ct)));
+        if (!user.TwoFactorEnabled)
+            return ApiResults.Ok(new SignInStepResponse(ChallengePurposes.Enroll, challenges.Issue(user.Id, ChallengePurposes.Enroll, user.SecurityVersion), Methods: options.Methods));
+
+        var method = user.TwoFactorMethod ?? TwoFactorMethods.Authenticator;
+        if (method == TwoFactorMethods.Email)
+        {
+            emailCodes.Send(db, user);
+            db.Audit(user.Id, IdentityAuditActions.SignInCodeSent, "user", user.Id.ToString(), """{"reason":"sign_in"}""");
+            await db.SaveChangesAsync(ct);
+        }
+        return ApiResults.Ok(new SignInStepResponse(ChallengePurposes.TwoFactor, challenges.Issue(user.Id, ChallengePurposes.TwoFactor, user.SecurityVersion), method));
+    }
+
+    /// <summary>Another email code for the same sign-in, at most one a minute.</summary>
+    public async Task<IResult> ResendCodeAsync(ResendCodeRequest request, CancellationToken ct)
+    {
+        var challenge = challenges.Read(request.Challenge, ChallengePurposes.TwoFactor);
+        if (challenge is null) return IdentityResults.SessionExpired();
+        var user = await AvailableUserAsync(challenge.Value.UserId, challenge.Value.SecurityVersion, ct);
+        if (user is null || !user.TwoFactorEnabled || user.TwoFactorMethod != TwoFactorMethods.Email) return IdentityResults.SessionExpired();
+        if (!emailCodes.CanResend(user)) return Results.Json(ApiEnvelope.Ok("A code was sent less than a minute ago. Check your inbox, or try again shortly."));
+        emailCodes.Send(db, user);
+        db.Audit(user.Id, IdentityAuditActions.SignInCodeSent, "user", user.Id.ToString(), """{"reason":"resend"}""");
+        await db.SaveChangesAsync(ct);
+        return Results.Json(ApiEnvelope.Ok("A new code is on its way."));
     }
 
     public async Task<IResult> TwoFactorAsync(TwoFactorRequest request, ClientInfo client, CancellationToken ct)
@@ -76,6 +104,14 @@ internal sealed class SignInCommandHandlers(
             code.UsedAtUtc = now;
             usedRecoveryCode = true;
         }
+        else if (user.TwoFactorMethod == TwoFactorMethods.Email)
+        {
+            if (!emailCodes.Verify(user, request.Code))
+            {
+                await RegisterFailureAsync(user, "email_code", ct);
+                return IdentityResults.InvalidEmailCode();
+            }
+        }
         else
         {
             var step = Totp.Verify(secrets.Unprotect(user.TwoFactorSecret!), request.Code ?? "", now, user.LastTotpStep);
@@ -87,11 +123,11 @@ internal sealed class SignInCommandHandlers(
             user.LastTotpStep = step.Value;
         }
 
-        var response = await CompleteSignInAsync(user, client, usedRecoveryCode ? "recovery_code" : "totp", ct);
+        var response = await CompleteSignInAsync(user, client, usedRecoveryCode ? "recovery_code" : user.TwoFactorMethod == TwoFactorMethods.Email ? "email_code" : "totp", ct);
         return ApiResults.Ok(response);
     }
 
-    [NotAudited("Issues the enrollment challenge only; nothing is saved. Confirming is audited.")]
+    /// <summary>Starts setup with the chosen method. Only the email method saves anything (the code it sends), and that is audited.</summary>
     public async Task<IResult> EnrollAsync(EnrollRequest request, CancellationToken ct)
     {
         var challenge = challenges.Read(request.Challenge, ChallengePurposes.Enroll);
@@ -99,9 +135,14 @@ internal sealed class SignInCommandHandlers(
         var user = await AvailableUserAsync(challenge.Value.UserId, challenge.Value.SecurityVersion, ct);
         if (user is null || user.TwoFactorEnabled) return IdentityResults.SessionExpired();
 
-        var secret = Totp.NewSecret();
-        var enrollment = challenges.Issue(user.Id, ChallengePurposes.EnrollConfirm, user.SecurityVersion, secret);
-        return ApiResults.Ok(new EnrollResponse(secret, Totp.OtpAuthUri("Lalibela Wonders", user.Email, secret), enrollment));
+        var response = setup.Start(db, user, request.Method, ChallengePurposes.EnrollConfirm, out var emailed);
+        if (response is null) return ApiResults.Validation($"Choose {string.Join(" or ", options.Methods)}.");
+        if (emailed)
+        {
+            db.Audit(user.Id, IdentityAuditActions.SignInCodeSent, "user", user.Id.ToString(), """{"reason":"setup"}""");
+            await db.SaveChangesAsync(ct);
+        }
+        return ApiResults.Ok(response);
     }
 
     public async Task<IResult> ConfirmEnrollAsync(EnrollConfirmRequest request, ClientInfo client, CancellationToken ct)
@@ -112,18 +153,13 @@ internal sealed class SignInCommandHandlers(
         if (user is null || user.TwoFactorEnabled) return IdentityResults.SessionExpired();
 
         var now = clock.GetUtcNow();
-        var step = Totp.Verify(challenge.Value.Secret, request.Code ?? "", now, lastAcceptedStep: 0);
-        if (step is null)
+        if (!setup.Confirm(user, challenge.Value.Secret, request.Code, now))
         {
             await RegisterFailureAsync(user, "enrollment_code", ct);
-            return IdentityResults.InvalidCode();
+            return challenge.Value.Secret == TwoFactorMethods.EmailMarker ? IdentityResults.InvalidEmailCode() : IdentityResults.InvalidCode();
         }
-
-        user.TwoFactorSecret = secrets.Protect(challenge.Value.Secret);
-        user.TwoFactorEnabledAtUtc = now;
-        user.LastTotpStep = step.Value;
         var codes = await RecoveryCodes.ReplaceAsync(db, user.Id, now, ct);
-        db.Audit(user.Id, IdentityAuditActions.TwoFactorEnrolled, "user", user.Id.ToString());
+        db.Audit(user.Id, IdentityAuditActions.TwoFactorEnrolled, "user", user.Id.ToString(), AuditEntries.Details(new { method = user.TwoFactorMethod }));
         notifier.Send(db, IdentityNotifications.TwoFactorChanged, user, new() { ["change"] = "enrolled" });
 
         var response = await CompleteSignInAsync(user, client, "enrollment", ct);
@@ -220,7 +256,7 @@ internal sealed class SignInCommandHandlers(
         return Results.Json(ApiEnvelope.Ok("Your password is changed. Sign in with the new one."));
     }
 
-    public async Task<IResult> AcceptInvitationAsync(AcceptInvitationRequest request, CancellationToken ct)
+    public async Task<IResult> AcceptInvitationAsync(AcceptInvitationRequest request, ClientInfo client, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var token = await OneTimeTokens.FindUsableAsync(db, request.Token, OneTimeTokenPurposes.Invitation, now, ct);
@@ -237,7 +273,9 @@ internal sealed class SignInCommandHandlers(
         user.UpdatedAtUtc = now;
         db.Audit(user.Id, IdentityAuditActions.InvitationAccepted, "user", user.Id.ToString());
         await db.SaveChangesAsync(ct);
-        return ApiResults.Ok(new SignInStepResponse(ChallengePurposes.Enroll, challenges.Issue(user.Id, ChallengePurposes.Enroll, user.SecurityVersion)));
+        if (options.TwoFactor != TwoFactorPolicy.Required)
+            return ApiResults.Ok(new SignInStepResponse(Done, null, SignedIn: await CompleteSignInAsync(user, client, "invitation", ct)));
+        return ApiResults.Ok(new SignInStepResponse(ChallengePurposes.Enroll, challenges.Issue(user.Id, ChallengePurposes.Enroll, user.SecurityVersion), Methods: options.Methods));
     }
 
     private async Task<User?> AvailableUserAsync(Guid userId, int securityVersion, CancellationToken ct)

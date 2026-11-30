@@ -2,6 +2,19 @@ using Microsoft.Extensions.Configuration;
 
 namespace LalibelaWonders.Modules.Identity.Infrastructure;
 
+/// <summary>When a second factor is asked for (docs/modules/identity/domain-model.md#business-rules).</summary>
+public enum TwoFactorPolicy
+{
+    /// <summary>Local development only: the password alone signs in.</summary>
+    Off,
+
+    /// <summary>Test: asked only of users who turned it on.</summary>
+    Optional,
+
+    /// <summary>Production: everyone, set up at first sign-in.</summary>
+    Required,
+}
+
 /// <summary>Identity's settings (docs/modules/identity/domain-model.md#business-rules), read once at startup.</summary>
 public sealed class IdentityOptions
 {
@@ -19,6 +32,14 @@ public sealed class IdentityOptions
     /// <summary>A rotated refresh token presented again this soon is a parallel request from the same device, not a copy.</summary>
     public TimeSpan RefreshReuseGrace { get; init; } = TimeSpan.FromSeconds(30);
     public string AdminPublicUrl { get; init; } = "http://localhost:7206";
+    public TwoFactorPolicy TwoFactor { get; init; } = TwoFactorPolicy.Required;
+
+    /// <summary>Whether a 6-digit code by email is offered as the second factor (not in production).</summary>
+    public bool EmailCodes { get; init; }
+    public TimeSpan EmailCodeLifetime { get; init; } = TimeSpan.FromMinutes(10);
+    public TimeSpan EmailCodeResendWait { get; init; } = TimeSpan.FromMinutes(1);
+
+    public IReadOnlyList<string> Methods => EmailCodes ? [TwoFactorMethods.Authenticator, TwoFactorMethods.Email] : [TwoFactorMethods.Authenticator];
     public string? BootstrapEmail { get; init; }
     public string? BootstrapPassword { get; init; }
     public string BootstrapFullName { get; init; } = "Administrator";
@@ -32,6 +53,8 @@ public sealed class IdentityOptions
         LockoutThreshold = configuration.GetValue("Identity:LockoutThreshold", 5),
         LockoutDuration = TimeSpan.FromMinutes(configuration.GetValue("Identity:LockoutMinutes", 15)),
         AdminPublicUrl = (configuration["Admin:PublicUrl"] ?? "http://localhost:7206").TrimEnd('/'),
+        TwoFactor = Enum.TryParse<TwoFactorPolicy>(configuration["Identity:TwoFactor"], ignoreCase: true, out var policy) ? policy : TwoFactorPolicy.Required,
+        EmailCodes = configuration.GetValue("Identity:EmailCodes", false),
         BootstrapEmail = configuration["Bootstrap:Admin:Email"],
         BootstrapPassword = configuration["Bootstrap:Admin:Password"],
         BootstrapFullName = configuration["Bootstrap:Admin:FullName"] ?? "Administrator",
