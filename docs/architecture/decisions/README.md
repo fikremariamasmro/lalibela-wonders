@@ -21,6 +21,7 @@ lead's confirmation before the work they affect starts.
 | [0012](0012-audit-and-traceability.md) | Every change is audited and every request is traceable | Accepted |
 | [0013](0013-csp-and-rendering.md) | Public pages render once at run time and are cached; only the admin uses a per-request CSP nonce | Accepted |
 | [0014](0014-images-and-object-storage.md) | Images are processed with libvips and stored in S3-compatible storage (R2; RustFS locally) | Accepted |
+| [0015](0015-ethiopian-calendar.md) | Festival dates are computed from the Ethiopian calendar, in the API and in one shared test table | Proposed |
 
 ## Still to decide
 - **Payment gateway** (global, card + wallets): a new ADR when chosen; until then [0007](0007-payments-manual-first.md) applies.
