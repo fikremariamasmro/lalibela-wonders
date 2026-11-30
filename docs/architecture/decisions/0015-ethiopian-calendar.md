@@ -1,6 +1,6 @@
 # 0015 Festival dates are computed from the Ethiopian calendar, in the API and in one shared test table
 
-**Status:** Proposed, 2026-11-30 (for review with the Catalog docs)
+**Status:** Accepted, 2026-11-30 (approved with the Catalog docs)
 
 ## Context
 Festival trips are a main product: Genna, Timket, Meskel, Fasika, Enkutatash. Their Gregorian dates

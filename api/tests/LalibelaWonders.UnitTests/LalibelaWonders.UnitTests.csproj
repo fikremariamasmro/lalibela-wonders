@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Notifications\LalibelaWonders.Modules.Notifications.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Audit\LalibelaWonders.Modules.Audit.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Media\LalibelaWonders.Modules.Media.csproj" />
+    <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Catalog\LalibelaWonders.Modules.Catalog.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Senders.Smtp\LalibelaWonders.Senders.Smtp.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Senders.WebPush\LalibelaWonders.Senders.WebPush.csproj" />
   </ItemGroup>
@@ -22,6 +23,8 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\TestImages.cs" Link="TestSupport\TestImages.cs" />
+    <!-- The date table the TypeScript calendar is tested against too (ADR 0015). -->
+    <None Include="..\..\..\packages\ethiopian-calendar\vectors.json" Link="Calendar\vectors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
