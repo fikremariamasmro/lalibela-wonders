@@ -2,7 +2,7 @@
 # Images come from GitHub Container Registry, built and tested by .github/workflows/ci.yml;
 # .github/workflows/deploy.yml writes .env from the environment's ENV_FILE secret and runs
 # scripts/deploy/deploy.sh. The same file serves test and production: only .env differs.
-# Every port is on BIND_ADDRESS (127.0.0.1), in the 66xx range, clear of BranaPay's 64xx (production) and 65xx (its test environment);
+# Every port is on BIND_ADDRESS (127.0.0.1), in the 68xx range, clear of the other stacks on BranaPay's servers (BranaPay 64xx, Tasa 66xx, Kulfo 67xx, others 60xx and 70xx);
 # nginx on the server terminates TLS for each host name.
 
 
@@ -70,7 +70,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     # Only the server itself (backups, an SSH tunnel) reaches the database.
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-6601}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-6801}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -111,7 +111,7 @@ services:
       ReverseProxy__KnownNetworks__0: ${API_TRUSTED_PROXY_NETWORK:-172.16.0.0/12}
       ReverseProxy__KnownProxies__0: ${API_TRUSTED_PROXY:-127.0.0.1}
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-6602}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-6802}:8080"
     volumes:
       - dp_keys:/app/dp-keys
 
@@ -123,7 +123,7 @@ services:
         condition: service_healthy
     environment: *dotnet-env
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-6607}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-6807}:8080"
     volumes:
       - dp_keys:/app/dp-keys
 
@@ -133,7 +133,7 @@ services:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/web:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-6603}:3000"]
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-6803}:3000"]
 
   shop:
     <<: *web
@@ -141,7 +141,7 @@ services:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/shop:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${SHOP_PORT:-6604}:3000"]
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${SHOP_PORT:-6804}:3000"]
 
   media:
     <<: *web
@@ -149,12 +149,12 @@ services:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/media:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT:-6605}:3000"]
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT:-6805}:3000"]
 
   admin:
     <<: *web
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/admin:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-6606}:3000"]
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-6806}:3000"]
 
 volumes:
   postgres_data:

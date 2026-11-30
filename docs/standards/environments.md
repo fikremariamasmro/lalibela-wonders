@@ -31,19 +31,19 @@ anonymisation.
 
 | Service | Local URL | Local port | Server port (bound to 127.0.0.1) | Test host | Production host |
 |---|---|---|---|---|---|
-| Postgres | — | 7201 | 6601 | — | — |
-| API | http://localhost:7202 | 7202 | 6602 | `api.staging.lalibelawonderstours.com` | `api.lalibelawonderstours.com` |
-| Tours (`web`) | http://localhost:7203 | 7203 | 6603 | `staging.lalibelawonderstours.com` | `lalibelawonderstours.com` |
-| Shop | http://localhost:7204 | 7204 | 6604 | `shop.staging.lalibelawonderstours.com` | `shop.lalibelawonderstours.com` |
-| Media | http://localhost:7205 | 7205 | 6605 | `media.staging.lalibelawonderstours.com` | `media.lalibelawonderstours.com` |
-| Admin | http://localhost:7206 | 7206 | 6606 | `admin.staging.lalibelawonderstours.com` | `admin.lalibelawonderstours.com` |
-| Worker (health) | http://localhost:7207 | 7207 | 6607 | — | — |
+| Postgres | — | 7201 | 6801 | — | — |
+| API | http://localhost:7202 | 7202 | 6802 | `api.staging.lalibelawonderstours.com` | `api.lalibelawonderstours.com` |
+| Tours (`web`) | http://localhost:7203 | 7203 | 6803 | `staging.lalibelawonderstours.com` | `lalibelawonderstours.com` |
+| Shop | http://localhost:7204 | 7204 | 6804 | `shop.staging.lalibelawonderstours.com` | `shop.lalibelawonderstours.com` |
+| Media | http://localhost:7205 | 7205 | 6805 | `media.staging.lalibelawonderstours.com` | `media.lalibelawonderstours.com` |
+| Admin | http://localhost:7206 | 7206 | 6806 | `admin.staging.lalibelawonderstours.com` | `admin.lalibelawonderstours.com` |
+| Worker (health) | http://localhost:7207 | 7207 | 6807 | — | — |
 | Mailpit (inbox UI) | http://localhost:7225 | 7225 | — | — | — |
 | RustFS (images, S3 API) | http://localhost:7208 | 7208 | — (R2) | `img.staging.lalibelawonderstours.com` | `img.lalibelawonderstours.com` |
 | RustFS console | http://localhost:7209 | 7209 | — | — | — |
 
 Local ports use 72xx so this stack runs beside a local BranaPay stack (60xx, Mailpit on 8025).
-Server ports use 66xx, clear of BranaPay's 64xx (production) and 65xx (its test environment); `deploy.yml` refuses to deploy if another
+Server ports use 68xx, clear of the other stacks on BranaPay's servers (BranaPay 64xx, Tasa 66xx, Kulfo 67xx, others 60xx and 70xx); `deploy.yml` refuses to deploy if another
 container holds one.
 
 ## Local mailbox (Mailpit)

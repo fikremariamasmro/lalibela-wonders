@@ -25,7 +25,7 @@ web, shop, media, admin; data in named volumes. Ports, hosts and per-environment
 
 ## Production (`docker-compose.prod.yml`)
 - Images from `ghcr.io/brana-software-solution/lalibela-wonders/<image>:${IMAGE_TAG}` (CI pushes them; `deploy.yml` sets the path from the repository).
-- All ports bound to `${BIND_ADDRESS:-127.0.0.1}`; port range `66xx` to stay clear of other stacks ([Environments](environments.md#hosts-and-ports)).
+- All ports bound to `${BIND_ADDRESS:-127.0.0.1}`; port range `68xx` to stay clear of other stacks ([Environments](environments.md#hosts-and-ports)).
 - `restart: always`, healthchecks, `depends_on: condition: service_healthy`.
 - Postgres on a named volume; Data Protection keys on a named volume owned by `app`.
 - nginx (`scripts/deploy/nginx-sites.sh`, `lalibela-proxy.conf`) terminates TLS and routes the five hosts per environment; the `www.` → apex redirect lives there.
@@ -51,7 +51,7 @@ Repository: `brana-software-solution/lalibela-wonders`, on BranaPay's servers ([
 2. Create `DEPLOY_DIR`, owned by the runner's user.
 3. DNS: the five hosts ([Environments](environments.md#hosts-and-ports)) point at the server
    (through Cloudflare); certificates with certbot, one per host or one for all (`--cert-name`).
-4. nginx: `bash scripts/deploy/nginx-sites.sh --base staging.lalibelawonderstours.com --ports 66 > /etc/nginx/conf.d/lalibela-wonders-test.conf`
+4. nginx: `bash scripts/deploy/nginx-sites.sh --base staging.lalibelawonderstours.com --ports 68 > /etc/nginx/conf.d/lalibela-wonders-test.conf`
    (production: `--base lalibelawonderstours.com --www`), install `lalibela-proxy.conf` as
    `/etc/nginx/lalibela-proxy.conf`, then `nginx -t && systemctl reload nginx`. The sites refuse
    `/api/revalidate` from outside and allow 22 MB bodies on `api.` and `admin.` (image uploads).

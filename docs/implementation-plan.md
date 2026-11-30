@@ -19,7 +19,7 @@ Agreed with the product owner on 29 Nov 2026:
 | D5 | **Servers:** BranaPay's test and production servers, same deploy model | [0009](architecture/decisions/0009-hosting-and-deployment.md) |
 | D6 | **Email: Zoho. Payments: manual for now**; a global gateway is integrated later (no Chapa) | [0010](architecture/decisions/0010-notifications.md), [0007](architecture/decisions/0007-payments-manual-first.md) |
 
-| D7 | **Repository `brana-software-solution/lalibela-wonders`**, beside BranaPay, sharing its CI/CD pattern and its test and production servers (own runner, `DEPLOY_DIR`, ports 66xx) | [0009](architecture/decisions/0009-hosting-and-deployment.md) |
+| D7 | **Repository `brana-software-solution/lalibela-wonders`**, beside BranaPay, sharing its CI/CD pattern and its test and production servers (own runner, `DEPLOY_DIR`, ports 68xx) | [0009](architecture/decisions/0009-hosting-and-deployment.md) |
 | D8 | **No AI in the product for now**; revisited when there is a budget and a need | [0011](architecture/decisions/0011-ai-features.md) (deferred) |
 
 Still open: payment gateway (later ADR).

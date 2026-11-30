@@ -2,15 +2,15 @@
 # Writes the nginx sites for one Lalibela Wonders environment: each public host to its service's port on
 # 127.0.0.1, behind HTTPS (adapted from BranaPay's). Run on the server and install the output:
 #
-#   bash scripts/deploy/nginx-sites.sh --base lalibelawonderstours.com --ports 66 --www > /etc/nginx/conf.d/lalibela-wonders.conf
-#   bash scripts/deploy/nginx-sites.sh --base staging.lalibelawonderstours.com --ports 66 \
+#   bash scripts/deploy/nginx-sites.sh --base lalibelawonderstours.com --ports 68 --www > /etc/nginx/conf.d/lalibela-wonders.conf
+#   bash scripts/deploy/nginx-sites.sh --base staging.lalibelawonderstours.com --ports 68 \
 #        > /etc/nginx/conf.d/lalibela-wonders-test.conf
 #   install -m 644 scripts/deploy/lalibela-proxy.conf /etc/nginx/lalibela-proxy.conf
 #   nginx -t && systemctl reload nginx
 #
 # --base       the tours site's host; the others are api., shop., media. and admin. under it
 #              (production: lalibelawonderstours.com; test: staging.lalibelawonderstours.com)
-# --ports      the first two digits of the environment's host ports: 66 for 6602-6606
+# --ports      the first two digits of the environment's host ports: 68 for 6802-6806
 # --www        also redirect www.<base> to <base> (production)
 # --only-from  serve only these networks (repeatable), such as a VPN's for test: everyone else gets 403
 # --certs      where each host's certificate lives, as <certs>/<host>/fullchain.pem (default /etc/letsencrypt/live)
@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown option $1" >&2; exit 1 ;;
   esac
 done
-[ -n "$base" ] && [[ "$prefix" =~ ^[0-9]{2}$ ]] || { echo "Usage: nginx-sites.sh --base <host> --ports 66 [--www] [--only-from <cidr>]..." >&2; exit 1; }
+[ -n "$base" ] && [[ "$prefix" =~ ^[0-9]{2}$ ]] || { echo "Usage: nginx-sites.sh --base <host> --ports 68 [--www] [--only-from <cidr>]..." >&2; exit 1; }
 
 # nginx 1.25.1 takes "http2 on;" and warns about the older "listen ... http2", which earlier versions need.
 if [ -z "$nginx_version" ]; then
