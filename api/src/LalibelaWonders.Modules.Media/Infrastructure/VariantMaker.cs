@@ -18,6 +18,9 @@ internal sealed class VariantMaker(MediaDbContext db, IObjectStorage storage, Ti
 
     public string Type => MediaMessages.Uploaded;
 
+    /// <summary>About 19 seconds an image: its own lane, so an import of hundreds never delays an email.</summary>
+    public OutboxLane Lane => OutboxLane.Slow;
+
     public static string Serialize(Guid assetId, int revision) => JsonSerializer.Serialize(new Payload(assetId, revision), JsonSerializerOptions.Web);
 
     public async Task HandleAsync(OutboxMessage message, CancellationToken ct)

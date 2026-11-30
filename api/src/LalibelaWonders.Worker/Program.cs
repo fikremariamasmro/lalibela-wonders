@@ -36,7 +36,9 @@ builder.Services.AddDataProtection()
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<OutboxDispatcher>();
-builder.Services.AddHostedService<OutboxDispatchWorker>();
+// One dispatch loop per lane (AddSingleton, not AddHostedService, which keeps only one of a type).
+foreach (var lane in Enum.GetValues<OutboxLane>())
+    builder.Services.AddSingleton<IHostedService>(sp => new OutboxDispatchWorker(sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<ILogger<OutboxDispatchWorker>>(), lane));
 builder.Services.AddHostedService<WorkerHeartbeatService>();
 builder.Services.AddHostedService<RecurringJobsWorker>();
 builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);

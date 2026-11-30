@@ -14,6 +14,9 @@ namespace LalibelaWonders.Shared.Outbox;
 public sealed class OutboxDispatcher(AppDbContext db, IEnumerable<IOutboxHandler> handlers, ILogger<OutboxDispatcher> logger, TimeProvider clock)
 {
     public const int BatchSize = 50;
+
+    /// <summary>Small, so the slow lane looks again for retries and new work every few minutes.</summary>
+    public const int SlowBatchSize = 5;
     public const int MaxAttempts = 8;
     public static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
     public static readonly TimeSpan WaitForHandler = TimeSpan.FromMinutes(5);
@@ -22,12 +25,19 @@ public sealed class OutboxDispatcher(AppDbContext db, IEnumerable<IOutboxHandler
 
     public static TimeSpan Backoff(int attempts) => TimeSpan.FromSeconds(Math.Min(3600, 15 * Math.Pow(2, Math.Max(0, attempts - 1))));
 
-    public async Task<int> DispatchDueAsync(CancellationToken ct)
+    /// <summary>Every lane at once (tests, and anything that drains the whole outbox).</summary>
+    public Task<int> DispatchDueAsync(CancellationToken ct) => DispatchDueAsync(null, ct);
+
+    /// <summary>The due messages of one lane: the slow lane takes the types whose handler says
+    /// <see cref="OutboxLane.Slow"/>; the fast lane takes every other type.</summary>
+    public async Task<int> DispatchDueAsync(OutboxLane? lane, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        var due = await db.OutboxMessages
-            .Where(m => m.ProcessedAtUtc == null && m.FailedAtUtc == null && m.NextAttemptAtUtc <= now)
-            .OrderBy(m => m.NextAttemptAtUtc).Take(BatchSize).Select(m => m.Id).ToListAsync(ct);
+        var slowTypes = byType.Values.Where(h => h.Lane == OutboxLane.Slow).Select(h => h.Type).ToList();
+        var query = db.OutboxMessages.Where(m => m.ProcessedAtUtc == null && m.FailedAtUtc == null && m.NextAttemptAtUtc <= now);
+        if (lane == OutboxLane.Slow) query = query.Where(m => slowTypes.Contains(m.Type));
+        else if (lane == OutboxLane.Fast) query = query.Where(m => !slowTypes.Contains(m.Type));
+        var due = await query.OrderBy(m => m.NextAttemptAtUtc).Take(lane == OutboxLane.Slow ? SlowBatchSize : BatchSize).Select(m => m.Id).ToListAsync(ct);
 
         var done = 0;
         foreach (var id in due)

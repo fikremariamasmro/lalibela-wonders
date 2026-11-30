@@ -29,3 +29,10 @@ worker hosts (`RecurringJobsWorker`).
 ## Consequences
 - No Redis and no Hangfire dashboard; job visibility is in the admin (deliveries, outbox lag) and in logs.
 - The worker needs the same configuration as the API (database, R2, providers) and its own health endpoint.
+
+## Revision 2026-11-30: two lanes
+The dispatcher took due messages strictly in order, one at a time. After the resource import, a
+password-reset email waited behind about 170 image jobs (about 19 s each). Handlers now say which
+**lane** they belong to (`IOutboxHandler.Lane`, default `Fast`); `VariantMaker` is `Slow`. The worker
+runs one dispatch loop per lane, so slow work never delays emails, notifications or page
+revalidation. Messages whose type has no handler yet stay in the fast lane, as before.

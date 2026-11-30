@@ -110,4 +110,39 @@ public sealed class OutboxDispatcherTests(ApiFixture api)
         await DispatchAsync(handler);
         Assert.Equal([message.Id], handler.Handled);
     }
+
+    private sealed class SlowHandler(string type) : IOutboxHandler
+    {
+        public List<Guid> Handled { get; } = [];
+        public string Type => type;
+        public OutboxLane Lane => OutboxLane.Slow;
+
+        public Task HandleAsync(OutboxMessage message, CancellationToken ct)
+        {
+            Handled.Add(message.Id);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task A_backlog_of_slow_work_never_holds_up_the_fast_lane()
+    {
+        var slowType = $"test.slow.{Guid.NewGuid():N}";
+        var fastType = $"test.fast.{Guid.NewGuid():N}";
+        var slow = new SlowHandler(slowType);
+        var fast = new RecordingHandler(fastType);
+        var backlog = new List<OutboxMessage>();
+        for (var i = 0; i < 3; i++) backlog.Add(await StageAsync(slowType)); // staged first, so due first
+        var email = await StageAsync(fastType);
+
+        await using (var db = api.NewDbContext())
+            await new OutboxDispatcher(db, [slow, fast], NullLogger<OutboxDispatcher>.Instance, TimeProvider.System).DispatchDueAsync(OutboxLane.Fast, CancellationToken.None);
+        Assert.Equal([email.Id], fast.Handled);
+        Assert.Empty(slow.Handled);
+
+        await using (var db = api.NewDbContext())
+            await new OutboxDispatcher(db, [slow, fast], NullLogger<OutboxDispatcher>.Instance, TimeProvider.System).DispatchDueAsync(OutboxLane.Slow, CancellationToken.None);
+        Assert.Equal(backlog.Select(m => m.Id), slow.Handled);
+        Assert.Equal([email.Id], fast.Handled);
+    }
 }

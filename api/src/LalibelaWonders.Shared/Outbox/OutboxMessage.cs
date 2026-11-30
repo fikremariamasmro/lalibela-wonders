@@ -44,5 +44,19 @@ public interface IOutboxHandler
 {
     string Type { get; }
 
+    /// <summary>Slow work (making an image's sizes) runs in its own lane, so a backlog of it never
+    /// holds up emails, notifications or page refreshes behind it.</summary>
+    OutboxLane Lane => OutboxLane.Fast;
+
     Task HandleAsync(OutboxMessage message, CancellationToken ct);
+}
+
+/// <summary>The worker runs one dispatch loop per lane.</summary>
+public enum OutboxLane
+{
+    /// <summary>Seconds or less: notifications, revalidation. Also messages that have no handler yet.</summary>
+    Fast,
+
+    /// <summary>Tens of seconds each: image processing.</summary>
+    Slow,
 }
