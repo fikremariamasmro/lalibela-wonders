@@ -15,7 +15,7 @@
 
 ## Change a slug
 1. The editor changes a published slug in a locale. The old slug is kept as former.
-2. The site answers the old address with 301 to the new one. The sitemap lists only the new one. Audit `catalog.slug_changed`.
+2. The site answers the old address with 301 to the new one. The sitemap lists only the new one. Audit `catalog.slug.changed`. A never-published record's slug just changes; nothing redirects yet. The record can take a former slug back, which another record can't.
 
 ## Add departures
 1. For a scheduled tour (a Timket trip, say), a bookings manager adds a departure: the date (the form offers the festival's dates for that year), seats and price. Status is `open`.

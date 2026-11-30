@@ -27,7 +27,11 @@
   - `draft`: being written, or a machine draft
   - `reviewed`: checked by a person
 - A locale shows on the site only when `reviewed`. English must be reviewed before a record can be published. German and French appear when they're reviewed, and until then the English page doesn't claim them in `hreflang`.
-- Reviewing a locale requires its title (or name), summary and slug, and texts for every itinerary day and every FAQ in that locale. A structural change that adds a day or a FAQ moves every reviewed locale of that tour back to `draft`, so no published page shows an untranslated day.
+- Reviewing a locale requires its title (or name), summary and slug, and texts for every itinerary day and every FAQ in that locale (for a destination, a name for every attraction). A structural change that adds a day, a FAQ or an attraction moves every reviewed locale back to `draft`, so no German or French page shows an untranslated day: those pages fall back to English. English is the fallback, so a published record stays on the site while its English is back in draft; the new day shows only its number until it is written and English is reviewed again.
+- A locale's slug is suggested from its title the first time it is saved, if none is given.
+
+## Vocabulary
+Fixed keys, translated by the site: themes `history`, `culture`, `faith`, `festivals`, `trekking`, `nature`, `wildlife`, `photography`, `adventure`, `people`; difficulty `easy`, `moderate`, `challenging`; meals `breakfast`, `lunch`, `dinner`. Tour codes are suggested as `LW-01`, `LW-02`… and can be changed (2–20 capital letters, digits, hyphens). Festival codes default to the English name's slug.
 
 ## Business Rules
 ### Publishing

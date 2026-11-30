@@ -11,9 +11,9 @@ record's texts are one `translations` jsonb column keyed by locale ([ADR 0005](.
   "de": { "status": "draft", "title": "…" }
 }
 ```
-- `status` is `missing`, `draft` or `reviewed` (absent = `missing`). Field names differ per table, listed below.
+- `status` is `missing`, `draft` or `reviewed` (absent = `missing`), on tours, destinations and festivals only; their days, FAQs and attractions are reviewed with them. Field names differ per table, listed below. Absent fields aren't stored.
 - `body` is Markdown limited to headings, paragraphs, lists, bold, italic and links. It is rendered and sanitised on the site; raw HTML is dropped.
-- Length limits (checked by the API): title or name 120; summary 300; body 20,000; each highlight, inclusion or exclusion 200, at most 20 of each; `seoTitle` 70; `seoDescription` 170; day title 120; day description 2,000; FAQ question 200; answer 2,000.
+- Length limits (checked by the API): title or name 120; meeting point 300; attraction description 2,000; departure note 300; summary 300; body 20,000; each highlight, inclusion or exclusion 200, at most 20 of each; `seoTitle` 70; `seoDescription` 170; day title 120; day description 2,000; FAQ question 200; answer 2,000.
 - The slug isn't in this column: it lives in `slugs`, where uniqueness and history are enforced.
 
 ## Tables
@@ -25,7 +25,7 @@ record's texts are one `translations` jsonb column keyed by locale ([ADR 0005](.
 | `tours` | Trips | PK `id`. `code` unique ≤ 20 (`LAL-04`). `mode` (`private`, `scheduled`, `both`), `days` 1–30, `nights` 0–30, `themes` (text[]), `difficulty` (`easy`, `moderate`, `challenging`), `min_travellers` ≥ 1, `max_travellers` ≤ 60, `start_destination_id`, `end_destination_id`, `price_on_request`, `single_supplement_cents`, `deposit_percent` (nullable 10–100), `cover_image_id`, `gallery_image_ids`, `featured`, `sort_order`, `status`, `translations` (title, summary, body, highlights, includes, excludes, meetingPoint, seoTitle, seoDescription), `published_at_utc`, standard columns |
 | `tour_destinations` | A tour's places in order | PK `(tour_id, destination_id)`, `position` |
 | `tour_festivals` | Festivals a tour is built around | PK `(tour_id, festival_id)` |
-| `tour_days` | Itinerary | PK `id`. FK `tour_id` (cascade). Unique `(tour_id, day_number)`. `overnight_destination_id` (nullable: last day, overnight flight), `meals` (text[] of `breakfast`, `lunch`, `dinner`), `attraction_ids` (uuid[]), `image_id`, `translations` (title, description) |
+| `tour_days` | Itinerary | PK `id`. FK `tour_id` (cascade). Index `(tour_id, day_number)`, unique per tour by the API under the tour's version (a unique index would refuse renumbering days in one save). `overnight_destination_id` (nullable: last day, overnight flight), `meals` (text[] of `breakfast`, `lunch`, `dinner`), `attraction_ids` (uuid[]), `image_id`, `translations` (title, description) |
 | `tour_faqs` | Questions | PK `id`. FK `tour_id` (cascade). `position`, `translations` (question, answer) |
 | `price_tiers` | Prices by group size | PK `id`. FK `tour_id` (cascade). `min_travellers`, `max_travellers` (null = and up), `price_cents` > 0. Unique `(tour_id, min_travellers)`. |
 | `departures` | Dated runs | PK `id`. FK `tour_id`. `start_date` (date), `seats` 1–60, `seats_held` ≥ 0 with check `seats_held <= seats`, `price_cents`, `status` (`open`, `guaranteed`, `closed`, `cancelled`), `cancel_reason` ≤ 300, `festival_id`, `translations` (note), standard columns. Index `(tour_id, start_date)`, `(start_date)` where status ≠ cancelled. |

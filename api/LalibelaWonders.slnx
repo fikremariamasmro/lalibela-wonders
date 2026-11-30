@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj" />
     <Project Path="src/LalibelaWonders.Modules.Audit/LalibelaWonders.Modules.Audit.csproj" />
+    <Project Path="src/LalibelaWonders.Modules.Catalog/LalibelaWonders.Modules.Catalog.csproj" />
     <Project Path="src/LalibelaWonders.Modules.Identity/LalibelaWonders.Modules.Identity.csproj" />
     <Project Path="src/LalibelaWonders.Modules.Notifications/LalibelaWonders.Modules.Notifications.csproj" />
     <Project Path="src/LalibelaWonders.Senders.Smtp/LalibelaWonders.Senders.Smtp.csproj" />

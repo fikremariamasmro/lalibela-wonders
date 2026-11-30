@@ -10,6 +10,7 @@ public static class RateLimiting
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         var publicPerMinute = configuration.GetValue("RateLimits:PublicWritePerMinute", 10);
+        var publicReadPerMinute = configuration.GetValue("RateLimits:PublicReadPerMinute", 300);
         var signInPerMinute = configuration.GetValue("RateLimits:SignInPerMinute", 10);
         return services.AddRateLimiter(options =>
         {
@@ -17,6 +18,7 @@ public static class RateLimiting
             options.OnRejected = async (context, ct) =>
                 await context.HttpContext.Response.WriteAsJsonAsync(ApiEnvelope.Fail("Too many requests. Please wait a minute and try again.", ErrorCodes.RateLimited), ct);
             options.AddPolicy(RateLimitPolicies.PublicWrite, http => PerIp(http, publicPerMinute));
+            options.AddPolicy(RateLimitPolicies.PublicRead, http => PerIp(http, publicReadPerMinute));
             options.AddPolicy(RateLimitPolicies.SignIn, http => PerIp(http, signInPerMinute));
         });
     }

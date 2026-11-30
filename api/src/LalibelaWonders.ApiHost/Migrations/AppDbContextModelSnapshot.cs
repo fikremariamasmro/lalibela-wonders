@@ -23,6 +23,753 @@ namespace LalibelaWonders.ApiHost.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Attraction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("destination_id");
+
+                    b.Property<Guid?>("ImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("image_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)")
+                        .HasColumnName("latitude");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)")
+                        .HasColumnName("longitude");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<bool>("Unesco")
+                        .HasColumnType("boolean")
+                        .HasColumnName("unesco");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attractions");
+
+                    b.HasIndex("DestinationId")
+                        .HasDatabaseName("ix_attractions_destination_id");
+
+                    b.ToTable("attractions", "catalog");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Departure", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("FestivalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("festival_id");
+
+                    b.Property<int>("PriceCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_cents");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer")
+                        .HasColumnName("seats");
+
+                    b.Property<int>("SeatsHeld")
+                        .HasColumnType("integer")
+                        .HasColumnName("seats_held");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tour_id");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_departures");
+
+                    b.HasIndex("FestivalId")
+                        .HasDatabaseName("ix_departures_festival_id");
+
+                    b.HasIndex("StartDate")
+                        .HasDatabaseName("ix_departures_start_date")
+                        .HasFilter("status <> 'cancelled'");
+
+                    b.HasIndex("TourId", "StartDate")
+                        .HasDatabaseName("ix_departures_tour_id_start_date");
+
+                    b.ToTable("departures", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_departures_price", "price_cents > 0");
+
+                            t.HasCheckConstraint("ck_departures_seats", "seats BETWEEN 1 AND 60 AND seats_held >= 0 AND seats_held <= seats");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<List<short>>("BestMonths")
+                        .IsRequired()
+                        .HasColumnType("smallint[]")
+                        .HasColumnName("best_months");
+
+                    b.Property<Guid?>("CoverImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cover_image_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<bool>("Featured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("featured");
+
+                    b.PrimitiveCollection<List<Guid>>("GalleryImageIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("gallery_image_ids");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)")
+                        .HasColumnName("latitude");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<string>("Region")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("region");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_destinations");
+
+                    b.HasIndex("Status", "SortOrder")
+                        .HasDatabaseName("ix_destinations_status_sort_order");
+
+                    b.ToTable("destinations", "catalog");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Festival", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid?>("CoverImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cover_image_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.PrimitiveCollection<List<Guid>>("DestinationIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("destination_ids");
+
+                    b.Property<int?>("EasterOffsetDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("easter_offset_days");
+
+                    b.Property<int?>("EthiopianDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("ethiopian_day");
+
+                    b.Property<int?>("EthiopianMonth")
+                        .HasColumnType("integer")
+                        .HasColumnName("ethiopian_month");
+
+                    b.PrimitiveCollection<List<Guid>>("GalleryImageIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("gallery_image_ids");
+
+                    b.Property<int>("LengthDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("length_days");
+
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<string>("Rule")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("rule");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<int>("StartOffsetDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("start_offset_days");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_festivals");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_festivals_code");
+
+                    b.HasIndex("Status", "SortOrder")
+                        .HasDatabaseName("ix_festivals_status_sort_order");
+
+                    b.ToTable("festivals", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_festivals_length", "length_days BETWEEN 1 AND 14");
+
+                            t.HasCheckConstraint("ck_festivals_rule", "(rule = 'ethiopian' AND ethiopian_month BETWEEN 1 AND 13 AND ethiopian_day BETWEEN 1 AND 30) OR (rule = 'easter' AND easter_offset_days IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.FestivalDateOverride", b =>
+                {
+                    b.Property<Guid>("FestivalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("festival_id");
+
+                    b.Property<int>("GregorianYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("gregorian_year");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("note");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.HasKey("FestivalId", "GregorianYear")
+                        .HasName("pk_festival_date_overrides");
+
+                    b.ToTable("festival_date_overrides", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_festival_date_overrides_range", "end_date >= start_date");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.PriceTier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("MaxTravellers")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_travellers");
+
+                    b.Property<int>("MinTravellers")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_travellers");
+
+                    b.Property<int>("PriceCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("price_cents");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tour_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_price_tiers");
+
+                    b.HasIndex("TourId", "MinTravellers")
+                        .IsUnique()
+                        .HasDatabaseName("ix_price_tiers_tour_id_min_travellers");
+
+                    b.ToTable("price_tiers", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_price_tiers_price", "price_cents > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.SeatHold", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("DepartureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("departure_id");
+
+                    b.Property<DateTimeOffset>("HeldAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("held_at_utc");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("reference");
+
+                    b.Property<DateTimeOffset?>("ReleasedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("released_at_utc");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer")
+                        .HasColumnName("seats");
+
+                    b.HasKey("Id")
+                        .HasName("pk_seat_holds");
+
+                    b.HasIndex("DepartureId", "Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_seat_holds_departure_id_reference");
+
+                    b.ToTable("seat_holds", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_seat_holds_seats", "seats >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Slug", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_current");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("locale");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("slug");
+
+                    b.HasKey("Id")
+                        .HasName("pk_slugs");
+
+                    b.HasIndex("EntityType", "EntityId", "Locale")
+                        .IsUnique()
+                        .HasDatabaseName("ix_slugs_entity_type_entity_id_locale")
+                        .HasFilter("is_current");
+
+                    b.HasIndex("EntityType", "Locale", "Value")
+                        .IsUnique()
+                        .HasDatabaseName("ix_slugs_entity_type_locale_slug");
+
+                    b.ToTable("slugs", "catalog");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<Guid?>("CoverImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cover_image_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("days");
+
+                    b.Property<int?>("DepositPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("deposit_percent");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("difficulty");
+
+                    b.Property<Guid?>("EndDestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("end_destination_id");
+
+                    b.Property<bool>("Featured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("featured");
+
+                    b.PrimitiveCollection<List<Guid>>("GalleryImageIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("gallery_image_ids");
+
+                    b.Property<int>("MaxTravellers")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_travellers");
+
+                    b.Property<int>("MinTravellers")
+                        .HasColumnType("integer")
+                        .HasColumnName("min_travellers");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("mode");
+
+                    b.Property<int>("Nights")
+                        .HasColumnType("integer")
+                        .HasColumnName("nights");
+
+                    b.Property<bool>("PriceOnRequest")
+                        .HasColumnType("boolean")
+                        .HasColumnName("price_on_request");
+
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<int?>("SingleSupplementCents")
+                        .HasColumnType("integer")
+                        .HasColumnName("single_supplement_cents");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<Guid?>("StartDestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("start_destination_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.PrimitiveCollection<List<string>>("Themes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("themes");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tours");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tours_code");
+
+                    b.HasIndex("EndDestinationId")
+                        .HasDatabaseName("ix_tours_end_destination_id");
+
+                    b.HasIndex("StartDestinationId")
+                        .HasDatabaseName("ix_tours_start_destination_id");
+
+                    b.HasIndex("Themes")
+                        .HasDatabaseName("ix_tours_themes");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Themes"), "gin");
+
+                    b.HasIndex("Status", "SortOrder")
+                        .HasDatabaseName("ix_tours_status_sort_order");
+
+                    b.ToTable("tours", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_tours_days", "days BETWEEN 1 AND 30 AND nights BETWEEN 0 AND 30");
+
+                            t.HasCheckConstraint("ck_tours_deposit", "deposit_percent IS NULL OR deposit_percent BETWEEN 10 AND 100");
+
+                            t.HasCheckConstraint("ck_tours_travellers", "min_travellers >= 1 AND max_travellers <= 60 AND min_travellers <= max_travellers");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<List<Guid>>("AttractionIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("attraction_ids");
+
+                    b.Property<int>("DayNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_number");
+
+                    b.Property<Guid?>("ImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("image_id");
+
+                    b.PrimitiveCollection<List<string>>("Meals")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("meals");
+
+                    b.Property<Guid?>("OvernightDestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("overnight_destination_id");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tour_id");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tour_days");
+
+                    b.HasIndex("OvernightDestinationId")
+                        .HasDatabaseName("ix_tour_days_overnight_destination_id");
+
+                    b.HasIndex("TourId", "DayNumber")
+                        .HasDatabaseName("ix_tour_days_tour_id_day_number");
+
+                    b.ToTable("tour_days", "catalog");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourDestination", b =>
+                {
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tour_id");
+
+                    b.Property<Guid>("DestinationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("destination_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("TourId", "DestinationId")
+                        .HasName("pk_tour_destinations");
+
+                    b.HasIndex("DestinationId")
+                        .HasDatabaseName("ix_tour_destinations_destination_id");
+
+                    b.ToTable("tour_destinations", "catalog");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourFaq", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tour_id");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tour_faqs");
+
+                    b.HasIndex("TourId")
+                        .HasDatabaseName("ix_tour_faqs_tour_id");
+
+                    b.ToTable("tour_faqs", "catalog");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourFestival", b =>
+                {
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tour_id");
+
+                    b.Property<Guid>("FestivalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("festival_id");
+
+                    b.HasKey("TourId", "FestivalId")
+                        .HasName("pk_tour_festivals");
+
+                    b.HasIndex("FestivalId")
+                        .HasDatabaseName("ix_tour_festivals_festival_id");
+
+                    b.ToTable("tour_festivals", "catalog");
+                });
+
             modelBuilder.Entity("LalibelaWonders.Modules.Identity.Persistence.Entities.OneTimeToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -857,6 +1604,137 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.ToTable("messages", "outbox");
                 });
 
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Attraction", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", null)
+                        .WithMany("Attractions")
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_attractions_destination_destination_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Departure", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Festival", null)
+                        .WithMany()
+                        .HasForeignKey("FestivalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_departures_festival_festival_id");
+
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", null)
+                        .WithMany()
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_departures_tour_tour_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.FestivalDateOverride", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Festival", null)
+                        .WithMany("DateOverrides")
+                        .HasForeignKey("FestivalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_festival_date_overrides_festivals_festival_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.PriceTier", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", null)
+                        .WithMany("PriceTiers")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_tiers_tour_tour_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.SeatHold", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Departure", null)
+                        .WithMany()
+                        .HasForeignKey("DepartureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_seat_holds_departures_departure_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", null)
+                        .WithMany()
+                        .HasForeignKey("EndDestinationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_tours_destinations_end_destination_id");
+
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", null)
+                        .WithMany()
+                        .HasForeignKey("StartDestinationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_tours_destinations_start_destination_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourDay", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", null)
+                        .WithMany()
+                        .HasForeignKey("OvernightDestinationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_tour_days_destinations_overnight_destination_id");
+
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", null)
+                        .WithMany("Itinerary")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tour_days_tours_tour_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourDestination", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", null)
+                        .WithMany()
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tour_destinations_destinations_destination_id");
+
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", null)
+                        .WithMany("Destinations")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tour_destinations_tours_tour_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourFaq", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", null)
+                        .WithMany("Faqs")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tour_faqs_tours_tour_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.TourFestival", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Festival", null)
+                        .WithMany()
+                        .HasForeignKey("FestivalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tour_festivals_festivals_festival_id");
+
+                    b.HasOne("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", null)
+                        .WithMany("Festivals")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tour_festivals_tours_tour_id");
+                });
+
             modelBuilder.Entity("LalibelaWonders.Modules.Identity.Persistence.Entities.OneTimeToken", b =>
                 {
                     b.HasOne("LalibelaWonders.Modules.Identity.Persistence.Entities.User", null)
@@ -925,6 +1803,29 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_variants_assets_asset_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Destination", b =>
+                {
+                    b.Navigation("Attractions");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Festival", b =>
+                {
+                    b.Navigation("DateOverrides");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Catalog.Persistence.Entities.Tour", b =>
+                {
+                    b.Navigation("Destinations");
+
+                    b.Navigation("Faqs");
+
+                    b.Navigation("Festivals");
+
+                    b.Navigation("Itinerary");
+
+                    b.Navigation("PriceTiers");
                 });
 
             modelBuilder.Entity("LalibelaWonders.Modules.Identity.Persistence.Entities.User", b =>

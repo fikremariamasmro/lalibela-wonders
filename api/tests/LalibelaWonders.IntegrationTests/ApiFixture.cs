@@ -84,6 +84,7 @@ public sealed class ApiFixture : IAsyncLifetime
             host.UseSetting("DataProtection:KeyPath", Path.Combine(Path.GetTempPath(), "lw-tests-dp-keys"));
             host.UseSetting("RateLimits:PublicWritePerMinute", "1000");
             host.UseSetting("RateLimits:SignInPerMinute", "1000");
+            host.UseSetting("RateLimits:PublicReadPerMinute", "100000");
             host.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
             host.UseSetting("Bootstrap:Admin:Email", IdentityClient.BootstrapEmail);
             host.UseSetting("Bootstrap:Admin:Password", IdentityClient.BootstrapPassword);
