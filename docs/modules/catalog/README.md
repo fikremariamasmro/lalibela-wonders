@@ -31,7 +31,7 @@ Out of scope:
 - Public surface: `apps/web` tours, destinations, festivals (Phase 1.3)
 - Postgres schema: `catalog`
 - Owner: tech lead; content owner Dave
-- Status: API built (Phase 1.2): module, migration `AddCatalog`, public read API, tests. Admin screens in progress; v1 seeding with the Content module.
+- Status: built (Phase 1.2): module, migration `AddCatalog`, public read API, tests, admin screens (`/catalog/tours`, `/destinations`, `/festivals`, `/departures`). v1 seeding comes with the Content module.
 
 ## Module Rules
 - References only `LalibelaWonders.Shared`. Images by id through `IMediaLookup`; Ethiopian dates through Shared `EthiopianCalendar`.

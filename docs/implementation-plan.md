@@ -108,11 +108,11 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 ### 1.2 Media, Catalog, Content — weeks 3–5
 - [x] Media module: upload checks, EXIF/GPS strip, variants (AVIF, WebP, JPEG), blur placeholder, alt text per locale, R2 storage (RustFS locally), admin library
 - [ ] `scripts/import-resources`: HEIC → JPEG, upload by source folder, tag festival/destination/product, write a manifest
-- [ ] Catalog module: destinations, attractions, tours, itinerary days, inclusions/exclusions, price tiers, departures, FAQs, festivals, SEO fields, translations, slug history (API, public API and tests done 2026-11-30; admin screens next)
+- [x] Catalog module: destinations, attractions, tours, itinerary days, inclusions/exclusions, price tiers, departures, FAQs, festivals, SEO fields, translations, slug history (2026-11-30)
 - [ ] Content module (part 1): pages, guide pages, site settings (contacts, social links, address), redirects
 - [ ] Seed from v1 `src/content/{en,de,fr}`; v1 URLs registered as redirects
 - [ ] Revalidation: outbox → worker → `POST /api/revalidate` on each public app, with a shared secret and cache tags
-- [ ] Admin: CRUD for all of the above with live SEO preview and title/description counters
+- [ ] Admin: CRUD for all of the above with live SEO preview and title/description counters (Media and Catalog done 2026-11-30; Content to come)
 
 ### 1.3 Tours site (`apps/web`) — weeks 5–7
 - [ ] Home, tours list (filters: days, budget, theme, destination), tour detail (itinerary, map, price table, dates, inclusions, FAQ, reviews, sticky Book + WhatsApp)

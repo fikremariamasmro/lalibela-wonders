@@ -5,9 +5,9 @@ import { accessToken } from "./session";
 const MAX_BODY = 16 * 1024;
 
 /** The JSON body of a browser request to one of this app's route handlers, or null if it isn't one. */
-export async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+export async function readJson(request: Request, maxBytes = MAX_BODY): Promise<Record<string, unknown> | null> {
   const text = await request.text();
-  if (text.length > MAX_BODY) return null;
+  if (text.length > maxBytes) return null;
   try {
     const value = text ? JSON.parse(text) : {};
     return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;

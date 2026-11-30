@@ -24,6 +24,7 @@ Editors write and publish, but can't change what anything costs. Bookings manage
 and dates, but can't rewrite the pages. Dave (Admin) does both.
 
 ## UI Rules
+- The admin's browser calls go through one route handler (`apps/admin/src/app/api/catalog/[...path]`) that passes only the documented paths and methods; the API checks every permission.
 - "Tours", "Destinations", "Festivals" and "Departures" appear with `catalog.view`.
 - Edit forms are read-only without `catalog.edit`; the Prices tab without `catalog.prices.manage`; departure actions without `catalog.departures.manage`.
 - Publish buttons show the problem checklist; they appear only with `catalog.publish`.
