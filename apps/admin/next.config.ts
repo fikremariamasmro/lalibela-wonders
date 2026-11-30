@@ -7,6 +7,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Image uploads (up to 20 MB, docs/modules/media) pass through proxy.ts, which buffers bodies up to this size.
+  experimental: { proxyClientMaxBodySize: "21mb" },
   poweredByHeader: false,
   outputFileTracingRoot: path.join(__dirname, "../.."),
   transpilePackages: ["@lalibela/ui", "@lalibela/site-config"],

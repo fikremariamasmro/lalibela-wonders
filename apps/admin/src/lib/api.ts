@@ -59,3 +59,33 @@ export async function apiDownload(path: string, options: { method?: string; body
     cache: "no-store",
   });
 }
+
+/**
+ * Passes a browser upload's body straight on to the API as a stream (multipart, up to the API's own
+ * limit), with the client's headers and the signed-in user's token, and answers with the envelope.
+ */
+export async function apiUpload<T>(path: string, request: Request, token: string): Promise<ApiResult<T>> {
+  const incoming = await headers();
+  const response = await fetch(`${apiUrl()}${path}`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": request.headers.get("content-type") ?? "application/octet-stream",
+      ...(request.headers.get("content-length") ? { "Content-Length": request.headers.get("content-length")! } : {}),
+      ...apiCallHeaders(incoming),
+      Authorization: `Bearer ${token}`,
+    },
+    body: request.body,
+    // @ts-expect-error -- Node's fetch needs this for a streamed request body; the DOM types don't know it.
+    duplex: "half",
+    cache: "no-store",
+  });
+  const text = await response.text();
+  let body: Envelope<T>;
+  try {
+    body = text ? (JSON.parse(text) as Envelope<T>) : { success: response.ok, message: "" };
+  } catch {
+    body = { success: false, message: response.status === 413 ? "That file is too large." : "The service answered unexpectedly. Please try again." };
+  }
+  return { status: response.status, body };
+}

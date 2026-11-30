@@ -18,6 +18,7 @@ export default async function AppLayout({ children, params }: { children: React.
           <ul>
             <li><a href={`/${locale}`}>{t("dashboard")}</a></li>
             {can(me, "identity.user.view") ? <li><a href={`/${locale}/team`}>{t("team")}</a></li> : null}
+            {can(me, "media.asset.view") ? <li><a href={`/${locale}/media`}>{t("media")}</a></li> : null}
             {can(me, "audit.log.view") ? <li><a href={`/${locale}/audit`}>{t("audit")}</a></li> : null}
             <li>
               <a href={`/${locale}/notifications`} className="lw-bell" aria-label={unread > 0 ? t("notificationsUnread", { count: unread }) : t("notifications")}>

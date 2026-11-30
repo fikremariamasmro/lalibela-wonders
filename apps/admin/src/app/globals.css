@@ -98,3 +98,21 @@ a { color: inherit; }
 .lw-badge-change { background: #f1f1f1; color: var(--lw-ink); }
 .lw-badge-warning { background: #fff4e0; color: var(--lw-warning); }
 .lw-badge-critical { background: #fdecea; color: var(--lw-danger); }
+.lw-drop { border: 2px dashed var(--lw-border); border-radius: var(--lw-radius-sm); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; }
+.lw-drop-active { border-color: var(--lw-primary); background: var(--lw-secondary-soft); }
+.lw-media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
+.lw-media-tile { display: flex; flex-direction: column; gap: 0.4rem; color: inherit; text-decoration: none; }
+.lw-media-tile:focus-visible { outline: 3px solid var(--lw-primary); outline-offset: 2px; }
+.lw-media-thumb { display: block; aspect-ratio: 4 / 3; border-radius: var(--lw-radius-sm); overflow: hidden; background-size: cover; background-position: center; margin: 0; }
+.lw-media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lw-media-large { aspect-ratio: auto; max-width: 40rem; }
+.lw-media-large img { height: auto; object-fit: contain; }
+.lw-media-name { font-size: 0.9rem; word-break: break-all; }
+.lw-media-detail { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 48rem) { .lw-media-detail { grid-template-columns: 1fr; } }
+.lw-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 0; }
+.lw-facts dt { color: var(--lw-ink-muted); }
+.lw-facts dd { margin: 0; }
+.lw-fieldset-stack { flex-direction: column; flex-wrap: nowrap; gap: 0.75rem; }
+.lw-field textarea { padding: 0.6rem 0.85rem; border: 1px solid var(--lw-border); border-radius: var(--lw-radius-sm); font: inherit; background: var(--lw-surface); resize: vertical; }
+.lw-check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--lw-touch); }
