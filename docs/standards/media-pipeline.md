@@ -36,12 +36,13 @@ against any environment's API, signed in as a staff user with `media.asset.manag
 | `images/Epiphany` | 37 | Festival: Timket |
 | `images/axum` | 58 | Destination: Axum |
 | `images/Gonder`, `Lake-Tana`, `Omo-Tribes`, `Simien-Mountain` | 19 | Destinations |
-| `products` | 83 | Product drafts (one asset each, grouped by staff later) |
-| v1 `public/resource/**` | 31 | Destinations and tours, per v1 JSON references |
+| `products` | 83 | Tagged `product`; product drafts come with the Shop module (Phase 2), from the manifest |
+| v1 `public/resource/**` | 28 | Destinations, tours and site pages, per v1 JSON references (place from the file name) |
 
-Steps: convert HEIC → high-quality JPEG in a scratch folder, strip metadata, upload through the
-API (so the same checks and variants apply), write `import-manifest.json` (source path → asset
-id) so a re-run skips done files. Products are created as **drafts** with no price; Dave fills
-price, size, material, weight and the "new handmade, not antique" statement before publishing.
+Steps: convert HEIC → high-quality JPEG in memory without metadata, upload through the API (so the
+same checks and variants apply), and record source → asset id in `manifests/<api host>.json`
+(not committed), so a re-run skips done files. How to run it: [the script's README](../../scripts/import-resources/README.md).
+Products become **drafts** with no price when the Shop module lands; Dave fills price, size,
+material, weight and the "new handmade, not antique" statement before publishing.
 
 Raw resource files are never committed. The repo keeps only brand assets in `apps/*/public/brand`.

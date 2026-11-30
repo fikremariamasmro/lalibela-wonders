@@ -1,0 +1,18 @@
+{
+  "name": "@lalibela/import-resources",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One-time import of the resource library and v1's images into Media (docs/standards/media-pipeline.md).",
+  "bin": { "import-resources": "./import.mjs" },
+  "scripts": {
+    "import": "node import.mjs",
+    "test": "node --test lib.test.mjs",
+    "lint": "node --check import.mjs && node --check lib.mjs",
+    "typecheck": "node --check import.mjs"
+  },
+  "dependencies": {
+    "heic-decode": "2.1.0",
+    "sharp": "0.35.5"
+  }
+}

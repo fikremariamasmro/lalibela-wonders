@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "scripts/import-resources"
 
 # Pre-approved to run their install scripts (native binaries Next.js genuinely needs); without this
 # a non-interactive install (Docker, CI) fails rather than prompting.

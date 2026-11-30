@@ -1,0 +1,2 @@
+# Asset ids per environment; kept on the machine that ran the import (and used by the v1 seed).
+manifests/

@@ -23,8 +23,8 @@
 ## Import of the resource library
 `scripts/import-resources` (see [Media pipeline](../../standards/media-pipeline.md)) signs in as a
 staff user, converts HEIC to JPEG on the developer's machine, and uploads each file through the same
-endpoint, with tags from the source folder. It records source path → asset id in a manifest. A re-run
-skips files already in the manifest, and the content hash catches the rest.
+endpoint, with tags from the source folder. It records source path → asset id in a manifest per environment. A re-run
+skips files already in the manifest (unchanged sha256), and the content hash catches the rest.
 
 ## Notifications raised
 
