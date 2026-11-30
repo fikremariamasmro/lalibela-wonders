@@ -50,4 +50,4 @@ Versions are the target at the start of Phase 1; Dependabot keeps them current
 | Security scans | CodeQL, `scripts/security-audit.sh` (dotnet + pnpm audit), Trivy image scan, OWASP ZAP baseline, gitleaks |
 | Monitoring | Grafana Cloud free tier (or Seq) for logs and traces; uptime checks; alerts to Telegram |
 | Analytics | GA4, Search Console, Bing Webmaster, Meta and TikTok pixels — loaded only after cookie consent |
-| AI | Claude API from the back end only (`claude-sonnet-5-5` for drafting, `claude-haiku-5-5` for classification) ([ADR 0011](../architecture/decisions/0011-ai-features.md)) |
+| AI | None for now ([ADR 0011](../architecture/decisions/0011-ai-features.md), deferred) |

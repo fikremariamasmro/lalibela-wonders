@@ -20,7 +20,6 @@ runs with. The pattern follows BranaPay.
 | Turnstile | Cloudflare's always-pass test keys | Test keys | Real keys |
 | Analytics and pixels | Off | Off | On after consent |
 | Web Push | Published development VAPID pair from `.env.example` | Own pair (`node scripts/generate-vapid-keys.mjs`) | Own pair; the development pair is refused |
-| AI calls | Off unless `ANTHROPIC_API_KEY` is set | On with a test budget | On |
 
 `LW_ENVIRONMENT` decides the badge, `noindex`, and whether emails are redirected. Production is
 the only deployment without a badge (BranaPay's `deploymentBadge()` pattern), so a copy that's
@@ -32,19 +31,19 @@ anonymisation.
 
 | Service | Local URL | Local port | Server port (bound to 127.0.0.1) | Test host | Production host |
 |---|---|---|---|---|---|
-| Postgres | — | 7201 | 6501 | — | — |
-| API | http://localhost:7202 | 7202 | 6502 | `api.staging.lalibelawonderstours.com` | `api.lalibelawonderstours.com` |
-| Tours (`web`) | http://localhost:7203 | 7203 | 6503 | `staging.lalibelawonderstours.com` | `lalibelawonderstours.com` |
-| Shop | http://localhost:7204 | 7204 | 6504 | `shop.staging.lalibelawonderstours.com` | `shop.lalibelawonderstours.com` |
-| Media | http://localhost:7205 | 7205 | 6505 | `media.staging.lalibelawonderstours.com` | `media.lalibelawonderstours.com` |
-| Admin | http://localhost:7206 | 7206 | 6506 | `admin.staging.lalibelawonderstours.com` | `admin.lalibelawonderstours.com` |
-| Worker (health) | http://localhost:7207 | 7207 | 6507 | — | — |
+| Postgres | — | 7201 | 6601 | — | — |
+| API | http://localhost:7202 | 7202 | 6602 | `api.staging.lalibelawonderstours.com` | `api.lalibelawonderstours.com` |
+| Tours (`web`) | http://localhost:7203 | 7203 | 6603 | `staging.lalibelawonderstours.com` | `lalibelawonderstours.com` |
+| Shop | http://localhost:7204 | 7204 | 6604 | `shop.staging.lalibelawonderstours.com` | `shop.lalibelawonderstours.com` |
+| Media | http://localhost:7205 | 7205 | 6605 | `media.staging.lalibelawonderstours.com` | `media.lalibelawonderstours.com` |
+| Admin | http://localhost:7206 | 7206 | 6606 | `admin.staging.lalibelawonderstours.com` | `admin.lalibelawonderstours.com` |
+| Worker (health) | http://localhost:7207 | 7207 | 6607 | — | — |
 | Mailpit (inbox UI) | http://localhost:7225 | 7225 | — | — | — |
 | RustFS (images, S3 API) | http://localhost:7208 | 7208 | — (R2) | `img.staging.lalibelawonderstours.com` | `img.lalibelawonderstours.com` |
 | RustFS console | http://localhost:7209 | 7209 | — | — | — |
 
 Local ports use 72xx so this stack runs beside a local BranaPay stack (60xx, Mailpit on 8025).
-Server ports use 65xx, clear of BranaPay's 64xx; `deploy.yml` refuses to deploy if another
+Server ports use 66xx, clear of BranaPay's 64xx (production) and 65xx (its test environment); `deploy.yml` refuses to deploy if another
 container holds one.
 
 ## Local mailbox (Mailpit)

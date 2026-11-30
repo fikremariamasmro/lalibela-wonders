@@ -23,7 +23,7 @@ operational skills and scripts.
 - Postgres 17 runs in the stack with a named volume, reachable only from the host; nightly
   encrypted `pg_dump` off-site (30 days) and a quarterly restore test. Managed Postgres is an
   option if the budget allows.
-- **Servers:** the same test and production servers as BranaPay, each running this stack as its own compose project with its own `DEPLOY_DIR`, `.env` and host port range (`65xx`), and its own nginx sites. Each server's self-hosted runner is registered for this repository too (an organization-level runner, or a second runner per server), labelled `test` or `production` as in BranaPay. Deploys of the two products never share a directory or a compose project name.
+- **Servers:** the same test and production servers as BranaPay, each running this stack as its own compose project with its own `DEPLOY_DIR`, `.env` and host port range (`66xx`), and its own nginx sites. The repository is `brana-software-solution/lalibela-wonders` (decided 2026-11-30), so it shares BranaPay's organisation, workflow pattern and ghcr.io namespace. Each server gets **a second self-hosted runner registered for this repository** (not an organisation-wide runner, which would let any of the organisation's repositories run jobs on the production server), labelled `test` or `production` as in BranaPay. Deploys of the two products never share a directory or a compose project name.
 
 ## Consequences
 - Same scripts as BranaPay (`deploy.sh`, `backup.sh`, `restore.sh`, `server-check.sh`, `nginx-sites.sh`), adapted.

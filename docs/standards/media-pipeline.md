@@ -11,7 +11,7 @@
    widths 320, 640, 960, 1280, 1600, 2048 (never wider than the original), plus a tiny blur placeholder
    (base64) and dominant colour; dimensions recorded. Keys `v/<assetId>/<revision>/<width>.<ext>`.
    Rules in detail: [Media domain model](../modules/media/domain-model.md).
-5. Staff add alt text per locale (AI may suggest, ADR 0011), a caption, credit, and tags
+5. Staff add alt text per locale (typed by staff; AI suggestions are deferred, ADR 0011), a caption, credit, and tags
    (destination, attraction, festival, product).
 6. Assets are attached to tours, destinations, products and stories by id; ordering and the
    cover image are set per attachment.

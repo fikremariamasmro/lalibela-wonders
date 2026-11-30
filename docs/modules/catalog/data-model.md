@@ -42,7 +42,7 @@ Status columns: `draft`, `published`, `archived`.
 - `tours(status, sort_order)`, `destinations(status, sort_order)`, `festivals(status, sort_order)` for public lists.
 - GIN on `tours(themes)` for theme filters.
 - `departures(start_date)` (not cancelled) for upcoming departures.
-- Translations aren't indexed. Full-text search over tours comes with the AI and search work (ADR 0011).
+- Translations aren't indexed. With tens of tours the public list filters in memory; full-text search comes if the catalogue grows.
 
 ## Money
 - USD cents in `integer` columns (largest price $21,474,836: enough). The currency is fixed in Phase 1, so there's no column for it. A second stored currency would mean a migration and an ADR.

@@ -19,8 +19,10 @@ Agreed with the product owner on 29 Nov 2026:
 | D5 | **Servers:** BranaPay's test and production servers, same deploy model | [0009](architecture/decisions/0009-hosting-and-deployment.md) |
 | D6 | **Email: Zoho. Payments: manual for now**; a global gateway is integrated later (no Chapa) | [0010](architecture/decisions/0010-notifications.md), [0007](architecture/decisions/0007-payments-manual-first.md) |
 
-Still open: repository name and GitHub organization; payment gateway (later ADR); AI scope and
-budget ([ADR 0011](architecture/decisions/0011-ai-features.md), before Phase 1.2).
+| D7 | **Repository `brana-software-solution/lalibela-wonders`**, beside BranaPay, sharing its CI/CD pattern and its test and production servers (own runner, `DEPLOY_DIR`, ports 66xx) | [0009](architecture/decisions/0009-hosting-and-deployment.md) |
+| D8 | **No AI in the product for now**; revisited when there is a budget and a need | [0011](architecture/decisions/0011-ai-features.md) (deferred) |
+
+Still open: payment gateway (later ADR).
 
 **Business inputs needed from Dave:** per-person prices by group size for each tour, deposit %,
 cancellation policy, bank transfer details and accepted methods for manual payment, canonical
@@ -39,7 +41,7 @@ lalibela-wonders/
 │  │  ├─ LalibelaWonders.Modules.Identity/ .Audit/ .Notifications/ .Media/
 │  │  ├─ LalibelaWonders.Modules.Catalog/ .Content/ .Bookings/ .Payments/ .Shop/
 │  │  ├─ LalibelaWonders.Senders.Smtp/ .Senders.WebPush/
-│  │  ├─ LalibelaWonders.Ai/               # model client behind one interface (ADR 0011)
+│  │  ├─ (LalibelaWonders.Ai/)             # only if AI is taken up later (ADR 0011, deferred)
 │  │  └─ LalibelaWonders.Worker/
 │  └─ tests/ LalibelaWonders.UnitTests · .ArchitectureTests · .IntegrationTests
 ├─ apps/
@@ -86,7 +88,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 
 ### 1.1 Foundation — weeks 1–2
 - [x] Docs reviewed and committed
-- [ ] ADR 0011 (AI scope and budget) confirmed
+- [x] ADR 0011 (AI scope and budget) decided: deferred, no AI for now (2026-11-30)
 - [x] `api/` skeleton: ApiHost, Shared (`IModule`, `ApiEnvelope`, `ModuleDbContext`, `AppDbContext`, outbox, audit, correlation, exception handler, startup secrets check), Worker
 - [x] Architecture tests: module, host, sender and provider boundaries
 - [ ] Architecture tests per module as modules land: CQRS conventions and "every command audits" done; data ownership still to add (with the first cross-module read)
@@ -158,7 +160,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 
 ## 6. Phase 3 — Media and reach (`apps/media`)
 - [ ] Content module (part 2): stories, video stories (YouTube embed + transcript), galleries, media kit with audience figures, partnership enquiry
-- [ ] Amharic and Italian locales; human-edited translations (AI drafts allowed per ADR 0011)
+- [ ] Amharic and Italian locales; human-edited translations (AI drafts only if ADR 0011 is taken up)
 - [ ] Newsletter with sequences: enquiry follow-up, pre-trip guide, post-trip review, abandoned cart
 - [ ] GetYourGuide, Viator, TripAdvisor listings
 - [ ] WhatsApp Business Platform sender for booking and order updates

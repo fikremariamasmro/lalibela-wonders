@@ -17,7 +17,7 @@ lead's confirmation before the work they affect starts.
 | [0008](0008-worker-and-outbox.md) | Side effects go through an outbox and a separate worker, not Hangfire | Accepted |
 | [0009](0009-hosting-and-deployment.md) | Docker Compose on BranaPay's test and production servers, deployed by self-hosted runners | Accepted |
 | [0010](0010-notifications.md) | Notifications: email (Zoho), in-app inbox and Web Push from one template catalogue | Accepted |
-| [0011](0011-ai-features.md) | AI runs only on the server, assists staff first, and never publishes on its own | Proposed |
+| [0011](0011-ai-features.md) | AI runs only on the server, assists staff first, and never publishes on its own | Deferred |
 | [0012](0012-audit-and-traceability.md) | Every change is audited and every request is traceable | Accepted |
 | [0013](0013-csp-and-rendering.md) | Public pages render once at run time and are cached; only the admin uses a per-request CSP nonce | Accepted |
 | [0014](0014-images-and-object-storage.md) | Images are processed with libvips and stored in S3-compatible storage (R2; RustFS locally) | Accepted |
@@ -25,5 +25,3 @@ lead's confirmation before the work they affect starts.
 
 ## Still to decide
 - **Payment gateway** (global, card + wallets): a new ADR when chosen; until then [0007](0007-payments-manual-first.md) applies.
-- **AI features** ([0011](0011-ai-features.md)): confirm scope and monthly budget before Phase 1.2.
-- **Repository name and GitHub organization** for the new monorepo.

@@ -17,7 +17,7 @@ In scope (Phase 1.2):
 Out of scope:
 - Where an image appears, its order, and which is the cover (the owning module stores asset ids)
 - Video: YouTube embeds and short clips come with Stories (Phase 3)
-- AI alt-text suggestions ([ADR 0011](../../architecture/decisions/0011-ai-features.md), still proposed)
+- AI alt-text suggestions ([ADR 0011](../../architecture/decisions/0011-ai-features.md), deferred)
 
 ## Ownership
 - Module code: `media`

@@ -11,4 +11,4 @@
   - CSP: the three image hosts are fixed in `@lalibela/web-security` (`IMAGE_ORIGINS`) and listed in every app's `img-src`. The admin accepts upload bodies up to 21 MB in `proxy.ts`.
   - Tests: unit (sniffing, GPS removal on a hand-built EXIF block, orientation, transparency, variant widths, tags, file names); 7 integration tests against Postgres and a real RustFS (permissions per role, stripping and public immutable variants, originals private, duplicates, refusals with their statuses, texts and conflicts, filters and archive, reprocessing).
 - 2026-11-30: `media.asset.changed` staged on text and credit changes and on reprocessed sizes; revalidates the `images` tag. The image picker is in the Catalog editor.
-- Not yet: clean-up of old revisions' files; AI alt-text suggestions (ADR 0011).
+- Not yet: clean-up of old revisions' files; AI alt-text suggestions (ADR 0011, deferred).

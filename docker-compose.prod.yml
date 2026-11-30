@@ -2,7 +2,7 @@
 # Images come from GitHub Container Registry, built and tested by .github/workflows/ci.yml;
 # .github/workflows/deploy.yml writes .env from the environment's ENV_FILE secret and runs
 # scripts/deploy/deploy.sh. The same file serves test and production: only .env differs.
-# Every port is on BIND_ADDRESS (127.0.0.1), in the 65xx range, clear of BranaPay's 64xx;
+# Every port is on BIND_ADDRESS (127.0.0.1), in the 66xx range, clear of BranaPay's 64xx (production) and 65xx (its test environment);
 # nginx on the server terminates TLS for each host name.
 
 
@@ -70,7 +70,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     # Only the server itself (backups, an SSH tunnel) reaches the database.
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-6501}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-6601}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -81,7 +81,7 @@ services:
 
   # Run once per deploy, before the new API starts (scripts/deploy/deploy.sh).
   migrator:
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/migrator:${IMAGE_TAG:-latest}
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/migrator:${IMAGE_TAG:-latest}
     profiles: ["migrate"]
     depends_on:
       postgres:
@@ -90,7 +90,7 @@ services:
       ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
 
   api:
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/api:${IMAGE_TAG:-latest}
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/api:${IMAGE_TAG:-latest}
     restart: always
     depends_on:
       postgres:
@@ -111,19 +111,19 @@ services:
       ReverseProxy__KnownNetworks__0: ${API_TRUSTED_PROXY_NETWORK:-172.16.0.0/12}
       ReverseProxy__KnownProxies__0: ${API_TRUSTED_PROXY:-127.0.0.1}
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-6502}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-6602}:8080"
     volumes:
       - dp_keys:/app/dp-keys
 
   worker:
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/worker:${IMAGE_TAG:-latest}
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/worker:${IMAGE_TAG:-latest}
     restart: always
     depends_on:
       api:
         condition: service_healthy
     environment: *dotnet-env
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-6507}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-6607}:8080"
     volumes:
       - dp_keys:/app/dp-keys
 
@@ -132,29 +132,29 @@ services:
     environment:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/web:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-6503}:3000"]
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/web:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-6603}:3000"]
 
   shop:
     <<: *web
     environment:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/shop:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${SHOP_PORT:-6504}:3000"]
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/shop:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${SHOP_PORT:-6604}:3000"]
 
   media:
     <<: *web
     environment:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/media:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT:-6505}:3000"]
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/media:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT:-6605}:3000"]
 
   admin:
     <<: *web
-    image: ${LW_IMAGE_REPO:-ghcr.io/lalibela-wonders/lalibela-wonders}/admin:${IMAGE_TAG:-latest}
-    ports: ["${BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-6506}:3000"]
+    image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/admin:${IMAGE_TAG:-latest}
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-6606}:3000"]
 
 volumes:
   postgres_data:

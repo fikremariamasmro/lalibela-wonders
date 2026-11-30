@@ -1,6 +1,11 @@
 # 0011 AI runs only on the server, assists staff first, and never publishes on its own
 
-**Status:** Proposed, 2026-11-29
+**Status:** Deferred, 2026-11-30 (decided with the product owner: no AI in the product for now)
+
+> **Deferred.** Nothing below is built. Staff write and translate by hand, and alt text is typed
+> in the admin. Being found and cited by AI assistants is unaffected: that is SEO
+> ([SEO and AI standard](../../standards/seo-and-ai.md)) and needs no model. If AI is taken up
+> later, this ADR is the starting point, with a monthly budget agreed first.
 
 ## Context
 "AI" covers two things here: being found and cited by AI assistants (an SEO concern, see

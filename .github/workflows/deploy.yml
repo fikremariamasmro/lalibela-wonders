@@ -56,6 +56,7 @@ jobs:
           install -m 644 docker-compose.prod.yml "$DEPLOY_DIR/docker-compose.prod.yml"
           install -m 755 scripts/deploy/*.sh "$DEPLOY_DIR/scripts/deploy/"
           install -m 755 scripts/smoke/*.sh "$DEPLOY_DIR/scripts/smoke/"
+          install -m 644 scripts/deploy/*.conf "$DEPLOY_DIR/scripts/deploy/"
 
       - name: Write .env
         env:
@@ -67,13 +68,17 @@ jobs:
           printf '%s\n' "$ENV_FILE" > "$DEPLOY_DIR/.env"
           for key in LW_ENVIRONMENT POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD JWT_SIGNING_KEY \
                      WEB_PUBLIC_URL SHOP_PUBLIC_URL MEDIA_PUBLIC_URL ADMIN_PUBLIC_URL API_PUBLIC_URL COOKIE_DOMAIN \
-                     EMAIL_SMTP_HOST EMAIL_SMTP_USERNAME EMAIL_SMTP_PASSWORD EMAIL_FROM_ADDRESS WEBPUSH_PUBLIC_KEY WEBPUSH_PRIVATE_KEY; do
+                     EMAIL_SMTP_HOST EMAIL_SMTP_USERNAME EMAIL_SMTP_PASSWORD EMAIL_FROM_ADDRESS WEBPUSH_PUBLIC_KEY WEBPUSH_PRIVATE_KEY \
+                     STORAGE_SERVICE_URL STORAGE_BUCKET STORAGE_ACCESS_KEY STORAGE_SECRET_KEY STORAGE_PUBLIC_BASE_URL REVALIDATE_SECRET; do
             grep -Eq "^${key}=.+" "$DEPLOY_DIR/.env" || { echo "ENV_FILE has no value for $key."; exit 1; }
           done
           env_name="$(grep -E '^LW_ENVIRONMENT=' "$DEPLOY_DIR/.env" | cut -d= -f2- | tr -d '"')"
           if [ "$env_name" != "$TARGET" ]; then echo "ENV_FILE says LW_ENVIRONMENT=$env_name but this is the $TARGET environment."; exit 1; fi
           if [ "$(grep -E '^JWT_SIGNING_KEY=' "$DEPLOY_DIR/.env" | cut -d= -f2- | tr -d '"' | wc -c)" -lt 33 ]; then
             echo "JWT_SIGNING_KEY must be at least 32 characters."; exit 1
+          fi
+          if [ "$(grep -E '^REVALIDATE_SECRET=' "$DEPLOY_DIR/.env" | cut -d= -f2- | tr -d '"' | wc -c)" -lt 33 ]; then
+            echo "REVALIDATE_SECRET must be at least 32 characters."; exit 1
           fi
 
       - name: Host ports are free
