@@ -6,7 +6,7 @@ namespace LalibelaWonders.ArchitectureTests;
 /// only Shared, and modules never reference them, so swapping one never touches business code.</summary>
 public sealed class SenderAndProviderBoundaryTests
 {
-    private static readonly string[] AdapterPrefixes = ["LalibelaWonders.Senders.", "LalibelaWonders.Providers."];
+    private static readonly string[] AdapterPrefixes = ["LalibelaWonders.Senders.", "LalibelaWonders.Providers.", "LalibelaWonders.Storage."];
 
     private static bool IsAdapter(string name) => AdapterPrefixes.Any(p => name.StartsWith(p, StringComparison.Ordinal));
 

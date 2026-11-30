@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { correlationId, isCrossSiteRequest, nonceRequestHeaders } from "@lalibela/web-security";
-import { DEFAULT_LOCALE, LANG_COOKIE, sharedCookieDomain, type Locale } from "./index";
+import { DEFAULT_LOCALE, IMAGE_ORIGINS, LANG_COOKIE, sharedCookieDomain, type Locale } from "./index";
 
 export interface LocaleProxyOptions {
   locales: readonly Locale[];
@@ -40,7 +40,7 @@ export function createLocaleProxy(options: LocaleProxyOptions) {
 
     let response: NextResponse;
     if (options.nonce) {
-      const { headers, csp, correlationId: id } = nonceRequestHeaders(request.headers);
+      const { headers, csp, correlationId: id } = nonceRequestHeaders(request.headers, { images: [...IMAGE_ORIGINS] });
       response = NextResponse.next({ request: { headers } });
       response.headers.set("Content-Security-Policy", csp);
       response.headers.set("X-Correlation-Id", id);

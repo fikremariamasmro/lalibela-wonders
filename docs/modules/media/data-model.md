@@ -19,7 +19,7 @@ Standard columns: `created_at_utc`, `updated_at_utc`, `row_version` (Postgres `x
 - `texts` is searched with `ILIKE` on alt and caption, together with `original_name`. That is enough for a library of a few thousand images.
 
 ## Storage
-- Bucket per environment: `lw-media` (MinIO, local), `lw-test`, `lw-prod` (R2). Variants are public; originals sit under a prefix the public domain doesn't serve. In production, Cloudflare rules serve only `v/*`.
+- Bucket per environment: `lw-media` (RustFS, local), `lw-test`, `lw-prod` (R2). Variants are public; originals sit under a prefix the public domain doesn't serve. In production, Cloudflare rules serve only `v/*`.
 - R2 bucket versioning on, and the nightly backup copies `originals/`, so every image can be regenerated.
 
 ## Personal data

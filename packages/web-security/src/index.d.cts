@@ -9,6 +9,8 @@ export interface PolicyOptions {
 }
 
 export declare function createNonce(): string;
+/** Where images are served from (ADR 0014): production, test, local RustFS. */
+export declare const IMAGE_ORIGINS: readonly string[];
 export declare function contentSecurityPolicy(options?: PolicyOptions): string;
 export declare function correlationId(incoming: { get(name: string): string | null }): string;
 export declare function nonceRequestHeaders(incoming: Headers, options?: Omit<PolicyOptions, "nonce">): { headers: Headers; csp: string; correlationId: string };

@@ -21,4 +21,12 @@ public static class ApiResults
 
     public static IResult Unauthorized(string message = "Sign in to continue.") =>
         Results.Json(ApiEnvelope.Fail(message, ErrorCodes.Unauthenticated), statusCode: StatusCodes.Status401Unauthorized);
+
+    public static IResult TooLarge(string message) =>
+        Results.Json(ApiEnvelope.Fail(message, ErrorCodes.RequestTooLarge), statusCode: StatusCodes.Status413PayloadTooLarge);
+
+    public static IResult UnsupportedMediaType(string message) =>
+        Results.Json(ApiEnvelope.Fail(message, ErrorCodes.UnsupportedMediaType), statusCode: StatusCodes.Status415UnsupportedMediaType);
+
+    public static IResult Created<T>(T data, string message = "Created.") => Results.Json(ApiEnvelope<T>.Ok(data, message), statusCode: StatusCodes.Status201Created);
 }

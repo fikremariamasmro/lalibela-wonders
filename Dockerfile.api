@@ -14,6 +14,8 @@ COPY api/src/LalibelaWonders.Shared/LalibelaWonders.Shared.csproj api/src/Lalibe
 COPY api/src/LalibelaWonders.Modules.Identity/LalibelaWonders.Modules.Identity.csproj api/src/LalibelaWonders.Modules.Identity/
 COPY api/src/LalibelaWonders.Modules.Notifications/LalibelaWonders.Modules.Notifications.csproj api/src/LalibelaWonders.Modules.Notifications/
 COPY api/src/LalibelaWonders.Modules.Audit/LalibelaWonders.Modules.Audit.csproj api/src/LalibelaWonders.Modules.Audit/
+COPY api/src/LalibelaWonders.Modules.Media/LalibelaWonders.Modules.Media.csproj api/src/LalibelaWonders.Modules.Media/
+COPY api/src/LalibelaWonders.Storage.S3/LalibelaWonders.Storage.S3.csproj api/src/LalibelaWonders.Storage.S3/
 COPY api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj api/src/LalibelaWonders.ApiHost/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
     dotnet restore api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj -r linux-musl-x64

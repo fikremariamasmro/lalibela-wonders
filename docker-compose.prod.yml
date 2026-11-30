@@ -25,6 +25,11 @@ x-dotnet-env: &dotnet-env
   WebPush__PublicKey: ${WEBPUSH_PUBLIC_KEY}
   WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY}
   WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:hello@lalibelawonderstours.com}
+  Storage__ServiceUrl: ${STORAGE_SERVICE_URL:?STORAGE_SERVICE_URL is required (the R2 endpoint)}
+  Storage__Bucket: ${STORAGE_BUCKET:?STORAGE_BUCKET is required}
+  Storage__AccessKey: ${STORAGE_ACCESS_KEY:?STORAGE_ACCESS_KEY is required}
+  Storage__SecretKey: ${STORAGE_SECRET_KEY:?STORAGE_SECRET_KEY is required}
+  Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:?STORAGE_PUBLIC_BASE_URL is required}
   Web__PublicUrl: ${WEB_PUBLIC_URL}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL}
   Email__ReplyTo: ${EMAIL_REPLY_TO:-}

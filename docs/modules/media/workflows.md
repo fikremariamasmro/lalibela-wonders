@@ -5,14 +5,14 @@
 2. The admin's server streams each file to `POST /api/v1/media/assets` with the editor's token.
 3. The API hashes the bytes. If an asset with that hash exists, it answers with it (`duplicate: true`), and nothing else happens.
 4. It checks the first bytes for JPEG, PNG, WebP or AVIF, reads the header for size and pixel limits, then decodes. It applies the orientation, converts to sRGB, drops all metadata, and re-encodes the original.
-5. It stores the original under `originals/<id>/1.<ext>`, adds the asset (`processing`) and its English alt text, and writes the audit row `media.asset.uploaded`. The outbox message `media.asset.uploaded` goes in the same save.
-6. The worker's handler makes every variant and the placeholder, stores them, records them, and marks the asset `ready`. It then stages `media.asset.changed`.
+5. It stores the original under `originals/<id>.<ext>`, adds the asset (`processing`) and its English alt text, and writes the audit row `media.asset.uploaded`. The outbox message `media.asset.uploaded` goes in the same save.
+6. The worker's handler makes every variant and the placeholder, stores them, records them, and marks the asset `ready`.
 7. If processing fails after the outbox retries, the asset is marked `failed` with the reason. **Reprocess** tries again.
 
 ## Describe
 1. The editor opens an asset and writes alt text (what the photo shows, for someone who can't see it) and an optional caption, in English, then German and French. They also add the credit and tags.
 2. Save sends the asset's version. A stale version means someone else saved first (409), and the editor reloads.
-3. Audit row `media.asset.updated` with the changed locales and fields. Outbox `media.asset.changed`.
+3. Audit row `media.asset.updated` with the changed locales and fields. (`media.asset.changed` is staged here once page revalidation lands.)
 
 ## Archive and restore
 - Archive hides the asset from the library and the picker. Pages that already use it keep showing it. Audit `media.asset.archived` / `media.asset.restored`.

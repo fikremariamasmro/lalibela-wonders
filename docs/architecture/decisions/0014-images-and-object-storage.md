@@ -19,7 +19,7 @@ serve test and production ([ADR 0013](0013-csp-and-rendering.md)).
 - **Storage: one S3-compatible adapter** (`LalibelaWonders.Storage.S3`, AWSSDK.S3) behind Shared
   `IObjectStorage`. Test and production use Cloudflare R2 buckets (`lw-test`, `lw-prod`) served
   through Cloudflare at `img.staging.lalibelawonderstours.com` and `img.lalibelawonderstours.com`.
-  The local stack runs **MinIO** with a public-read bucket on `http://localhost:7208`, so the
+  The local stack runs **RustFS** (Apache-2.0, S3-compatible; MinIO stopped publishing its community images in 2025) with a public-read bucket on `http://localhost:7208`, so the
   code that talks to R2 runs on every laptop, not only on the servers.
 - **R2 compatibility settings:** checksums only when required, and no streaming payload
   signatures. R2 rejects AWSSDK v4's defaults for both. The test server's smoke check uploads

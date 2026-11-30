@@ -13,7 +13,7 @@ public static class StartupSecrets
         ["replace-with", "replace_with", "changeme", "change-me", "dev_only", "dev-only", "development-only", "placeholder", "example", "your-"];
 
     /// <summary>Values that appear in .env.example and the compose files' defaults.</summary>
-    public static readonly string[] PublishedValues = ["lalibela_dev_only", "Lalibela-Dev-2026!", "lalibela_test_only"];
+    public static readonly string[] PublishedValues = ["lalibela_dev_only", "Lalibela-Dev-2026!", "lalibela_test_only", "lalibela-rustfs-dev-only"];
 
     /// <summary>The VAPID private key in .env.example: fine on a laptop, refused anywhere else.</summary>
     public const string DevelopmentWebPushPrivateKey = "f95TvfjrC7bOKjneNZQPuSjDDuzT5Nv97mx4DMHxHi0";
@@ -53,6 +53,16 @@ public static class StartupSecrets
 
         if (configuration["Email:Smtp:Password"] is { Length: > 0 } smtpPassword)
             Check(problems, "Email:Smtp:Password", smtpPassword, minLength: 1);
+
+        if (string.IsNullOrWhiteSpace(configuration["Storage:ServiceUrl"])) problems.Add("Storage:ServiceUrl is missing (the R2 endpoint).");
+        else
+        {
+            Check(problems, "Storage:SecretKey", configuration["Storage:SecretKey"], minLength: 16);
+            if (!(configuration["Storage:PublicBaseUrl"] ?? "").StartsWith("https://", StringComparison.Ordinal))
+                problems.Add("Storage:PublicBaseUrl must be the https address images are served from.");
+            if (bool.TryParse(configuration["Storage:CreateBucket"], out var create) && create)
+                problems.Add("Storage:CreateBucket is for the local RustFS only; R2 buckets are created by hand.");
+        }
 
         if (string.Equals(configuration["SeedMode"], "Demo", StringComparison.OrdinalIgnoreCase) &&
             AppEnvironment.From(configuration) == DeploymentKind.Production)

@@ -11,6 +11,12 @@ function createNonce() {
 const ORIGIN = /^(https:\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?|http:\/\/localhost(:\d{1,5})?)$/;
 
 /**
+ * Where images are served from (ADR 0014): production, test, and the local RustFS. Fixed names, not
+ * settings, so every app's static policy can list them in img-src.
+ */
+const IMAGE_ORIGINS = Object.freeze(["https://img.lalibelawonderstours.com", "https://img.staging.lalibelawonderstours.com", "http://localhost:7208"]);
+
+/**
  * The Content Security Policy for a page.
  *
  * With a `nonce` (the admin app, rendered per request) inline scripts run only with that
@@ -160,4 +166,4 @@ function indexable() {
   return deploymentBadge() === null;
 }
 
-module.exports = { createNonce, contentSecurityPolicy, correlationId, nonceRequestHeaders, permissionsPolicy, securityHeaders, apiCallHeaders, isCrossSiteRequest, deploymentBadge, indexable };
+module.exports = { IMAGE_ORIGINS, createNonce, contentSecurityPolicy, correlationId, nonceRequestHeaders, permissionsPolicy, securityHeaders, apiCallHeaders, isCrossSiteRequest, deploymentBadge, indexable };

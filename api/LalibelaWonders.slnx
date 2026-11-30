@@ -7,6 +7,7 @@
     <Project Path="src/LalibelaWonders.Senders.Smtp/LalibelaWonders.Senders.Smtp.csproj" />
     <Project Path="src/LalibelaWonders.Senders.WebPush/LalibelaWonders.Senders.WebPush.csproj" />
     <Project Path="src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj" />
+    <Project Path="src/LalibelaWonders.Storage.S3/LalibelaWonders.Storage.S3.csproj" />
     <Project Path="src/LalibelaWonders.Worker/LalibelaWonders.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">

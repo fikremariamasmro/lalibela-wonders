@@ -25,7 +25,7 @@ show a broken image.
 - **Concurrency:** edits carry the asset's version; a stale edit answers 409.
 
 ## Storage keys
-- Original: `originals/<assetId>/<revision>.<jpg|png>` (private: never linked from a page)
+- Original: `originals/<assetId>.<jpg|png>` (private: never linked from a page). One per asset; reprocessing reads it again.
 - Variant: `v/<assetId>/<revision>/<width>.<avif|webp|jpg|png>`, public, `Cache-Control: public, max-age=31536000, immutable`
 - Public URL: `<Storage:PublicBaseUrl>/<key>` (`https://img.lalibelawonderstours.com/v/…` in production)
 
@@ -39,4 +39,4 @@ show a broken image.
 |---|---|---|
 | Catalog, Content, Shop | Attach images by id; show them on public pages; check alt text before publishing | Shared `IMediaLookup` (implemented by Media) |
 | Worker | Makes variants | Outbox `media.asset.uploaded` → Media's handler |
-| Catalog, Content (later) | Revalidate pages when an image's text changes | Outbox `media.asset.changed` |
+| Catalog, Content (later) | Revalidate pages when an image's text changes | Outbox `media.asset.changed`, staged once revalidation lands (Phase 1.2) |

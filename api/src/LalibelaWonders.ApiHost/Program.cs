@@ -5,6 +5,7 @@ using LalibelaWonders.Shared.Configuration;
 using LalibelaWonders.Shared.Contracts;
 using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Shared.Persistence;
+using LalibelaWonders.Storage.S3;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -62,6 +63,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 var modules = HostModules.Create();
 foreach (var module in modules) module.AddServices(builder.Services, builder.Configuration);
 HostModules.RegisterSchemas();
+// Object storage for media: R2 on the servers, RustFS locally (ADR 0014).
+builder.Services.AddS3Storage(builder.Configuration);
 
 var app = builder.Build();
 

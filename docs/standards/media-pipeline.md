@@ -6,7 +6,7 @@
    admin's picker doesn't list it, so iPhones send JPEG. Video comes with Stories (Phase 3).
 2. API sniffs the real type from content, refuses anything else.
 3. Original is decoded, **EXIF and GPS stripped** (phone photos carry the shooter's location),
-   orientation applied, converted to sRGB, re-encoded, stored under `originals/<assetId>/<revision>`.
+   orientation applied, converted to sRGB, re-encoded, stored under `originals/<assetId>`.
 4. Worker generates variants: AVIF and WebP (and JPEG fallback, or PNG for transparent images) at
    widths 320, 640, 960, 1280, 1600, 2048 (never wider than the original), plus a tiny blur placeholder
    (base64) and dominant colour; dimensions recorded. Keys `v/<assetId>/<revision>/<width>.<ext>`.
@@ -17,7 +17,7 @@
    cover image are set per attachment.
 
 Variants are immutable and served with `Cache-Control: public, max-age=31536000, immutable`
-through Cloudflare (`img.lalibelawonderstours.com`; `img.staging.` on test; MinIO on
+through Cloudflare (`img.lalibelawonderstours.com`; `img.staging.` on test; RustFS on
 `http://localhost:7208` locally). Pages render a `<picture>` from the stored variants
 (`@lalibela/ui` `ResponsiveImage`) instead of resizing on the Next.js server. The three image hosts
 are fixed names in `@lalibela/site-config` and listed in every app's `img-src`.

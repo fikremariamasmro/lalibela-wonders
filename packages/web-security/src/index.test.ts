@@ -33,6 +33,12 @@ describe("contentSecurityPolicy", () => {
     expect(csp).not.toContain("unsafe-eval");
   });
 
+  it("lists the three image hosts in img-src when asked, and nothing else", () => {
+    const csp = ws.contentSecurityPolicy({ development: false, images: [...ws.IMAGE_ORIGINS] });
+    const img = csp.split("; ").find((d: string) => d.startsWith("img-src"));
+    expect(img).toBe("img-src 'self' data: blob: https://img.lalibelawonderstours.com https://img.staging.lalibelawonderstours.com http://localhost:7208");
+  });
+
   it("refuses framing, plugins and foreign form targets", () => {
     const csp = ws.contentSecurityPolicy({});
     expect(csp).toContain("frame-ancestors 'none'");

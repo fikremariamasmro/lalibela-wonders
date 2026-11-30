@@ -20,6 +20,13 @@ x-dotnet-env: &dotnet-env
   WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:dev@lalibelawonderstours.local}
   Web__PublicUrl: ${WEB_PUBLIC_URL:-http://localhost:7203}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
+  # Images go to the local RustFS (S3 API); browsers load them from its published port (ADR 0014).
+  Storage__ServiceUrl: http://rustfs:9000
+  Storage__Bucket: ${STORAGE_BUCKET:-lw-media}
+  Storage__AccessKey: ${STORAGE_ACCESS_KEY:-lalibela}
+  Storage__SecretKey: ${STORAGE_SECRET_KEY:-lalibela-rustfs-dev-only}
+  Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:-http://localhost:7208/lw-media}
+  Storage__CreateBucket: "true"
 
 x-web-env: &web-env
   LW_ENVIRONMENT: ${LW_ENVIRONMENT:-development}
@@ -68,6 +75,19 @@ services:
       - "127.0.0.1:${MAILPIT_UI_PORT:-7225}:8025"
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
 
+  # Local stand-in for Cloudflare R2 (S3 API on 7208, console on 7209). The API creates the bucket.
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-lalibela}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:-lalibela-rustfs-dev-only}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:${STORAGE_PORT:-7208}:9000"
+      - "127.0.0.1:${STORAGE_CONSOLE_PORT:-7209}:9001"
+    volumes:
+      - rustfs_dev:/data
+
   api:
     build:
       context: .
@@ -77,6 +97,8 @@ services:
       postgres:
         condition: service_healthy
       mailpit:
+        condition: service_started
+      rustfs:
         condition: service_started
     environment:
       <<: *dotnet-env
@@ -133,4 +155,5 @@ services:
 
 volumes:
   postgres_dev:
+  rustfs_dev:
   dp_keys_dev:

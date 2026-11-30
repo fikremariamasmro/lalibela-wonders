@@ -40,6 +40,15 @@ web, shop, media, admin; data in named volumes. Ports, hosts and per-environment
 
 Migrations must be backward-compatible with the previous app version (expand, then contract in a later release) so a rollback is always safe.
 
+## Image storage on Cloudflare R2 (once per environment)
+[ADR 0014](../architecture/decisions/0014-images-and-object-storage.md). Done by hand in the Cloudflare dashboard, then recorded in the environment's `ENV_FILE`.
+1. Create the bucket: `lw-test` for test, `lw-prod` for production. Turn on object versioning.
+2. Connect the custom domain: `img.staging.lalibelawonderstours.com` or `img.lalibelawonderstours.com`.
+3. Add a WAF rule on that host that blocks every path not starting with `/v/`. Originals stay private even though the domain is public.
+4. Create an R2 API token with Object Read & Write on that bucket only. Put its keys in `STORAGE_ACCESS_KEY` and `STORAGE_SECRET_KEY`. Put the account's S3 endpoint in `STORAGE_SERVICE_URL`, and the custom domain in `STORAGE_PUBLIC_BASE_URL`.
+5. The reverse proxy in front of the admin and the API must accept request bodies of at least 21 MB (image uploads).
+6. After the first deploy, upload one image in the admin and open its 640 px WebP. That checks R2's signing settings end to end.
+
 ## Operations scripts
 `backup.sh` (nightly encrypted `pg_dump`), `offsite-backup.sh` (to R2, 30-day retention),
 `restore.sh` / `restore-latest.sh`, `server-check.sh` (disk, certificates, containers),

@@ -14,7 +14,7 @@ runs with. The pattern follows BranaPay.
 | Badge on every app | **DEV** (purple) | **TEST** (amber) | none |
 | Search engines | `noindex` | `noindex` + basic auth | indexed |
 | Email | **Mailpit** local mailbox — nothing leaves the machine | Zoho SMTP; every email goes to `EMAIL_DEV_RECIPIENT` only, unless it is empty | Zoho SMTP, real recipients |
-| Media storage | **MinIO** container, bucket `lw-media` (public read), named volume `minio_dev` | Cloudflare R2 bucket `lw-test`, served at `img.staging.lalibelawonderstours.com` | Cloudflare R2 bucket `lw-prod`, served at `img.lalibelawonderstours.com` |
+| Media storage | **RustFS** container, bucket `lw-media` (public read), named volume `rustfs_dev` | Cloudflare R2 bucket `lw-test`, served at `img.staging.lalibelawonderstours.com` | Cloudflare R2 bucket `lw-prod`, served at `img.lalibelawonderstours.com` |
 | Database | Postgres container, named volume `postgres_dev` (`docker compose down -v` resets it) | Postgres container, named volume | Postgres container, named volume, nightly off-site backup |
 | Seed data | `SEED_MODE=Demo` (v1 content, demo enquiries) | `SEED_MODE=Demo` | `SEED_MODE=System` (roles and the bootstrap admin only) |
 | Turnstile | Cloudflare's always-pass test keys | Test keys | Real keys |
@@ -40,8 +40,8 @@ anonymisation.
 | Admin | http://localhost:7206 | 7206 | 6506 | `admin.staging.lalibelawonderstours.com` | `admin.lalibelawonderstours.com` |
 | Worker (health) | http://localhost:7207 | 7207 | 6507 | — | — |
 | Mailpit (inbox UI) | http://localhost:7225 | 7225 | — | — | — |
-| MinIO (images, S3 API) | http://localhost:7208 | 7208 | — (R2) | `img.staging.lalibelawonderstours.com` | `img.lalibelawonderstours.com` |
-| MinIO console | http://localhost:7209 | 7209 | — | — | — |
+| RustFS (images, S3 API) | http://localhost:7208 | 7208 | — (R2) | `img.staging.lalibelawonderstours.com` | `img.lalibelawonderstours.com` |
+| RustFS console | http://localhost:7209 | 7209 | — | — | — |
 
 Local ports use 72xx so this stack runs beside a local BranaPay stack (60xx, Mailpit on 8025).
 Server ports use 65xx, clear of BranaPay's 64xx; `deploy.yml` refuses to deploy if another

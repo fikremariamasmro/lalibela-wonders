@@ -106,7 +106,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [ ] Wireframes: tours home, tour list, tour detail, booking, admin shell
 
 ### 1.2 Media, Catalog, Content — weeks 3–5
-- [ ] Media module: upload checks, EXIF/GPS strip, variants (AVIF, WebP, JPEG), blur placeholder, alt text per locale, R2 storage
+- [x] Media module: upload checks, EXIF/GPS strip, variants (AVIF, WebP, JPEG), blur placeholder, alt text per locale, R2 storage (RustFS locally), admin library
 - [ ] `scripts/import-resources`: HEIC → JPEG, upload by source folder, tag festival/destination/product, write a manifest
 - [ ] Catalog module: destinations, attractions, tours, itinerary days, inclusions/exclusions, price tiers, departures, FAQs, festivals, SEO fields, translations, slug history
 - [ ] Content module (part 1): pages, guide pages, site settings (contacts, social links, address), redirects

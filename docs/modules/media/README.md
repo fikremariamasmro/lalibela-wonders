@@ -24,9 +24,9 @@ Out of scope:
 - API project: `api/src/LalibelaWonders.Modules.Media`; storage adapter `api/src/LalibelaWonders.Storage.S3`
 - Admin feature: `apps/admin/src/app/[locale]/(app)/media`
 - Public surface: none directly; images appear through the modules that attach them
-- Postgres schema: `media` · Object storage: R2 (MinIO locally)
+- Postgres schema: `media` · Object storage: R2 (RustFS locally)
 - Owner: tech lead
-- Status: planned (Phase 1.2)
+- Status: built (Phase 1.2)
 
 ## Module Rules
 - References only `LalibelaWonders.Shared` and NetVips. Storage goes through Shared `IObjectStorage`.

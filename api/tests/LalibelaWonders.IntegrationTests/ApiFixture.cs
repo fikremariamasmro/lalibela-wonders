@@ -8,13 +8,16 @@ using LalibelaWonders.Shared.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace LalibelaWonders.IntegrationTests;
 
-/// <summary>One real Postgres per test run, migrated through the API's own startup, and the API
-/// running in memory against it. Triggers and constraints only exist in a real database.</summary>
+/// <summary>One real Postgres and one RustFS (S3 API, as R2 on the servers) per test run, migrated
+/// through the API's own startup, and the API running in memory against them. Triggers, constraints
+/// and bucket policies only exist in the real thing.</summary>
 public sealed class ApiFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:17-alpine")
@@ -23,7 +26,32 @@ public sealed class ApiFixture : IAsyncLifetime
         .WithPassword("lalibela_test_only")
         .Build();
 
+    public const string StorageBucket = "lw-test-media";
+
+    private readonly IContainer storage = new ContainerBuilder("rustfs/rustfs:1.0.7")
+        .WithEnvironment("RUSTFS_ACCESS_KEY", "lalibela")
+        .WithEnvironment("RUSTFS_SECRET_KEY", "lalibela-rustfs-tests-only")
+        .WithPortBinding(9000, true)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(9000).ForPath("/health")))
+        .Build();
+
+    /// <summary>The S3 endpoint from the host, which is also where a browser would load public files.</summary>
+    public string StorageUrl => $"http://{storage.Hostname}:{storage.GetMappedPublicPort(9000)}";
+
     public WebApplicationFactory<Program> Factory { get; private set; } = null!;
+
+    /// <summary>Runs the worker's outbox once until nothing is due: image variants, notification requests.</summary>
+    public async Task PumpOutboxAsync()
+    {
+        for (var round = 0; round < 10; round++)
+        {
+            await using var scope = Factory.Services.CreateAsyncScope();
+            var sp = scope.ServiceProvider;
+            var outbox = new OutboxDispatcher(sp.GetRequiredService<AppDbContext>(), sp.GetServices<IOutboxHandler>(),
+                NullLogger<OutboxDispatcher>.Instance, TimeProvider.System);
+            if (await outbox.DispatchDueAsync(CancellationToken.None) == 0) return;
+        }
+    }
 
     /// <summary>Senders that record what they're asked to send, standing in for Zoho and the push services.</summary>
     public RecordingSender Email { get; } = new(NotificationChannels.Email);
@@ -47,7 +75,7 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await container.StartAsync();
+        await Task.WhenAll(container.StartAsync(), storage.StartAsync());
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
             host.UseEnvironment("Development");
@@ -64,6 +92,12 @@ public sealed class ApiFixture : IAsyncLifetime
             host.UseSetting("Email:MaxPerMinute", "100000");
             host.UseSetting("Email:MaxPerDay", "0");
             host.UseSetting("WebPush:PublicKey", "BTestPublicKeyForTheIntegrationTests");
+            host.UseSetting("Storage:ServiceUrl", StorageUrl);
+            host.UseSetting("Storage:Bucket", StorageBucket);
+            host.UseSetting("Storage:AccessKey", "lalibela");
+            host.UseSetting("Storage:SecretKey", "lalibela-rustfs-tests-only");
+            host.UseSetting("Storage:PublicBaseUrl", $"{StorageUrl}/{StorageBucket}");
+            host.UseSetting("Storage:CreateBucket", "true");
             host.ConfigureServices(services =>
             {
                 services.AddSingleton(Email);
@@ -87,6 +121,7 @@ public sealed class ApiFixture : IAsyncLifetime
     {
         await Factory.DisposeAsync();
         await container.DisposeAsync();
+        await storage.DisposeAsync();
     }
 }
 

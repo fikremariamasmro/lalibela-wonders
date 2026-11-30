@@ -52,6 +52,9 @@ export function apiUrl(): string {
 }
 
 /** The language-choice cookie, shared by every app of the deployment. */
+/** Where images are served from (ADR 0014); defined with the security policy that lists them. */
+export { IMAGE_ORIGINS } from "@lalibela/web-security";
+
 export const LANG_COOKIE = "lw_lang";
 
 /** The parent domain the shared cookies (language, consent) are set on, e.g. ".lalibelawonderstours.com"; none locally. */
