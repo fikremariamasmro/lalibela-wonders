@@ -27,6 +27,11 @@ x-dotnet-env: &dotnet-env
   Storage__SecretKey: ${STORAGE_SECRET_KEY:-lalibela-rustfs-dev-only}
   Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:-http://localhost:7208/lw-media}
   Storage__CreateBucket: "true"
+  # The worker tells the public apps which cached pages changed (docs/standards/revalidation.md).
+  Revalidation__Secret: ${REVALIDATE_SECRET:-lalibela-revalidate-dev-only-0123456789}
+  Revalidation__Targets__0: http://web:3000
+  Revalidation__Targets__1: http://shop:3000
+  Revalidation__Targets__2: http://media:3000
 
 x-web-env: &web-env
   LW_ENVIRONMENT: ${LW_ENVIRONMENT:-development}
@@ -135,16 +140,25 @@ services:
 
   web:
     <<: *web
+    environment:
+      <<: *web-env
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-lalibela-revalidate-dev-only-0123456789}
     build: { context: ., dockerfile: Dockerfile.web, args: { APP: web } }
     ports: ["127.0.0.1:${WEB_PORT:-7203}:3000"]
 
   shop:
     <<: *web
+    environment:
+      <<: *web-env
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-lalibela-revalidate-dev-only-0123456789}
     build: { context: ., dockerfile: Dockerfile.web, args: { APP: shop } }
     ports: ["127.0.0.1:${SHOP_PORT:-7204}:3000"]
 
   media:
     <<: *web
+    environment:
+      <<: *web-env
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-lalibela-revalidate-dev-only-0123456789}
     build: { context: ., dockerfile: Dockerfile.web, args: { APP: media } }
     ports: ["127.0.0.1:${MEDIA_PORT:-7205}:3000"]
 

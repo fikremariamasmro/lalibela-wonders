@@ -54,7 +54,7 @@ from `packages/ui`; every cross-app link is built from `packages/site-config`.
   (filters, gallery, form, cart, language menu). Pages never become client components.
 - **No hard-coded text.** Every visible string comes from `messages/*.json` (interface) or the API
   (content). ESLint `i18next/no-literal-string` is on; a missing key in any locale fails CI.
-- **Data:** the public apps fetch on the server through `lib/api-server.ts` with cache tags; no
+- **Data:** the public apps fetch on the server through `lib/api-server.ts`, built on `publicFetch(path, tags)` from `@lalibela/site-config/public-api` ([Revalidation](revalidation.md)); no
   client-side fetching of content. `apps/admin` uses TanStack Query hooks from `packages/api-client`.
 - **Types:** TypeScript strict, no `any`; API types come from the generated client only.
 - **Forms:** react-hook-form + zod; the same zod schema validates in the route handler; Turnstile

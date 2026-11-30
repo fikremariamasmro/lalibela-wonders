@@ -34,7 +34,8 @@
 Every change that a public page shows (publish, unpublish, archive, a reviewed translation, structure,
 prices, departures) stages `catalog.changed` with the record's type, id and cache tags
 (`tour:<id>`, `tours`, `destination:<id>`, `festival:<id>`, `departures`, `sitemap`). The worker asks
-each public app to revalidate those tags (Phase 1.2, "Revalidation").
+each public app to revalidate those tags ([Revalidation](../../standards/revalidation.md)). A record that was
+never published (archiving a draft) stages nothing: no page shows it.
 
 ## Seeding from v1
 `SEED_MODE=Demo` and the one-time production import read v1's `src/content/{en,de,fr}`:

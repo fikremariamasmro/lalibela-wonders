@@ -13,20 +13,21 @@ public static class StartupSecrets
         ["replace-with", "replace_with", "changeme", "change-me", "dev_only", "dev-only", "development-only", "placeholder", "example", "your-"];
 
     /// <summary>Values that appear in .env.example and the compose files' defaults.</summary>
-    public static readonly string[] PublishedValues = ["lalibela_dev_only", "Lalibela-Dev-2026!", "lalibela_test_only", "lalibela-rustfs-dev-only"];
+    public static readonly string[] PublishedValues = ["lalibela_dev_only", "Lalibela-Dev-2026!", "lalibela_test_only", "lalibela-rustfs-dev-only", "lalibela-revalidate-dev-only-0123456789"];
 
     /// <summary>The VAPID private key in .env.example: fine on a laptop, refused anywhere else.</summary>
     public const string DevelopmentWebPushPrivateKey = "f95TvfjrC7bOKjneNZQPuSjDDuzT5Nv97mx4DMHxHi0";
 
-    public static void EnsureConfigured(IConfiguration configuration, IHostEnvironment environment, bool issuesTokens)
+    public static void EnsureConfigured(IConfiguration configuration, IHostEnvironment environment, bool issuesTokens, bool revalidatesPages = false)
     {
         if (environment.IsDevelopment()) return;
-        var problems = Problems(configuration, issuesTokens);
+        var problems = Problems(configuration, issuesTokens, revalidatesPages);
         if (problems.Count > 0)
             throw new InvalidOperationException($"{environment.ApplicationName} can't start in {environment.EnvironmentName}: {string.Join(" ", problems)}");
     }
 
-    public static IReadOnlyList<string> Problems(IConfiguration configuration, bool issuesTokens)
+    /// <param name="revalidatesPages">The worker: it tells the public apps about changed pages (docs/standards/revalidation.md).</param>
+    public static IReadOnlyList<string> Problems(IConfiguration configuration, bool issuesTokens, bool revalidatesPages = false)
     {
         var problems = new List<string>();
 
@@ -62,6 +63,13 @@ public static class StartupSecrets
                 problems.Add("Storage:PublicBaseUrl must be the https address images are served from.");
             if (bool.TryParse(configuration["Storage:CreateBucket"], out var create) && create)
                 problems.Add("Storage:CreateBucket is for the local RustFS only; R2 buckets are created by hand.");
+        }
+
+        if (revalidatesPages)
+        {
+            Check(problems, "Revalidation:Secret", configuration["Revalidation:Secret"], minLength: 32);
+            if (!(configuration.GetSection("Revalidation:Targets").Get<string[]>() ?? []).Any(t => !string.IsNullOrWhiteSpace(t)))
+                problems.Add("Revalidation:Targets needs the public apps' internal addresses (web, shop, media).");
         }
 
         if (string.Equals(configuration["SeedMode"], "Demo", StringComparison.OrdinalIgnoreCase) &&

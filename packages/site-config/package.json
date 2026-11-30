@@ -7,7 +7,9 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./proxy": "./src/proxy.ts"
+    "./proxy": "./src/proxy.ts",
+    "./revalidate": "./src/revalidate.ts",
+    "./public-api": "./src/public-api.ts"
   },
   "scripts": {
     "test": "vitest run",

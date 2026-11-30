@@ -39,4 +39,4 @@ show a broken image.
 |---|---|---|
 | Catalog, Content, Shop | Attach images by id; show them on public pages; check alt text before publishing | Shared `IMediaLookup` (implemented by Media) |
 | Worker | Makes variants | Outbox `media.asset.uploaded` → Media's handler |
-| Catalog, Content (later) | Revalidate pages when an image's text changes | Outbox `media.asset.changed`, staged once revalidation lands (Phase 1.2) |
+| Public apps | Pages showing an image are refreshed when its texts change or its sizes are remade | Outbox `media.asset.changed` → the `images` tag ([Revalidation](../../standards/revalidation.md)) |

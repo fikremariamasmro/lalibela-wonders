@@ -131,6 +131,7 @@ internal sealed class AssetCommandHandlers(MediaDbContext db, IObjectStorage sto
 
         asset.UpdatedAtUtc = clock.GetUtcNow();
         db.Audit(caller.UserId, MediaAuditActions.Updated, Entity, asset.Id.ToString(), AuditEntries.Details(new { texts = changedLocales, fields }));
+        if (changedLocales.Count > 0 || fields.Contains("credit")) db.Stage(MediaMessages.Changed, MediaRevalidation.Serialize(asset.Id));
         return await SaveAsync(asset, "Saved.", ct);
     }
 

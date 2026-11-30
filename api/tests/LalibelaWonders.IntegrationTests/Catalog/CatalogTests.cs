@@ -377,3 +377,41 @@ public sealed class CatalogTests(ApiFixture api)
         Assert.Equal(JsonValueKind.Null, dates.EnumerateArray().Single(y => y.GetProperty("year").GetInt32() == nextYear).GetProperty("override").ValueKind);
     }
 }
+
+[Collection(ApiCollection.Name)]
+public sealed class RevalidationTests(ApiFixture api)
+{
+    private readonly IdentityClient identity = new(api);
+
+    [Fact]
+    public async Task Publishing_and_image_texts_tell_the_public_apps()
+    {
+        var editor = (await identity.CreateStaffAsync("Editor")).AccessToken;
+        var (_, created) = await identity.SendAsync(HttpMethod.Post, "/api/v1/catalog/festivals", editor, new { heading = "Meskel", code = $"meskel-{Guid.NewGuid().ToString("N")[..6]}" });
+        var id = Data(created).GetProperty("id").GetGuid();
+        await identity.SendAsync(HttpMethod.Post, $"/api/v1/catalog/festivals/{id}/archive", editor);
+        await api.PumpOutboxAsync();
+        Assert.DoesNotContain(api.Revalidator.Calls, tags => tags.Contains($"festival:{id}")); // a draft was never on the site
+        await identity.SendAsync(HttpMethod.Post, $"/api/v1/catalog/festivals/{id}/restore", editor);
+        await api.PumpOutboxAsync();
+        Assert.Contains(api.Revalidator.Calls, tags => tags.Contains($"festival:{id}") && tags.Contains("festivals") && tags.Contains("sitemap"));
+
+        // An image's alt text is on every page that shows it.
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(LalibelaWonders.TestSupport.TestImages.Jpeg(777, 333, seed: 201));
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+        form.Add(file, "file", "x.jpg");
+        using var upload = new HttpRequestMessage(HttpMethod.Post, "/api/v1/media/assets") { Content = form };
+        upload.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", editor);
+        var asset = Data(JsonDocument.Parse(await (await identity.Http.SendAsync(upload)).Content.ReadAsStringAsync()).RootElement);
+        await api.PumpOutboxAsync();
+        var before = api.Revalidator.Calls.Count(t => t.SequenceEqual(["images"]));
+        await identity.SendAsync(HttpMethod.Put, $"/api/v1/media/assets/{asset.GetProperty("id")}", editor, new
+        {
+            version = (await identity.SendAsync(HttpMethod.Get, $"/api/v1/media/assets/{asset.GetProperty("id")}", editor)).Body.GetProperty("data").GetProperty("version").GetString(),
+            texts = new[] { new { locale = "en", alt = "Meskel bonfire" } },
+        });
+        await api.PumpOutboxAsync();
+        Assert.Equal(before + 1, api.Revalidator.Calls.Count(t => t.SequenceEqual(["images"])));
+    }
+}

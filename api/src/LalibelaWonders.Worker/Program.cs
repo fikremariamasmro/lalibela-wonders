@@ -2,6 +2,7 @@ using LalibelaWonders.Modules.Catalog;
 using LalibelaWonders.Modules.Identity;
 using LalibelaWonders.Modules.Media;
 using LalibelaWonders.Modules.Notifications;
+using LalibelaWonders.Senders.Revalidation;
 using LalibelaWonders.Senders.Smtp;
 using LalibelaWonders.Senders.WebPush;
 using LalibelaWonders.Shared;
@@ -15,7 +16,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-StartupSecrets.EnsureConfigured(builder.Configuration, builder.Environment, issuesTokens: false);
+StartupSecrets.EnsureConfigured(builder.Configuration, builder.Environment, issuesTokens: false, revalidatesPages: true);
 
 builder.Logging.ClearProviders();
 if (builder.Environment.IsDevelopment()) builder.Logging.AddSimpleConsole(o => { o.IncludeScopes = true; o.SingleLine = true; });
@@ -52,6 +53,8 @@ foreach (var module in modules)
 builder.Services.AddSmtpSender(builder.Configuration);
 builder.Services.AddWebPushSender(builder.Configuration);
 builder.Services.AddS3Storage(builder.Configuration);
+// Tells the public apps which cached pages changed (docs/standards/revalidation.md).
+builder.Services.AddPageRevalidation(builder.Configuration);
 
 var app = builder.Build();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });

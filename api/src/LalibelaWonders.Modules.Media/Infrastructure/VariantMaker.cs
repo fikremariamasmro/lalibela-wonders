@@ -64,6 +64,8 @@ internal sealed class VariantMaker(MediaDbContext db, IObjectStorage storage, Ti
             asset.UpdatedAtUtc = clock.GetUtcNow();
             db.Audit(null, MediaAuditActions.Processed, "media_asset", asset.Id.ToString(),
                 AuditEntries.Details(new { revision = asset.Revision, variants = processed.Variants.Count, bytes = processed.Variants.Sum(v => v.Bytes.Length) }));
+            // A first upload isn't on any page yet; remade sizes have new addresses that pages must pick up.
+            if (asset.Revision > 1) db.Stage(MediaMessages.Changed, MediaRevalidation.Serialize(asset.Id));
             await db.SaveChangesAsync(ct); // a concurrent edit throws here, and the outbox retries
         }
         catch (Exception e) when (e is not OperationCanceledException && message.Attempts >= OutboxDispatcher.MaxAttempts)

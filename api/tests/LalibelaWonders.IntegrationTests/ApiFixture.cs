@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Shared.Notifications;
 using LalibelaWonders.Shared.Outbox;
+using LalibelaWonders.Shared.Revalidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -57,6 +58,9 @@ public sealed class ApiFixture : IAsyncLifetime
     public RecordingSender Email { get; } = new(NotificationChannels.Email);
     public RecordingSender Push { get; } = new(NotificationChannels.Push);
 
+    /// <summary>Stands in for the worker's calls to the public apps' /api/revalidate.</summary>
+    public RecordingRevalidator Revalidator { get; } = new();
+
     /// <summary>Runs the worker's side once: the outbox (notification requests become deliveries), then sending, until both are idle.</summary>
     public async Task PumpNotificationsAsync()
     {
@@ -106,6 +110,7 @@ public sealed class ApiFixture : IAsyncLifetime
                 services.AddSingleton<INotificationSender>(Email);
                 services.AddSingleton<INotificationSender>(Push);
                 services.AddSingleton<INotificationCatalog, TestEvents>();
+                services.AddSingleton<IPageRevalidator>(Revalidator);
             });
         });
         _ = Factory.Server; // starts the host, which applies the migrations
@@ -130,4 +135,18 @@ public sealed class ApiFixture : IAsyncLifetime
 public sealed class ApiCollection : ICollectionFixture<ApiFixture>
 {
     public const string Name = "api";
+}
+
+/// <summary>The tags each revalidation asked for, in order.</summary>
+public sealed class RecordingRevalidator : IPageRevalidator
+{
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string[]> calls = new();
+
+    public IReadOnlyList<string[]> Calls => [.. calls];
+
+    public Task RevalidateAsync(IReadOnlyCollection<string> tags, CancellationToken ct)
+    {
+        calls.Enqueue([.. tags]);
+        return Task.CompletedTask;
+    }
 }

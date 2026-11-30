@@ -21,7 +21,7 @@
 - **Localization:** public reads take `?locale=`; responses contain the requested locale with
   English fallback and say which locale each field came from.
 - **Caching:** public reads send `Cache-Control` and `ETag`; the public apps tag their fetches
-  (`tour:<slug>`, `tours`, …) and are revalidated by the worker on change.
+  (`tour:<id>`, `tours`, `images`, …) and are revalidated by the worker on change ([Revalidation](../standards/revalidation.md)).
 - **Validation:** every command is validated (FluentValidation or explicit checks) with limits on
   string lengths and collection sizes; request bodies over 256 KB are refused except uploads.
 - **OpenAPI:** the API publishes its OpenAPI document; `packages/api-client` is regenerated from it

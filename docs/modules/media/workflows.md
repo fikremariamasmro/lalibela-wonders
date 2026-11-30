@@ -12,7 +12,7 @@
 ## Describe
 1. The editor opens an asset and writes alt text (what the photo shows, for someone who can't see it) and an optional caption, in English, then German and French. They also add the credit and tags.
 2. Save sends the asset's version. A stale version means someone else saved first (409), and the editor reloads.
-3. Audit row `media.asset.updated` with the changed locales and fields. (`media.asset.changed` is staged here once page revalidation lands.)
+3. Audit row `media.asset.updated` with the changed locales and fields. When a text or the credit changed, `media.asset.changed` is staged too, and the worker revalidates the `images` tag. Remade sizes (reprocessing) stage it as well.
 
 ## Archive and restore
 - Archive hides the asset from the library and the picker. Pages that already use it keep showing it. Audit `media.asset.archived` / `media.asset.restored`.

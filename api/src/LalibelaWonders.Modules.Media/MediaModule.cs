@@ -37,6 +37,7 @@ public sealed class MediaModule : IModule
         services.AddScoped<AssetQueryHandlers>();
         services.AddScoped<IMediaLookup, MediaLookup>();
         services.AddScoped<IOutboxHandler, VariantMaker>();
+        services.AddScoped<IOutboxHandler, MediaRevalidation>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)

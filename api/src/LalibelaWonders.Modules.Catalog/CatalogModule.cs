@@ -7,6 +7,7 @@ using LalibelaWonders.Shared;
 using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Http;
+using LalibelaWonders.Shared.Outbox;
 using LalibelaWonders.Shared.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -37,6 +38,7 @@ public sealed class CatalogModule : IModule
         services.AddScoped<DepartureCommandHandlers>();
         services.AddScoped<CatalogQueryHandlers>();
         services.AddScoped<PublicCatalogQueryHandlers>();
+        services.AddScoped<IOutboxHandler, CatalogRevalidation>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)

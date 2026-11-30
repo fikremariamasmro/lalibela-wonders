@@ -111,7 +111,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] Catalog module: destinations, attractions, tours, itinerary days, inclusions/exclusions, price tiers, departures, FAQs, festivals, SEO fields, translations, slug history (2026-11-30)
 - [ ] Content module (part 1): pages, guide pages, site settings (contacts, social links, address), redirects
 - [ ] Seed from v1 `src/content/{en,de,fr}`; v1 URLs registered as redirects
-- [ ] Revalidation: outbox → worker → `POST /api/revalidate` on each public app, with a shared secret and cache tags
+- [x] Revalidation: outbox → worker → `POST /api/revalidate` on each public app, with a shared secret and cache tags (2026-11-30)
 - [ ] Admin: CRUD for all of the above with live SEO preview and title/description counters (Media and Catalog done 2026-11-30; Content to come)
 
 ### 1.3 Tours site (`apps/web`) — weeks 5–7

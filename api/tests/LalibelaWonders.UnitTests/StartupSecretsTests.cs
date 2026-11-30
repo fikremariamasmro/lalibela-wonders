@@ -34,6 +34,19 @@ public sealed class StartupSecretsTests
         Assert.Contains(StartupSecrets.Problems(Config([.. Good, ("Storage:CreateBucket", "true")]), issuesTokens: false), p => p.Contains("CreateBucket"));
 
     [Fact]
+    public void The_worker_needs_a_real_revalidation_secret_and_targets()
+    {
+        Assert.Empty(StartupSecrets.Problems(Config(Good), issuesTokens: true)); // the API doesn't revalidate
+        var worker = StartupSecrets.Problems(Config(Good), issuesTokens: false, revalidatesPages: true);
+        Assert.Contains(worker, p => p.Contains("Revalidation:Secret is missing"));
+        Assert.Contains(worker, p => p.Contains("Revalidation:Targets"));
+        Assert.Contains(StartupSecrets.Problems(Config([.. Good, ("Revalidation:Secret", "lalibela-revalidate-dev-only-0123456789"), ("Revalidation:Targets:0", "http://web:3000")]),
+            issuesTokens: false, revalidatesPages: true), p => p.Contains("Revalidation:Secret is a placeholder"));
+        Assert.Empty(StartupSecrets.Problems(Config([.. Good, ("Revalidation:Secret", "Rv-7kQ2mX9pL4tW8zN1cB6hJ3sD5fG0aE"), ("Revalidation:Targets:0", "http://web:3000")]),
+            issuesTokens: false, revalidatesPages: true));
+    }
+
+    [Fact]
     public void A_complete_configuration_has_no_problems() => Assert.Empty(StartupSecrets.Problems(Config(Good), issuesTokens: true));
 
     [Fact]

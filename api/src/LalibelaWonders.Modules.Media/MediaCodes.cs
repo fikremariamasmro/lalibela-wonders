@@ -48,6 +48,10 @@ public static class MediaMessages
 {
     /// <summary>An original is stored; the worker makes its variants. Payload: <c>{ assetId, revision }</c>.</summary>
     public const string Uploaded = "media.asset.uploaded";
+
+    /// <summary>Pages showing the image are out of date: its texts changed, or its sizes were made again.
+    /// Payload: <c>{ assetId }</c>. Revalidates the <c>images</c> tag (docs/standards/revalidation.md).</summary>
+    public const string Changed = "media.asset.changed";
 }
 
 public static class MediaStatus

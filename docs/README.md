@@ -20,7 +20,7 @@ everything multi-tenant.
 - `architecture/`: system-wide architecture that changes only on major design shifts, and its decisions (ADRs).
 - `modules/`: one folder per back-end module, all following [`_module-template`](modules/_module-template/README.md).
 - `api/`: cross-module API standards. Each module's endpoints live in its own folder.
-- `standards/`: how we build: [environments](standards/environments.md) (dev, test, prod), modules, front end, SEO and AI,
+- `standards/`: how we build: [environments](standards/environments.md) (dev, test, prod), modules, front end, [revalidation](standards/revalidation.md), SEO and AI,
   security, media, PWA, Docker and deployment, CI/CD, testing, observability, git workflow, brand and UI.
 - `releases/`: one file per tagged release (`vX.Y.Z.md`): what changed, migrations, rollback.
 - `archive/`: superseded documents, kept for history. Never build from them.
