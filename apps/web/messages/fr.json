@@ -116,7 +116,6 @@
     "orMore": "{n} ou plus",
     "travellers": "{n, plural, one {# voyageur} other {# voyageurs}}",
     "range": "{min} à {max} voyageurs",
-    "supplement": "Supplément chambre individuelle : {amount}",
     "dates": "Dates",
     "full": "Complet",
     "seatsLeft": "{n, plural, one {# place restante} other {# places restantes}}",
@@ -132,7 +131,11 @@
     "point3": "Guide local agréé",
     "whatsappMessage": "Bonjour ! Le circuit « {title} » m'intéresse. Pouvez-vous m'en dire plus ?",
     "enquireTitle": "Demander des informations sur ce circuit",
-    "enquireLead": "Indiquez-nous vos dates et qui vous accompagne. Un guide de Lalibela répond sous un jour avec un programme et un prix clair ; rien n'est réservé sans votre accord."
+    "enquireLead": "Indiquez-nous vos dates et qui vous accompagne. Un guide de Lalibela répond sous un jour avec un programme et un prix clair ; rien n'est réservé sans votre accord.",
+    "supplementLabel": "Supplément chambre individuelle :",
+    "budget": "Budget par personne",
+    "upTo": "Jusqu'à",
+    "budgetHint": "Les circuits sur demande de prix n'y figurent pas : interrogez-nous."
   },
   "destinations": {
     "home": "Accueil",
@@ -340,6 +343,16 @@
       "days": "De 1 à 60 jours.",
       "budget": "Choisissez un budget.",
       "comfort": "Choisissez un hébergement."
+    }
+  },
+  "currency": {
+    "label": "Devise",
+    "note": "Les prix dans d'autres devises sont indicatifs, au taux du jour ; la facturation se fait en dollars américains.",
+    "name": {
+      "USD": "Dollar américain",
+      "EUR": "Euro",
+      "GBP": "Livre sterling",
+      "ETB": "Birr éthiopien"
     }
   }
 }

@@ -116,7 +116,6 @@
     "orMore": "{n} oder mehr",
     "travellers": "{n, plural, one {# Reisende/r} other {# Reisende}}",
     "range": "{min}–{max} Reisende",
-    "supplement": "Einzelzimmerzuschlag: {amount}",
     "dates": "Termine",
     "full": "Ausgebucht",
     "seatsLeft": "{n, plural, one {# Platz frei} other {# Plätze frei}}",
@@ -132,7 +131,11 @@
     "point3": "Lizenzierter lokaler Guide",
     "whatsappMessage": "Hallo! Ich interessiere mich für die Reise „{title}“. Können Sie mir mehr erzählen?",
     "enquireTitle": "Anfrage zu dieser Tour",
-    "enquireLead": "Nennen Sie uns Ihre Reisedaten und wer mitkommt. Ein Guide aus Lalibela antwortet innerhalb eines Tages mit einem Plan und einem klaren Preis; gebucht ist erst, wenn Sie zusagen."
+    "enquireLead": "Nennen Sie uns Ihre Reisedaten und wer mitkommt. Ein Guide aus Lalibela antwortet innerhalb eines Tages mit einem Plan und einem klaren Preis; gebucht ist erst, wenn Sie zusagen.",
+    "supplementLabel": "Einzelzimmerzuschlag:",
+    "budget": "Budget pro Person",
+    "upTo": "Bis",
+    "budgetHint": "Touren mit Preis auf Anfrage sind nicht enthalten: Fragen Sie uns danach."
   },
   "destinations": {
     "home": "Startseite",
@@ -340,6 +343,16 @@
       "days": "1 bis 60 Tage.",
       "budget": "Bitte wählen Sie ein Budget.",
       "comfort": "Bitte wählen Sie eine Unterkunft."
+    }
+  },
+  "currency": {
+    "label": "Währung",
+    "note": "Preise in anderen Währungen sind ein Richtwert zum heutigen Kurs; berechnet wird in US-Dollar.",
+    "name": {
+      "USD": "US-Dollar",
+      "EUR": "Euro",
+      "GBP": "Britisches Pfund",
+      "ETB": "Äthiopischer Birr"
     }
   }
 }

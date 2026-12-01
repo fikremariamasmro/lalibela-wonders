@@ -1,3 +1,4 @@
+import type React from "react";
 import { BookOpen, Camera, Check, ChevronDown, Church, Film, Gem, Globe, Hand, Menu, Mountain, Shirt, Sparkles, Users, X, type LucideIcon } from "lucide-react";
 import { BrandMark } from "./brand/brand-mark";
 import { NavLink } from "./nav-link";
@@ -50,8 +51,10 @@ function Languages({ languages, label, variant }: { languages: ChromeLanguage[];
  * touch. Each site is its own business; the header never links to the others. On a phone the links fold into a menu that
  * works without JavaScript. Links are plain anchors: cross-app links are absolute.
  */
-export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [] }: {
+export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [], extra }: {
   brandHref: string; brandLabel: string; links: ChromeLink[]; labels: ChromeLabels; languages?: ChromeLanguage[];
+  /** More controls beside the language menu, such as the tours site's currency. */
+  extra?: React.ReactNode;
 }) {
   return (
     <header className="lw-site-header">
@@ -69,6 +72,7 @@ export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [
           </ul>
         </nav>
         <div className="lw-site-actions">
+          {extra}
           {languages.length > 1 ? <Languages languages={languages} label={labels.language} variant="menu" /> : null}
           {labels.cta ? <a className="lw-cta lw-cta-gold lw-cta-small" href={labels.cta.href} rel="noopener">{labels.cta.label}</a> : null}
         </div>
@@ -79,6 +83,7 @@ export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [
               <ul>{links.map((link) => <li key={link.href}><NavLink href={link.href} current={link.current}>{link.label}</NavLink></li>)}</ul>
             </nav>
             {languages.length > 1 ? <div><p className="lw-site-menu-label">{labels.language}</p><Languages languages={languages} label={labels.language} variant="list" /></div> : null}
+            {extra ? <div className="lw-site-menu-extra">{extra}</div> : null}
             {labels.cta ? <a className="lw-cta lw-cta-gold" href={labels.cta.href} rel="noopener">{labels.cta.label}</a> : null}
           </div>
         </details>

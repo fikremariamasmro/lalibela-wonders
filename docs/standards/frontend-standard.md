@@ -73,3 +73,11 @@ only to itself; a link to another site appears only in content, built from `pack
 - **Third-party scripts** (analytics, pixels) only after consent, via `next/script` with
   `strategy="afterInteractive"` (and the nonce on admin pages).
 - **Packages:** `packages/ui` has no app imports; `packages/seo` is pure functions; `packages/web-security` is plain CommonJS so `next.config.ts` can load it.
+
+## Prices and currencies
+Prices are stored and charged in US dollars. The tours site shows them through `<Amount cents>` (components/currency.tsx),
+which converts with the display rates from `GET /api/v1/public/payments/rates` (cache tag `rates`) into the visitor's
+currency: euros by default in German and French, US dollars otherwise, or what the visitor picked in the header
+(remembered on the device). Converted amounts are marked "≈", rounded, show the dollar price on hover, and pages
+that show them carry `<CurrencyNote />` ("you are charged in US dollars"). Never format a price with `Intl.NumberFormat`
+directly in a page.

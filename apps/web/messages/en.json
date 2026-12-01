@@ -116,7 +116,6 @@
     "orMore": "{n} or more",
     "travellers": "{n, plural, one {# traveller} other {# travellers}}",
     "range": "{min}–{max} travellers",
-    "supplement": "Single room supplement: {amount}",
     "dates": "Dates",
     "full": "Full",
     "seatsLeft": "{n, plural, one {# place left} other {# places left}}",
@@ -132,7 +131,11 @@
     "point3": "Licensed local guide",
     "whatsappMessage": "Hello! I'm interested in the tour “{title}”. Could you tell me more?",
     "enquireTitle": "Ask about this tour",
-    "enquireLead": "Tell us your dates and who's coming. A guide from Lalibela answers within a day with a plan and a clear price; nothing is booked until you say yes."
+    "enquireLead": "Tell us your dates and who's coming. A guide from Lalibela answers within a day with a plan and a clear price; nothing is booked until you say yes.",
+    "supplementLabel": "Single room supplement:",
+    "budget": "Budget per person",
+    "upTo": "Up to",
+    "budgetHint": "Tours with a price on request aren't included: ask us about them."
   },
   "destinations": {
     "home": "Home",
@@ -340,6 +343,16 @@
       "days": "1 to 60 days.",
       "budget": "Please choose a budget.",
       "comfort": "Please choose where you'd like to stay."
+    }
+  },
+  "currency": {
+    "label": "Currency",
+    "note": "Prices in other currencies are a guide at today's rate; you are charged in US dollars.",
+    "name": {
+      "USD": "US dollar",
+      "EUR": "Euro",
+      "GBP": "Pound sterling",
+      "ETB": "Ethiopian birr"
     }
   }
 }

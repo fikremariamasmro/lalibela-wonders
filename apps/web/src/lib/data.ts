@@ -83,3 +83,6 @@ export const page = (locale: Locale, slug: string) =>
   publicFetch<Page | { redirect: string | null }>(`/api/v1/public/content/pages/${encodeURIComponent(slug)}?site=${SITE}&locale=${locale}`, [`pages:${SITE}`]);
 export const resolveRedirect = (path: string) =>
   publicFetch<{ to: string; statusCode: number }>(`/api/v1/public/content/redirects/resolve?site=${SITE}&path=${encodeURIComponent(path)}`, [`redirects:${SITE}`]);
+
+/** Display rates for showing prices in EUR, GBP and ETB (charged in US dollars). Refreshed by the worker's daily job. */
+export const rates = () => publicFetch<{ base: string; rates: Record<string, number>; updatedAtUtc: string | null }>("/api/v1/public/payments/rates", ["rates"]);

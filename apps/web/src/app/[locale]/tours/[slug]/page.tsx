@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { Picture } from "@/components/picture";
 import { Price } from "@/components/price";
+import { Amount, CurrencyNote } from "@/components/currency";
 import { isMoved, movedPath, settings, tour as loadTour } from "@/lib/data";
 import { origin, pageMetadata } from "@/lib/seo";
 import { whatsappHref } from "@/lib/whatsapp";
@@ -39,7 +40,6 @@ export default async function TourPage({ params }: Props) {
   const t = await getTranslations("tours");
   const [x, s] = await Promise.all([load(locale, slug), settings(locale)]);
   const ask = whatsappHref(t("whatsappMessage", { title: x.title }), s.data?.whatsApp);
-  const money = (cents: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100);
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" });
   const facts = [
     { icon: Clock, label: t("duration"), value: t("daysNights", { days: x.days, nights: x.nights }) },
@@ -109,10 +109,11 @@ export default async function TourPage({ params }: Props) {
               <table className="lw-price-table">
                 <thead><tr><th scope="col">{t("groupOf")}</th><th scope="col">{t("perPersonHeader")}</th></tr></thead>
                 <tbody>{x.prices.tiers.map((tier) => (
-                  <tr key={tier.minTravellers}><td>{tier.maxTravellers === null ? t("orMore", { n: tier.minTravellers }) : tier.maxTravellers === tier.minTravellers ? t("travellers", { n: tier.minTravellers }) : t("range", { min: tier.minTravellers, max: tier.maxTravellers })}</td><td>{money(tier.priceCents)}</td></tr>
+                  <tr key={tier.minTravellers}><td>{tier.maxTravellers === null ? t("orMore", { n: tier.minTravellers }) : tier.maxTravellers === tier.minTravellers ? t("travellers", { n: tier.minTravellers }) : t("range", { min: tier.minTravellers, max: tier.maxTravellers })}</td><td><Amount cents={tier.priceCents} /></td></tr>
                 ))}</tbody>
               </table>
-              {x.prices.singleSupplementCents ? <p className="lw-note">{t("supplement", { amount: money(x.prices.singleSupplementCents) })}</p> : null}
+              {x.prices.singleSupplementCents ? <p className="lw-note">{t("supplementLabel")} <Amount cents={x.prices.singleSupplementCents} /></p> : null}
+              <CurrencyNote />
             </section>
           ) : null}
 
@@ -122,7 +123,7 @@ export default async function TourPage({ params }: Props) {
                 <li key={d.id}>
                   <span><CalendarDays size={16} aria-hidden="true" /><strong>{date.format(new Date(`${d.startDate}T00:00:00`))}</strong> – {date.format(new Date(`${d.endDate}T00:00:00`))}</span>
                   {d.festival ? <Link href={`/${locale}/festivals/${d.festival.slug}`} className="lw-chip">{d.festival.name}</Link> : null}
-                  <span>{money(d.priceCents)}</span>
+                  <span><Amount cents={d.priceCents} /></span>
                   <span className={d.full ? "lw-seats lw-seats-full" : "lw-seats"}>{d.full ? t("full") : t("seatsLeft", { n: d.freeSeats })}</span>
                 </li>
               ))}</ul>

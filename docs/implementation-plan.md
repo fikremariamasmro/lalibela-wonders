@@ -117,12 +117,12 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] Admin: CRUD for all of the above with live SEO preview and title/description counters (Media and Catalog 2026-11-30; Content 2026-12-01)
 
 ### 1.3 Tours site (`apps/web`) — weeks 5–7
-- [ ] Home, tours list (filters: days, budget, theme, destination), tour detail (itinerary, map, price table, dates, inclusions, FAQ, reviews, sticky Book + WhatsApp) (2026-12-01: home, list with destination/theme/length/month filters, tour detail with itinerary, prices, dates, FAQ, WhatsApp booking panel and the enquiry form (en/de/fr) done; map, budget filter and reviews to come)
+- [ ] Home, tours list (filters: days, budget, theme, destination), tour detail (itinerary, map, price table, dates, inclusions, FAQ, reviews, sticky Book + WhatsApp) (2026-12-01: home, list with destination/theme/length/month filters, tour detail with itinerary, prices, dates, FAQ, WhatsApp booking panel and the enquiry form (en/de/fr) and budget filter (in the visitor's currency) done; map and reviews to come)
 - [x] Destinations list and detail, festivals hub and pages, custom trip builder (2026-12-01)
 - [ ] About Dave and team, contact, FAQ, legal (privacy, terms, booking and cancellation, cookies) (2026-12-01: pages from Content and the contact page (form first, WhatsApp, Lalibela local time) done; legal and FAQ texts to write)
 - [ ] JSON-LD builders per page type; sitemaps (pages, tours, destinations, images); hreflang + x-default; breadcrumbs; `llms.txt` listing all three public apps; robots with AI crawler policy (2026-12-01: JSON-LD, sitemap, hreflang, breadcrumbs, llms.txt and robots done; image sitemap to come)
 - [ ] Cookie consent shared across subdomains; GA4 and pixels only after consent
-- [ ] Currency display (USD stored; EUR, GBP, ETB from the daily FX rate)
+- [x] Currency display (USD stored; EUR, GBP, ETB from the daily FX rate) (2026-12-01: header picker, euros by default in de/fr, remembered per device)
 - [ ] PWA: installable, offline page, static cache only
 - [ ] `apps/shop` and `apps/media` live as "coming soon" pages with email sign-up, so the hosts exist and are linked
 

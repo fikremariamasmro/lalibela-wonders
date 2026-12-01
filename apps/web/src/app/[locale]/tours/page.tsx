@@ -1,3 +1,4 @@
+import type React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -7,11 +8,14 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { TourCard } from "@/components/cards";
 import { tours } from "@/lib/data";
 import { origin, pageMetadata } from "@/lib/seo";
+import { Amount } from "@/components/currency";
 
 /** Rendered per request: what it shows depends on the address's query (filters, the tour asked about). */
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+/** Budget per person in US dollars (the API filters on the lowest price). */
+const BUDGETS = ["1000", "2000", "3000", "5000"] as const;
 const LENGTHS = ["1-3", "4-7", "8-14", "15-30"] as const;
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
@@ -32,7 +36,8 @@ export default async function ToursPage({ params, searchParams }: Props) {
   const t = await getTranslations("tours");
   const query = await searchParams;
   const one = (k: string) => (typeof query[k] === "string" ? (query[k] as string).slice(0, 60) : undefined);
-  const filters = { destination: one("destination"), theme: one("theme"), days: LENGTHS.includes(one("days") as (typeof LENGTHS)[number]) ? one("days") : undefined, month: one("month") };
+  const filters = { destination: one("destination"), theme: one("theme"), days: LENGTHS.includes(one("days") as (typeof LENGTHS)[number]) ? one("days") : undefined, month: one("month"),
+    maxPrice: BUDGETS.includes(one("maxPrice") as (typeof BUDGETS)[number]) ? one("maxPrice") : undefined };
   const result = await tours(locale, filters);
   const search = one("q")?.toLowerCase();
   const items = (result.data?.items ?? []).filter((x) => !search || `${x.title} ${x.summary ?? ""}`.toLowerCase().includes(search));
@@ -44,7 +49,7 @@ export default async function ToursPage({ params, searchParams }: Props) {
   };
   const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2026, i, 1)));
   const active = Object.values(filters).some(Boolean) || Boolean(search);
-  const chip = (k: string, v: string, label: string) => (
+  const chip = (k: string, v: string, label: React.ReactNode) => (
     <Link key={v} href={href(k, v)} className="lw-filter-chip" aria-current={(filters as Record<string, string | undefined>)[k] === v ? "true" : undefined}>{label}</Link>
   );
 
@@ -68,6 +73,10 @@ export default async function ToursPage({ params, searchParams }: Props) {
               <div className="lw-filter-group"><h3>{t("theme")}</h3><div className="lw-filter-chips">{facets.themes.map((x) => chip("theme", x.key, t(`themes.${x.key}`)))}</div></div>
             ) : null}
             <div className="lw-filter-group"><h3>{t("length")}</h3><div className="lw-filter-chips">{LENGTHS.map((l) => chip("days", l, t("lengthRange", { range: l.replace("-", "–") })))}</div></div>
+            <div className="lw-filter-group"><h3>{t("budget")}</h3>
+              <div className="lw-filter-chips">{BUDGETS.map((b) => chip("maxPrice", b, <span>{t("upTo")}&nbsp;<Amount cents={Number(b) * 100} /></span>))}</div>
+              <p className="lw-note">{t("budgetHint")}</p>
+            </div>
             <div className="lw-filter-group"><h3>{t("month")}</h3><div className="lw-filter-chips lw-filter-chips-months">{months.map((m, i) => chip("month", String(i + 1), m))}</div></div>
             {active ? <Link href={`/${locale}/tours`} className="lw-link-arrow"><X size={14} aria-hidden="true" />{t("clear")}</Link> : null}
           </aside>

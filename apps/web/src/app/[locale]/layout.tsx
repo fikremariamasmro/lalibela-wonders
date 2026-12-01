@@ -11,7 +11,8 @@ import { deploymentBadge, indexable } from "@lalibela/web-security";
 import { appUrl, DEFAULT_LOCALE, publicChrome, isLocale, LOCALE_TAGS, LOCALES, publicUrl, type Locale } from "@lalibela/site-config";
 import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { JsonLd } from "@/components/json-ld";
-import { pages, settings } from "@/lib/data";
+import { pages, rates, settings } from "@/lib/data";
+import { CurrencyPicker, CurrencyProvider } from "@/components/currency";
 import { organization } from "@/lib/seo";
 import { displayPhone, whatsappHref } from "@/lib/whatsapp";
 
@@ -53,7 +54,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("chrome");
   const chrome = publicChrome(APP, locale, t);
-  const [settingsResult, pagesResult] = await Promise.all([settings(locale), pages(locale)]);
+  const [settingsResult, pagesResult, ratesResult] = await Promise.all([settings(locale), pages(locale), rates()]);
   const s = settingsResult.data;
   const list = pagesResult.data?.items ?? [];
   const about = list.find((p) => p.key === "about");
@@ -82,9 +83,12 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <EnvironmentBadge badge={deploymentBadge()} />
         <NextIntlClientProvider>
-          <SiteHeader brandHref={home} brandLabel="Lalibela Wonders" links={links} labels={{ ...chrome.labels, cta: { href: `/${locale}/plan`, label: t("plan") } }} languages={chrome.languages} />
-          <main id="main">{children}</main>
-          <SiteFooter columns={columns} note={chrome.footer.note} tagline={s?.tagline ?? chrome.footer.tagline} />
+          <CurrencyProvider rates={ratesResult.data?.rates ?? { USD: 1 }} locale={locale}>
+            <SiteHeader brandHref={home} brandLabel="Lalibela Wonders" links={links} labels={{ ...chrome.labels, cta: { href: `/${locale}/plan`, label: t("plan") } }}
+              languages={chrome.languages} extra={<CurrencyPicker />} />
+            <main id="main">{children}</main>
+            <SiteFooter columns={columns} note={chrome.footer.note} tagline={s?.tagline ?? chrome.footer.tagline} />
+          </CurrencyProvider>
         </NextIntlClientProvider>
         <JsonLd data={organization(s, locale)} />
         <RegisterServiceWorker />

@@ -306,3 +306,9 @@
 .lw-hours dl > div.is-today { font-weight: 700; color: var(--lw-primary); }
 .lw-hours dl > div.is-today dt { color: inherit; }
 @media (max-width: 960px) { .lw-contact-grid { grid-template-columns: 1fr; } .lw-contact-aside { position: static; order: -1; } }
+
+/* Currency: the header picker and converted prices. */
+.lw-currency-picker .lw-ss-trigger { min-height: 40px; padding: 0 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; border-width: 1px; }
+.lw-site-menu-extra { margin-top: 0.5rem; }
+.lw-amount-converted { white-space: nowrap; }
+.lw-currency-note { font-size: 0.82rem; }

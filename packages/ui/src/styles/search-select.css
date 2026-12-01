@@ -60,3 +60,4 @@
 .lw-ss-mini { width: auto; }
 .lw-ss-mini .lw-ss-trigger { min-height: 26px; padding: 2px 8px; gap: 4px; border-radius: 6px; font-size: 11px; }
 .lw-ss-mini .lw-ss-chevron { width: 12px; height: 12px; }
+.lw-ss-public.lw-ss-mini .lw-ss-trigger, .lw-ss-mini.lw-ss-public .lw-ss-trigger { gap: 6px; }
