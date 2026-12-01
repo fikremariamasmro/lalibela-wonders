@@ -12,7 +12,7 @@ record's texts are one `translations` jsonb column keyed by locale ([ADR 0005](.
 }
 ```
 - `status` is `missing`, `draft` or `reviewed` (absent = `missing`), on tours, destinations and festivals only; their days, FAQs and attractions are reviewed with them. Field names differ per table, listed below. Absent fields aren't stored.
-- `body` is Markdown limited to headings, paragraphs, lists, bold, italic and links. It is rendered and sanitised on the site; raw HTML is dropped.
+- `body` is Markdown limited to headings, paragraphs, lists, tables, bold, italic, `code` and links. It is rendered and sanitised on the site; raw HTML is dropped.
 - Length limits (checked by the API): title or name 120; meeting point 300; attraction description 2,000; departure note 300; summary 300; body 20,000; each highlight, inclusion or exclusion 200, at most 20 of each; `seoTitle` 70; `seoDescription` 170; day title 120; day description 2,000; FAQ question 200; answer 2,000.
 - The slug isn't in this column: it lives in `slugs`, where uniqueness and history are enforced.
 

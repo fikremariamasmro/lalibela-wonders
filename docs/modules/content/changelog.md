@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-01: Legal and help pages seeded by `scripts/import-content` (legal.mjs): privacy, cookies, website terms and FAQ published in English; booking terms a draft. A page not yet written in a language answers at its English address in English, as the lists already link it. Markdown gains tables and `code`.
 - 2026-12-01: Part 1 built.
   - API: pages per site (standard, faq, legal, guide on travel only) with texts per locale, review status, "last updated" for legal pages, slugs with history, keyed pages, publish checks; site settings (contacts, address, map point, hours, social links, tagline per locale); redirects per site (paths or our own public sites, no chains, never over a live address; `source: v1` for the import); public read endpoints; `content.changed` revalidation. Shared `ICatalogLookup` (Catalog implements it) and `MediaImage.Scope`.
   - Admin: each module (Tours & Travel, Shop, News & Stories) has **Pages** (the shared table; an editor with structure, one tab per language with counters and the search preview, and publishing) and **Site settings** (business details; redirects in the shared table with add, change and remove).

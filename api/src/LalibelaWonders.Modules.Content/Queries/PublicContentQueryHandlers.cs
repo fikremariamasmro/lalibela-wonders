@@ -39,6 +39,12 @@ internal sealed class PublicContentQueryHandlers(ContentStore store, PublicConte
         if (problem is not null) return problem;
         var value = slug.ToLowerInvariant();
         var row = await store.Db.PageSlugs.AsNoTracking().FirstOrDefaultAsync(x => x.Site == s && x.Locale == l && x.Value == value, ct);
+        // A page not yet written in this language answers at its English address, in English, as the lists link it.
+        if (row is null && l != Locales.Default)
+        {
+            var english = await store.Db.PageSlugs.AsNoTracking().FirstOrDefaultAsync(x => x.Site == s && x.Locale == Locales.Default && x.Value == value && x.IsCurrent, ct);
+            if (english is not null && !await store.Db.PageSlugs.AnyAsync(x => x.PageId == english.PageId && x.Locale == l && x.IsCurrent, ct)) row = english;
+        }
         if (row is null) return ApiResults.NotFound("No page has that address.");
         var page = await store.FindAsync(s!, row.PageId, tracking: false, ct);
         if (page is null || page.Status == PageStatus.Draft) return ApiResults.NotFound("No page has that address.");

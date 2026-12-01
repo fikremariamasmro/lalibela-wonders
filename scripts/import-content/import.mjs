@@ -6,6 +6,7 @@ import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { totp } from "../import-resources/lib.mjs";
 import { LOCALES, aboutPage, readV1, settingsFrom, v1Redirects } from "./lib.mjs";
+import { LEGAL } from "./legal.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -95,6 +96,23 @@ if (aboutRow) {
   page = await must("POST", `${C}/pages/${page.id}/publish`, {}, token);
   aboutRow = { id: page.id, slug: page.locales.en.slug };
   console.log(`about    created and published at /en/${aboutRow.slug} (German and French are drafts to read through)`);
+}
+
+// ---- Legal and help pages (legal.mjs: written for the new site) ----------------------------------------------
+
+for (const [i, l] of LEGAL.entries()) {
+  if (pages.some((p) => p.key === l.key)) { console.log(`${l.key.padEnd(8)} exists, left as it is`); continue; }
+  let page = await must("POST", `${C}/pages`, { site: "travel", kind: l.kind, title: l.title, key: l.key }, token);
+  page = await must("PUT", `${C}/pages/${page.id}`, {
+    version: page.version, coverImageId: null, placement: "footer", sortOrder: 50 + i, links: [], faqs: (l.faqs ?? []).map(() => ({ id: null })),
+  }, token);
+  page = await must("PUT", `${C}/pages/${page.id}/translations/en`, {
+    version: page.version, status: "reviewed", slug: l.slug,
+    texts: { title: l.title, summary: l.summary ?? null, body: l.body ?? null },
+    faqs: (l.faqs ?? []).map(([question, answer], n) => ({ id: page.faqs[n].id, question, answer })),
+  }, token);
+  if (l.publish) page = await must("POST", `${C}/pages/${page.id}/publish`, {}, token);
+  console.log(`${l.key.padEnd(8)} created${l.publish ? ` and published at /en/${l.slug}` : " as a draft (to confirm with Dave)"}`);
 }
 
 // ---- Settings: only what is still empty -------------------------------------------------------------------

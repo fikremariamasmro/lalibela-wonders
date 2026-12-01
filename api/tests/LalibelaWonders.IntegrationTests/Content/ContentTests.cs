@@ -252,4 +252,21 @@ public sealed class ContentTests(ApiFixture api)
         await Ok(HttpMethod.Delete, $"{Root}/redirects/{d.GetProperty("id").GetGuid()}", admin);
         Assert.Equal(HttpStatusCode.NotFound, (await Public($"{Site}/redirects/resolve?site=travel&path={stem}-d")).Status);
     }
+
+    [Fact]
+    public async Task A_page_written_only_in_English_answers_at_its_English_address_in_every_language()
+    {
+        var editor = await identity.CreateStaffAsync("Editor");
+        var title = Unique("Cookie policy");
+        var page = await CreateAsync(editor.AccessToken, "news", "legal", title);
+        var id = page.GetProperty("id").GetGuid();
+        var slug = page.GetProperty("locales").GetProperty("en").GetProperty("slug").GetString()!;
+        await ReviewEnglishAsync(editor.AccessToken, page, new { title, body = "We store your language." });
+        await Ok(HttpMethod.Post, $"{Root}/pages/{id}/publish", editor.AccessToken);
+
+        var (status, shown) = await Public($"{Site}/pages/{slug}?site=news&locale=fr");
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(title, Data(shown).GetProperty("title").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, (await Public($"{Site}/pages/{slug}?site=travel&locale=fr")).Status);
+    }
 }

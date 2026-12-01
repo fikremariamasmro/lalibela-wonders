@@ -13,7 +13,7 @@ record's texts are one `translations` jsonb column keyed by locale ([ADR 0005](.
 }
 ```
 - Pages: `status`, `reviewedAtUtc`, `title`, `summary`, `answer` (guides), `body`, `seoTitle`, `seoDescription`. FAQs: `question`, `answer`. Site settings: `tagline`, `hoursNote`. Absent fields aren't stored.
-- `body` is Markdown limited to headings, paragraphs, lists, bold, italic and links, rendered and sanitised on the site; raw HTML is dropped.
+- `body` is Markdown limited to headings, paragraphs, lists, tables, bold, italic, `code` and links, rendered and sanitised on the site; raw HTML is dropped.
 - Length limits (checked by the API): title 120; summary 300; answer 300; body 30,000; `seoTitle` 70; `seoDescription` 170; FAQ question 200 and answer 2,000, at most 30 per page; tagline 160; hours note 200.
 
 ## Tables
