@@ -1,5 +1,6 @@
 import { BookOpen, Camera, Check, ChevronDown, Church, Film, Gem, Globe, Hand, Menu, Mountain, Shirt, Sparkles, Users, X, type LucideIcon } from "lucide-react";
 import { BrandMark } from "./brand/brand-mark";
+import { NavLink } from "./nav-link";
 
 export interface ChromeLink {
   href: string;
@@ -63,7 +64,7 @@ export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [
         <nav aria-label={brandLabel} className="lw-site-nav">
           <ul>
             {links.map((link) => (
-              <li key={link.href}><a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a></li>
+              <li key={link.href}><NavLink href={link.href} current={link.current}>{link.label}</NavLink></li>
             ))}
           </ul>
         </nav>
@@ -75,7 +76,7 @@ export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [
           <summary aria-label={labels.menu}><Menu size={22} aria-hidden="true" className="lw-icon-open" /><X size={22} aria-hidden="true" className="lw-icon-close" /></summary>
           <div className="lw-site-menu-panel">
             <nav aria-label={brandLabel}>
-              <ul>{links.map((link) => <li key={link.href}><a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a></li>)}</ul>
+              <ul>{links.map((link) => <li key={link.href}><NavLink href={link.href} current={link.current}>{link.label}</NavLink></li>)}</ul>
             </nav>
             {languages.length > 1 ? <div><p className="lw-site-menu-label">{labels.language}</p><Languages languages={languages} label={labels.language} variant="list" /></div> : null}
             {labels.cta ? <a className="lw-cta lw-cta-gold" href={labels.cta.href} rel="noopener">{labels.cta.label}</a> : null}

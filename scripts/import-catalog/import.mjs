@@ -8,6 +8,7 @@ import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { totp } from "../import-resources/lib.mjs";
 import { ALT_TEXT, LOCALES, PLACES, bestMonths, character, complete, daysOf, placeOf, readV1, summary } from "./lib.mjs";
+import { FESTIVALS } from "./festivals.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -156,3 +157,33 @@ for (const [i, t] of v1.tours.en.entries()) {
   }
 }
 console.log(`\n${counts.published} tour(s) published; ${counts.drafts.length} draft(s) for Dave to finish.`);
+
+// ---- Festivals (festivals.mjs: written for the new site, not from v1) -------------------------------------------
+
+const folderPhotos = (folder) => Object.entries(manifest)
+  .filter(([key, e]) => key.startsWith(`library:images/${folder}/`) && e.assetId).sort(([a], [b]) => a.localeCompare(b)).map(([, e]) => e.assetId);
+
+async function setAlt(id, alt) {
+  const asset = await must("GET", `/api/v1/media/assets/${id}`, null, token);
+  if (asset.texts.some((t) => t.locale === "en" && t.alt)) return;
+  await must("PUT", `/api/v1/media/assets/${id}`, { version: asset.version, credit: asset.credit, tags: asset.tags,
+    texts: [{ locale: "en", alt, caption: asset.texts.find((t) => t.locale === "en")?.caption ?? null }] }, token);
+}
+
+const feasts = await existing("festivals");
+for (const f of FESTIVALS) {
+  if (feasts[f.code]) { console.log(`festival ${f.code}: exists, left as it is`); continue; }
+  const photos = f.photos ? folderPhotos(f.photos) : [];
+  if (photos[0] && f.alt) await setAlt(photos[0], f.alt);
+  let rec = await must("POST", `${C}/festivals`, { heading: f.texts.en.name }, token);
+  rec = await must("PUT", `${C}/festivals/${rec.id}`, {
+    version: rec.version, code: f.code, rule: f.rule, ethiopianMonth: f.ethiopianMonth ?? null, ethiopianDay: f.ethiopianDay ?? null,
+    easterOffsetDays: f.easterOffsetDays ?? null, startOffsetDays: f.startOffsetDays, lengthDays: f.lengthDays,
+    destinationIds: f.places.map((p) => places[p]?.id).filter(Boolean), coverImageId: photos[0] ?? null, galleryImageIds: photos.slice(1, 13), sortOrder: f.sortOrder,
+  }, token);
+  for (const locale of LOCALES) {
+    rec = await translate("festivals", rec.id, rec.version, locale, locale === "en" ? "reviewed" : "draft", f.code, f.texts[locale]);
+  }
+  const published = rec.publish?.ready ? await must("POST", `${C}/festivals/${rec.id}/publish`, {}, token) : null;
+  console.log(`festival ${f.code}: created${published ? " and published" : ` as a draft (${rec.publish?.problems?.map((p) => p.message).join("; ")})`}`);
+}

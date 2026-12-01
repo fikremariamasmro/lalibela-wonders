@@ -72,7 +72,7 @@
 .lw-dest-card-summary { font-size: 0.92rem; line-height: 1.5; color: #eadfce; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .lw-festival-card { display: flex; flex-direction: column; border-radius: var(--lw-radius); overflow: hidden; background: var(--lw-surface); border: 1px solid var(--lw-border); color: inherit; text-decoration: none; box-shadow: var(--lw-shadow); }
-.lw-festival-card-media { position: relative; aspect-ratio: 16 / 9; }
+.lw-festival-card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; flex: none; }
 .lw-festival-card-body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.1rem 1.25rem 1.3rem; }
 
 /* Tour list with filters. */
@@ -281,3 +281,28 @@
 .lw-enquiry-done h2 { margin: 0; font-size: 1.6rem; }
 @media (max-width: 960px) { .lw-builder { grid-template-columns: 1fr; } .lw-builder-summary { position: static; } }
 @media (max-width: 640px) { .lw-builder-main { padding: 1.15rem; } }
+
+/* Contact page: the form first, the quickest ways to reach us beside it. */
+.lw-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2.5rem; align-items: start; }
+.lw-contact-main h2 { margin: 0 0 0.5rem; font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.lw-contact-prose { margin-top: 2rem; }
+.lw-contact-aside { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 1rem; }
+.lw-contact-whatsapp { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.35rem; border-radius: var(--lw-radius-lg); background: #1f7a4d; color: #fff; text-decoration: none; box-shadow: 0 14px 34px rgba(31,122,77,0.28); transition: transform 0.15s, box-shadow 0.15s; }
+.lw-contact-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(31,122,77,0.34); }
+.lw-contact-whatsapp > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; }
+.lw-contact-whatsapp strong { font-size: 1.15rem; }
+.lw-contact-whatsapp span span { opacity: 0.9; font-size: 0.92rem; }
+.lw-contact-whatsapp-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 999px; background: rgba(255,255,255,0.16); flex: none; }
+.lw-contact-card-list { display: flex; flex-direction: column; padding: 0.5rem 0.5rem; border-radius: var(--lw-radius-lg); background: var(--lw-surface); border: 1px solid var(--lw-border); }
+.lw-contact-card-list h2 { margin: 0.6rem 0.75rem 0.25rem; font-family: var(--lw-font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lw-ink-muted); }
+.lw-contact-row { display: flex; align-items: flex-start; gap: 0.85rem; padding: 0.85rem 0.75rem; border-radius: 12px; color: var(--lw-ink); text-decoration: none; }
+.lw-contact-row:hover { background: var(--lw-secondary-soft); }
+.lw-contact-row > svg { flex: none; margin-top: 0.2rem; color: var(--lw-primary); }
+.lw-contact-row > span { display: flex; flex-direction: column; min-width: 0; }
+.lw-contact-row small { font-size: 0.8rem; color: var(--lw-ink-muted); }
+.lw-contact-row strong { font-weight: 600; overflow-wrap: anywhere; }
+.lw-contact-row em { font-style: normal; font-size: 0.85rem; font-weight: 600; color: var(--lw-primary); margin-top: 0.15rem; }
+.lw-local-time { margin: 0 0 0.75rem; font-weight: 600; color: var(--lw-primary); }
+.lw-hours dl > div.is-today { font-weight: 700; color: var(--lw-primary); }
+.lw-hours dl > div.is-today dt { color: inherit; }
+@media (max-width: 960px) { .lw-contact-grid { grid-template-columns: 1fr; } .lw-contact-aside { position: static; order: -1; } }

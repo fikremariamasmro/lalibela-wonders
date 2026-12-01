@@ -197,7 +197,11 @@
     "enquiryNote": "Tell us your dates, how many you are and what you'd like to see; we send a plan and a clear price.",
     "whatsappMessage": "Hello! I'd like to plan a trip to Ethiopia.",
     "whatsappTour": "Hello! I'm interested in the tour “{tour}”. Could you tell me more?",
-    "formTitle": "Plan your trip with us"
+    "formTitle": "Plan your trip with us",
+    "otherWays": "Other ways to reach us",
+    "openMap": "Open in the map",
+    "localTime": "It's {time} in Lalibela now.",
+    "answerNote": "We answer every day, usually within a few hours."
   },
   "enquiry": {
     "about": "About: {tour}",

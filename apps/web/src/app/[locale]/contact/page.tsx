@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@lalibela/site-config";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Markdown } from "@/components/markdown";
@@ -37,6 +37,10 @@ export default async function ContactPage({ params, searchParams }: Props) {
   const message = askedTour ? t("whatsappTour", { tour: askedTour.title }) : t("whatsappMessage");
   const address = x ? [x.street, x.town, x.region, x.country === "ET" ? t("ethiopia") : x.country].filter(Boolean).join(", ") : "";
   const dayName = (d: string) => new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(2026, 0, 5 + DAYS.indexOf(d as (typeof DAYS)[number])));
+  const now = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" }).format(new Date());
+  const today = DAYS[(new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Addis_Ababa" })).getDay() + 6) % 7];
+  const hours = x && Object.keys(x.openingHours).length > 0 ? x.openingHours : null;
+  const mapHref = x?.latitude != null ? `https://www.openstreetmap.org/?mlat=${x.latitude}&mlon=${x.longitude}#map=15/${x.latitude}/${x.longitude}` : null;
   return (
     <>
       <section className="lw-page-head">
@@ -47,38 +51,39 @@ export default async function ContactPage({ params, searchParams }: Props) {
         </div>
       </section>
       <section className="lw-band lw-band-tight">
-        <div className="lw-container lw-contact-layout">
-          <div className="lw-contact-cards">
-            <a className="lw-contact-card lw-contact-card-main" href={whatsappHref(message, x?.whatsApp)} rel="noopener">
-              <MessageCircle size={28} aria-hidden="true" />
+        <div className="lw-container lw-contact-grid">
+          <div id="enquire" className="lw-contact-main lw-enquiry-section">
+            <h2>{t("formTitle")}</h2>
+            <p className="lw-section-lead">{t("enquiryNote")}</p>
+            <EnquiryForm locale={locale} tourSlug={askedTour?.slug} tourTitle={askedTour?.title} whatsapp={whatsappHref(message, x?.whatsApp)} />
+            {text?.body ? <Markdown text={text.body} className="lw-prose lw-contact-prose" /> : null}
+          </div>
+          <aside className="lw-contact-aside" aria-label={t("otherWays")}>
+            <a className="lw-contact-whatsapp" href={whatsappHref(message, x?.whatsApp)} rel="noopener">
+              <span className="lw-contact-whatsapp-icon"><MessageCircle size={26} aria-hidden="true" /></span>
               <span><strong>{t("whatsapp")}</strong><span>{t("whatsappHint")}</span></span>
+              <ArrowRight size={20} aria-hidden="true" className="lw-contact-arrow" />
             </a>
-            {x?.phone ? <a className="lw-contact-card" href={`tel:${x.phone}`}><Phone size={22} aria-hidden="true" /><span><strong>{t("phone")}</strong><span>{displayPhone(x.phone)}</span></span></a> : null}
-            {x?.email ? <a className="lw-contact-card" href={`mailto:${x.email}`}><Mail size={22} aria-hidden="true" /><span><strong>{t("email")}</strong><span>{x.email}</span></span></a> : null}
-            {address ? (
-              <a className="lw-contact-card" href={x?.latitude != null ? `https://www.openstreetmap.org/?mlat=${x.latitude}&mlon=${x.longitude}#map=14/${x.latitude}/${x.longitude}` : undefined} rel="noopener">
-                <MapPin size={22} aria-hidden="true" /><span><strong>{t("address")}</strong><span>{address}</span></span>
-              </a>
-            ) : null}
-          </div>
-          <div className="lw-contact-side">
-            {x && Object.keys(x.openingHours).length > 0 ? (
-              <section className="lw-hours" aria-labelledby="hours">
-                <h2 id="hours"><Clock size={18} aria-hidden="true" />{t("hours")}</h2>
-                <dl>{DAYS.map((d) => <div key={d}><dt>{dayName(d)}</dt><dd>{x.openingHours[d] ? `${x.openingHours[d].opens} – ${x.openingHours[d].closes}` : t("closed")}</dd></div>)}</dl>
-                {x.hoursNote ? <p className="lw-note">{x.hoursNote}</p> : null}
-                <p className="lw-note">{t("timezone")}</p>
-              </section>
-            ) : null}
-            {text?.body ? <Markdown text={text.body} className="lw-prose" /> : null}
-          </div>
-        </div>
-      </section>
-      <section id="enquire" className="lw-band lw-enquiry-section" aria-labelledby="enquire-title">
-        <div className="lw-container lw-narrow">
-          <h2 id="enquire-title">{t("formTitle")}</h2>
-          <p className="lw-section-lead">{t("enquiryNote")}</p>
-          <EnquiryForm locale={locale} tourSlug={askedTour?.slug} tourTitle={askedTour?.title} whatsapp={whatsappHref(message, x?.whatsApp)} />
+            <div className="lw-contact-card-list">
+              <h2>{t("otherWays")}</h2>
+              {x?.phone ? <a className="lw-contact-row" href={`tel:${x.phone}`}><Phone size={20} aria-hidden="true" /><span><small>{t("phone")}</small><strong>{displayPhone(x.phone)}</strong></span></a> : null}
+              {x?.email ? <a className="lw-contact-row" href={`mailto:${x.email}`}><Mail size={20} aria-hidden="true" /><span><small>{t("email")}</small><strong>{x.email}</strong></span></a> : null}
+              {address ? (
+                <a className="lw-contact-row" href={mapHref ?? undefined} rel="noopener" target={mapHref ? "_blank" : undefined}>
+                  <MapPin size={20} aria-hidden="true" /><span><small>{t("address")}</small><strong>{address}</strong>{mapHref ? <em>{t("openMap")}</em> : null}</span>
+                </a>
+              ) : null}
+            </div>
+            <section className="lw-hours" aria-labelledby="hours">
+              <h2 id="hours"><Clock size={18} aria-hidden="true" />{t("hours")}</h2>
+              <p className="lw-local-time">{t("localTime", { time: now })}</p>
+              {hours ? (
+                <dl>{DAYS.map((d) => <div key={d} className={d === today ? "is-today" : undefined}><dt>{dayName(d)}</dt><dd>{hours[d] ? `${hours[d].opens} – ${hours[d].closes}` : t("closed")}</dd></div>)}</dl>
+              ) : <p className="lw-note">{t("answerNote")}</p>}
+              {x?.hoursNote ? <p className="lw-note">{x.hoursNote}</p> : null}
+              <p className="lw-note">{t("timezone")}</p>
+            </section>
+          </aside>
         </div>
       </section>
     </>

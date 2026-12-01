@@ -197,7 +197,11 @@
     "enquiryNote": "Indiquez vos dates, votre nombre et ce que vous aimeriez voir ; nous envoyons un programme et un prix clair.",
     "whatsappMessage": "Bonjour ! J'aimerais préparer un voyage en Éthiopie.",
     "whatsappTour": "Bonjour ! Le circuit « {tour} » m'intéresse. Pouvez-vous m'en dire plus ?",
-    "formTitle": "Préparons votre voyage ensemble"
+    "formTitle": "Préparons votre voyage ensemble",
+    "otherWays": "Autres moyens de nous joindre",
+    "openMap": "Ouvrir sur la carte",
+    "localTime": "Il est {time} à Lalibela.",
+    "answerNote": "Nous répondons tous les jours, en général en quelques heures."
   },
   "enquiry": {
     "about": "Circuit : {tour}",

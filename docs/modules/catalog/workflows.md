@@ -44,6 +44,7 @@ never published (archiving a draft) stages nothing: no page shows it.
 - **Tours** (10): title, description (summary), highlights and itinerary days in all three languages. Duration comes from `"4 Days"`, and the destination from the mapping. Mode `private`, price on request, status `draft`. Prices, inclusions, exclusions, FAQs and SEO texts are new, so Dave fills them before publishing.
 - **Translations:** English is imported as `reviewed`. German and French are imported as `draft`, because they were never checked by a native speaker, and become `reviewed` once someone has.
 - **Images:** v1 image paths map to Media assets through the import manifest (`scripts/import-resources`).
+- **Festivals** (4, new, v1 had none): Genna (29 Tahsas, eve + day), Timket (11 Tir, eve to Saint Michael's day, 3 days), Meskel (17 Meskerem, Demera eve + day) and Fasika (Orthodox Easter, vigil + day), from `scripts/import-catalog/festivals.mjs`. Covers and galleries come from the `Christmas-Celebration` and `Epiphany` photo folders; Meskel and Fasika stay drafts until they have photos.
 - **Redirects:** v1's `/tours/<slug>` and `/destinations/<slug>` become Content redirects to `/en/…` (Content module).
 - **Festivals** are new: Genna, Timket, Meskel, Fasika and Enkutatash, as drafts, with their rules.
 
