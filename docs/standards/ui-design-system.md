@@ -54,6 +54,10 @@ shared table over that business's images only (thumbnail, tags, status, upload d
 there is no common media page, because the businesses are separate. A record inside a tab (a tour) has
 its own breadcrumb (Admin › Tours & Travel › Tours › name) and no tabs. A new screen becomes a new tab.
 
+Tabs stay stuck to the top of the page while it scrolls, on every page that has them (module tabs, a record's
+Structure/language tabs, My account, Site settings). Tabs inside a module tab's panel stick just below the module's
+row, so both stay visible. A tab row and its panel share one container: a sticky row can't leave its parent.
+
 The top bar carries the page's name and line, the notification bell (a popover with All and Unread, "Mark all
 as read", settings, and "View all notifications") and the account menu. Pages don't repeat the name as a large
 heading: they open with the breadcrumb, and a page outside a module (Audit log, Team) adds a short title.

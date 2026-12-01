@@ -129,6 +129,7 @@ html, body { min-height: 100%; overflow-x: hidden; }
 .stat-card-action:focus-visible { outline: 2px solid var(--stat-accent); outline-offset: 2px; }
 
 /* Tabs: one row that scrolls on phones. "underline" separates a page's sections; "pill" switches views. */
+:root { --bp-tabs-height: 41px; }
 .bp-tabs { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; max-width: 100%; }
 .bp-tabs::-webkit-scrollbar { display: none; }
 .bp-tabs > [role="tab"] {
@@ -139,7 +140,9 @@ html, body { min-height: 100%; overflow-x: hidden; }
 .bp-tabs > [role="tab"]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .bp-tabs-underline { border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; background: var(--background); box-shadow: 0 -24px 0 var(--background); }
 [role="dialog"] .bp-tabs-underline { background: var(--card); box-shadow: none; }
-.bp-tabs-underline > [role="tab"] { padding: 10px 16px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+/* Tabs inside another tab's panel (a module tab's own tabs) stick just under the outer row instead of over it. */
+[role="tabpanel"] .bp-tabs-underline { top: var(--bp-tabs-height); z-index: 4; box-shadow: none; }
+.bp-tabs-underline > [role="tab"] { padding: 10px 16px; line-height: 20px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .bp-tabs-underline > [role="tab"][aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
 .bp-tabs-pill { gap: 0; border: 1px solid var(--border); border-radius: 8px; width: fit-content; overflow: hidden; }
 .bp-tabs-pill > [role="tab"] { padding: 6px 12px; font-size: 12px; background: var(--card); color: var(--foreground); }
