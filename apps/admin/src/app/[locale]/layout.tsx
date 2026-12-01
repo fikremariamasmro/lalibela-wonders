@@ -39,7 +39,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   return (
     <html lang={locale}>
-      <body className="lw-admin">
+      <body className="flex h-dvh flex-col overflow-hidden">
         <EnvironmentBadge badge={deploymentBadge()} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <RegisterServiceWorker />

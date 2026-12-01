@@ -1,113 +1,134 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, ImagePlus, Search, X } from "lucide-react";
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, FormField, Input } from "@lalibela/ui";
 import type { MediaImage } from "@/lib/catalog";
 import { Alert } from "../form-bits";
+import { ErrorText as KitErrorText, IconButton } from "../kit";
 import { sendJson, type Envelope } from "../post-json";
 
-/** One form's save: busy state, the API's message, and its field errors. A stale save says so plainly. */
+/** One form's save: busy state, field errors, a toast on success and an alert on the form when it fails. */
 export function useSave() {
   const t = useTranslations("catalog");
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
 
   async function run<T>(url: string, body: unknown, method = "POST"): Promise<Envelope<T> | null> {
-    setBusy(true); setErrors({}); setMessage(null);
+    setBusy(true); setErrors({}); setFailure(null);
     const result = await sendJson<T>(url, body, method);
     setBusy(false);
     if (result.success) {
-      setMessage({ kind: "success", text: result.message || t("saved") });
+      toast.success(result.message || t("saved"));
       router.refresh();
       return result;
     }
     setErrors(result.errors ?? {});
-    setMessage({ kind: "error", text: result.code === "network" ? t("network") : result.code === "conflict" ? `${result.message} ${t("conflictHint")}` : result.message });
+    const text = result.code === "network" ? t("network") : result.code === "conflict" ? `${result.message} ${t("conflictHint")}` : result.message;
+    setFailure(text);
+    toast.error(text);
     return null;
   }
 
   const error = (...keys: string[]) => keys.map((k) => errors[k]?.[0]).find(Boolean);
-  const feedback = message ? <Alert kind={message.kind}>{message.text}</Alert> : null;
+  const feedback = failure ? <Alert kind="error">{failure}</Alert> : null;
   return { busy, errors, error, run, feedback };
 }
 
-export function ErrorText({ text }: { text?: string }) {
-  return text ? <p className="lw-error">{text}</p> : null;
-}
+export const ErrorText = KitErrorText;
 
 const previewOf = (image: MediaImage | undefined) =>
   image?.sources.filter((s) => s.format === "webp").sort((a, b) => Math.abs(a.width - 320) - Math.abs(b.width - 320))[0]?.url ?? null;
 
-/** An image from the library at thumbnail size, with its placeholder colour while it loads or is still being made. */
-export function Thumb({ image, size = 96 }: { image: MediaImage | { id: string; preview: string | null; alt: string | null; color: string | null } | undefined; size?: number }) {
-  if (!image) return <span className="lw-thumb lw-thumb-empty" style={{ width: size, height: (size * 3) / 4 }} aria-hidden="true" />;
+type ThumbSource = MediaImage | { id: string; preview: string | null; alt: string | null; color: string | null };
+
+/** An image from the library at thumbnail size, on its placeholder colour while it loads or is still being made. */
+export function Thumb({ image, size = 96 }: { image: ThumbSource | undefined; size?: number }) {
+  const h = Math.round((size * 3) / 4);
+  if (!image) return <span aria-hidden className="flex items-center justify-center rounded-lg border border-dashed" style={{ width: size, height: h, borderColor: "var(--border)", color: "var(--muted-foreground)" }}><ImagePlus className="size-5 opacity-50" /></span>;
   const url = "sources" in image ? previewOf(image) : image.preview;
   const alt = "sources" in image ? image.alt.en ?? "" : image.alt ?? "";
   return (
-    <span className="lw-thumb" style={{ width: size, height: (size * 3) / 4, backgroundColor: image.color ?? undefined }}>
+    <span className="block overflow-hidden rounded-lg" style={{ width: size, height: h, background: image.color ?? "var(--muted)", flex: "none" }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a stored variant, already sized */}
-      {url ? <img src={url} alt={alt} loading="lazy" decoding="async" /> : null}
+      {url ? <img src={url} alt={alt} loading="lazy" decoding="async" className="size-full object-cover" /> : null}
     </span>
   );
 }
 
 interface LibraryItem { id: string; preview: string | null; alt: string | null; color: string | null; originalName: string; needsAlt: boolean }
 
-/** Choose one image from the library: a searchable grid in a dialog. */
-export function ImagePicker({ label, value, images, onChange, disabled, error }: {
-  label: string; value: string | null; images: Record<string, MediaImage>; onChange: (id: string | null, picked?: LibraryItem) => void; disabled?: boolean; error?: string;
-}) {
+function Library({ open, onOpenChange, value, onPick }: { open: boolean; onOpenChange: (open: boolean) => void; value: string | null; onPick: (item: LibraryItem) => void }) {
   const t = useTranslations("catalog");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<LibraryItem[] | null>(null);
-  const [picked, setPicked] = useState<LibraryItem | null>(null);
-  const id = useId();
-
   async function load(query: string) {
     const result = await sendJson<{ items: LibraryItem[] }>(`/api/media/assets?search=${encodeURIComponent(query)}`, undefined, "GET");
     setItems(result.data?.items ?? []);
   }
-  function open() { dialog.current?.showModal(); if (items === null) void load(""); }
-  const shown = value ? images[value] ?? (picked?.id === value ? picked : undefined) : undefined;
-
   return (
-    <div className="lw-field">
-      <span id={id} className="lw-label">{label}</span>
-      <div className="lw-row-actions" aria-labelledby={id}>
-        <Thumb image={shown} />
-        {!disabled ? <button type="button" className="lw-button lw-button-quiet lw-button-small" onClick={open}>{value ? t("image.change") : t("image.choose")}</button> : null}
-        {!disabled && value ? <button type="button" className="lw-button lw-button-quiet lw-button-small" onClick={() => onChange(null)}>{t("image.remove")}</button> : null}
-        {shown && "hasAlt" in shown && !shown.hasAlt ? <span className="lw-badge lw-badge-invited">{t("image.needsAlt")}</span> : null}
-      </div>
-      <ErrorText text={error} />
-      <dialog ref={dialog} className="lw-dialog" aria-label={t("image.library")}>
-        <form method="dialog" className="lw-stack">
-          <div className="lw-row-actions">
-            <label className="lw-visually-hidden" htmlFor={`${id}-search`}>{t("image.search")}</label>
-            <input id={`${id}-search`} type="search" value={search} placeholder={t("image.search")} onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void load(search); } }} />
-            <button type="button" className="lw-button lw-button-small" onClick={() => load(search)}>{t("image.find")}</button>
-            <button type="submit" className="lw-button lw-button-quiet lw-button-small">{t("close")}</button>
+    <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (o && items === null) void load(""); }}>
+      <DialogContent className="max-w-3xl sm:max-w-3xl">
+        <DialogHeader><DialogTitle>{t("image.library")}</DialogTitle></DialogHeader>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(search); }}>
+          <label className="sr-only" htmlFor={`${id}-search`}>{t("image.search")}</label>
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" style={{ color: "var(--muted-foreground)" }} />
+            <Input id={`${id}-search`} type="search" value={search} placeholder={t("image.search")} onChange={(e) => setSearch(e.target.value)} style={{ paddingLeft: 34 }} />
           </div>
-          {items === null ? <p className="lw-hint">{t("loading")}</p> : items.length === 0 ? <p className="lw-hint">{t("image.none")}</p> : null}
-          <ul className="lw-pick-grid">
+          <Button type="submit" variant="secondary">{t("image.find")}</Button>
+        </form>
+        <div className="max-h-[60vh] overflow-y-auto">
+          {items === null ? <p style={{ fontSize: 13, color: "var(--muted-foreground)" }}>{t("loading")}</p> : null}
+          {items?.length === 0 ? <p style={{ fontSize: 13, color: "var(--muted-foreground)" }}>{t("image.none")}</p> : null}
+          <ul className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", listStyle: "none", margin: 0, padding: 0 }}>
             {(items ?? []).map((item) => (
               <li key={item.id}>
-                <button type="button" className="lw-pick" aria-pressed={item.id === value}
-                  onClick={() => { setPicked(item); onChange(item.id, item); dialog.current?.close(); }}>
-                  <Thumb image={item} size={120} />
-                  <span className="lw-media-name">{item.alt ?? item.originalName}</span>
-                  {item.needsAlt ? <span className="lw-badge lw-badge-invited">{t("image.needsAlt")}</span> : null}
+                <button type="button" aria-pressed={item.id === value} onClick={() => { onPick(item); onOpenChange(false); }}
+                  className="flex w-full flex-col gap-1.5 rounded-xl border-2 p-1.5 text-left transition-colors hover:border-[var(--primary)]"
+                  style={{ borderColor: item.id === value ? "var(--primary)" : "transparent", background: "transparent", cursor: "pointer" }}>
+                  <Thumb image={item} size={132} />
+                  <span className="truncate" style={{ fontSize: 12 }}>{item.alt ?? item.originalName}</span>
+                  {item.needsAlt ? <span style={{ fontSize: 11, color: "var(--lw-warning)" }}>{t("image.needsAlt")}</span> : null}
                 </button>
               </li>
             ))}
           </ul>
-        </form>
-      </dialog>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Choose one image from the library. */
+export function ImagePicker({ label, value, images, onChange, disabled, error }: {
+  label: string; value: string | null; images: Record<string, MediaImage>; onChange: (id: string | null, picked?: LibraryItem) => void; disabled?: boolean; error?: string;
+}) {
+  const t = useTranslations("catalog");
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<LibraryItem | null>(null);
+  const shown: ThumbSource | undefined = value ? images[value] ?? (picked?.id === value ? picked : undefined) : undefined;
+  return (
+    <div className="flex flex-col gap-2">
+      <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <Thumb image={shown} />
+        {!disabled ? (
+          <div className="flex flex-col gap-1.5">
+            <Button variant="secondary" onClick={() => setOpen(true)}>{value ? t("image.change") : t("image.choose")}</Button>
+            {value ? <Button variant="ghost" size="xs" onClick={() => onChange(null)}>{t("image.remove")}</Button> : null}
+          </div>
+        ) : null}
+        {shown && "hasAlt" in shown && !shown.hasAlt ? <span style={{ fontSize: 12, color: "var(--lw-warning)" }}>{t("image.needsAlt")}</span> : null}
+      </div>
+      <ErrorText text={error} />
+      <Library open={open} onOpenChange={setOpen} value={value} onPick={(item) => { setPicked(item); onChange(item.id, item); }} />
     </div>
   );
 }
@@ -118,28 +139,37 @@ export function GalleryPicker({ label, value, images, onChange, disabled, error 
 }) {
   const t = useTranslations("catalog");
   const [known, setKnown] = useState<Record<string, LibraryItem>>({});
+  const [open, setOpen] = useState(false);
   const move = (i: number, by: number) => { const next = [...value]; [next[i], next[i + by]] = [next[i + by], next[i]]; onChange(next); };
   return (
-    <fieldset className="lw-fieldset lw-fieldset-stack" disabled={disabled}>
-      <legend>{label}</legend>
-      <ul className="lw-gallery">
+    <div className="flex flex-col gap-2">
+      <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
+      <ul className="flex flex-wrap gap-3" style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {value.map((imageId, i) => (
-          <li key={imageId}>
+          <li key={imageId} className="flex flex-col gap-1.5">
             <Thumb image={images[imageId] ?? known[imageId]} />
-            <span className="lw-row-actions">
-              <button type="button" className="lw-button lw-button-quiet lw-button-small" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("moveUp")}>↑</button>
-              <button type="button" className="lw-button lw-button-quiet lw-button-small" disabled={i === value.length - 1} onClick={() => move(i, 1)} aria-label={t("moveDown")}>↓</button>
-              <button type="button" className="lw-button lw-button-quiet lw-button-small" onClick={() => onChange(value.filter((x) => x !== imageId))}>{t("image.remove")}</button>
-            </span>
+            {!disabled ? (
+              <span className="flex gap-1">
+                <IconButton label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-3.5" /></IconButton>
+                <IconButton label={t("moveDown")} disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-3.5" /></IconButton>
+                <IconButton label={t("image.remove")} danger onClick={() => onChange(value.filter((x) => x !== imageId))}><X className="size-3.5" /></IconButton>
+              </span>
+            ) : null}
           </li>
         ))}
+        {!disabled ? (
+          <li>
+            <button type="button" onClick={() => setOpen(true)} aria-label={t("image.addToGallery")}
+              className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              style={{ width: 96, height: 72, borderColor: "var(--border)", color: "var(--muted-foreground)", background: "transparent", cursor: "pointer", fontSize: 11 }}>
+              <ImagePlus className="size-5" />{t("image.add")}
+            </button>
+          </li>
+        ) : null}
       </ul>
-      {!disabled ? (
-        <ImagePicker label={t("image.addToGallery")} value={null} images={images}
-          onChange={(id, item) => { if (id && !value.includes(id)) { onChange([...value, id]); if (item) setKnown((k) => ({ ...k, [id]: item })); } }} />
-      ) : null}
       <ErrorText text={error} />
-    </fieldset>
+      <Library open={open} onOpenChange={setOpen} value={null} onPick={(item) => { if (!value.includes(item.id)) { onChange([...value, item.id]); setKnown((k) => ({ ...k, [item.id]: item })); } }} />
+    </div>
   );
 }
 
@@ -150,14 +180,13 @@ export function LinesField({ label, value, onChange, hint, error, lang, disabled
   const id = useId();
   const [text, setText] = useState(value.join("\n"));
   return (
-    <div className="lw-field">
-      <label htmlFor={id}>{label}</label>
-      {hint ? <p className="lw-hint">{hint}</p> : null}
+    <FormField label={label} htmlFor={id} error={error} hint={hint}>
       <textarea id={id} rows={Math.min(10, Math.max(3, value.length + 1))} value={text} lang={lang} disabled={disabled}
         onChange={(e) => setText(e.target.value)} onBlur={() => onChange(text.split("\n").map((l) => l.trim()).filter(Boolean))}
-        aria-invalid={error ? true : undefined} />
-      <ErrorText text={error} />
-    </div>
+        aria-invalid={error ? true : undefined}
+        className="w-full rounded-lg border px-3 py-2 outline-none focus:border-[var(--primary)] focus:ring-3 focus:ring-[color-mix(in_srgb,var(--primary)_16%,transparent)]"
+        style={{ fontSize: 13, background: "var(--card)", borderColor: error ? "var(--destructive)" : "var(--border)", resize: "vertical", lineHeight: 1.5 }} />
+    </FormField>
   );
 }
 
@@ -167,18 +196,22 @@ export function TextField({ label, value, onChange, max, rows, hint, error, lang
 }) {
   const id = useId();
   const over = value.length > max;
+  const control = "w-full rounded-lg border px-3 py-2 outline-none focus:border-[var(--primary)] focus:ring-3 focus:ring-[color-mix(in_srgb,var(--primary)_16%,transparent)] disabled:opacity-60";
+  const style = { fontSize: 13, background: "var(--card)", borderColor: error || over ? "var(--destructive)" : "var(--border)", lineHeight: 1.5 } as const;
   return (
-    <div className="lw-field">
-      <label htmlFor={id}>{label}{required ? " *" : ""}</label>
-      {hint ? <p className="lw-hint">{hint}</p> : null}
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={id} style={{ fontSize: 12, fontWeight: 600 }}>{label}{required ? <span style={{ color: "var(--destructive)" }}> *</span> : null}</label>
+        <span id={`${id}-count`} style={{ fontSize: 11, color: over ? "var(--destructive)" : "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{value.length.toLocaleString()} / {max.toLocaleString()}</span>
+      </div>
       {rows ? (
         <textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} lang={lang} disabled={disabled}
-          aria-invalid={error || over ? true : undefined} aria-describedby={`${id}-count`} />
+          aria-invalid={error || over ? true : undefined} aria-describedby={`${id}-count`} className={control} style={{ ...style, resize: "vertical" }} />
       ) : (
         <input id={id} value={value} onChange={(e) => onChange(e.target.value)} lang={lang} disabled={disabled}
-          aria-invalid={error || over ? true : undefined} aria-describedby={`${id}-count`} />
+          aria-invalid={error || over ? true : undefined} aria-describedby={`${id}-count`} className={control} style={style} />
       )}
-      <p id={`${id}-count`} className={over ? "lw-error" : "lw-hint"}>{value.length.toLocaleString()} / {max.toLocaleString()}</p>
+      {hint ? <p style={{ margin: 0, fontSize: 12, color: "var(--muted-foreground)", lineHeight: 1.5 }}>{hint}</p> : null}
       <ErrorText text={error} />
     </div>
   );

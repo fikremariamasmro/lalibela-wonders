@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { CloudUpload } from "lucide-react";
+import { Button, StatusBadge } from "@lalibela/ui";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 /** HEIC is left out on purpose: iPhones then send JPEG (ADR 0014). */
@@ -57,32 +59,38 @@ export function Uploader() {
   }
 
   return (
-    <section className="lw-card lw-stack" aria-labelledby="upload-title">
-      <h2 id="upload-title">{t("upload")}</h2>
+    <section aria-labelledby="upload-title" className="flex flex-col gap-4 rounded-2xl border p-5" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+      <h2 id="upload-title" style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t("upload")}</h2>
       <div
-        className={`lw-drop${dragging ? " lw-drop-active" : ""}`}
+        className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors"
+        style={{ borderColor: dragging ? "var(--primary)" : "var(--border)", background: dragging ? "var(--secondary)" : "var(--background)" }}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => { e.preventDefault(); setDragging(false); void start([...e.dataTransfer.files]); }}
       >
-        <p>{t("dropHere")}</p>
-        <button type="button" className="lw-button" onClick={() => input.current?.click()} disabled={busy}>{t("choose")}</button>
+        <span className="flex size-12 items-center justify-center rounded-full" style={{ background: "var(--secondary)", color: "var(--primary)" }}><CloudUpload className="size-6" /></span>
+        <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{t("dropHere")}</p>
+        <Button size="md" onClick={() => input.current?.click()} disabled={busy}>{t("choose")}</Button>
         <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { void start([...(e.target.files ?? [])]); e.target.value = ""; }} />
-        <p className="lw-hint">{t("uploadHint")}</p>
+        <p style={{ margin: 0, fontSize: 12, color: "var(--muted-foreground)", maxWidth: 520 }}>{t("uploadHint")}</p>
       </div>
       {items.length > 0 ? (
-        <ul className="lw-list" aria-live="polite">
+        <ul className="flex flex-col gap-2" aria-live="polite" style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {items.map((i) => (
-            <li key={i.key}>
-              <span>
-                <strong>{i.file.name}</strong>
-                {i.message ? <><br /><span className="lw-error">{i.message}</span></> : null}
+            <li key={i.key} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2" style={{ borderColor: "var(--border)" }}>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate" style={{ fontSize: 13, fontWeight: 600 }}>{i.file.name}</span>
+                {i.message ? <span style={{ fontSize: 12, color: "var(--destructive)" }}>{i.message}</span> : null}
               </span>
-              <span>
-                {i.status === "uploading" ? <progress max={1} value={i.progress} aria-label={t("uploading", { name: i.file.name })} /> : null}
+              <span className="flex items-center gap-3">
+                {i.status === "uploading" ? (
+                  <span className="h-1.5 w-32 overflow-hidden rounded-full" style={{ background: "var(--muted)" }} role="progressbar" aria-label={t("uploading", { name: i.file.name })} aria-valuenow={Math.round(i.progress * 100)}>
+                    <span className="block h-full rounded-full transition-all" style={{ width: `${Math.round(i.progress * 100)}%`, background: "var(--primary)" }} />
+                  </span>
+                ) : null}
                 {i.status === "done" || i.status === "duplicate"
-                  ? <a href={`media/${i.id}`}>{t(`status.${i.status}`)}</a>
-                  : <span className={`lw-badge lw-badge-${i.status === "failed" ? "failed" : "pending"}`}>{t(`status.${i.status}`)}</span>}
+                  ? <a href={`media/${i.id}`} className="hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>{t(`status.${i.status}`)}</a>
+                  : <StatusBadge status={i.status === "failed" ? "failed" : "pending"} label={t(`status.${i.status}`)} />}
               </span>
             </li>
           ))}

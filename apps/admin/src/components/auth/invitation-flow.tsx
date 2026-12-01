@@ -3,7 +3,9 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@lalibela/ui";
 import { Alert, Field } from "../form-bits";
+import { AuthHeading } from "./auth-bits";
 import { sendJson } from "../post-json";
 import { EnrollStep, signInEnrollment } from "./enroll-step";
 
@@ -34,13 +36,12 @@ export function InvitationFlow({ locale, token }: { locale: string; token: strin
 
   if (enroll) return <EnrollStep endpoints={signInEnrollment(enroll.challenge)} methods={enroll.methods} onDone={finish} onExpired={expired} />;
   return (
-    <form className="lw-stack" onSubmit={submit} noValidate>
-      <h1>{t("invitationTitle")}</h1>
-      <p>{t("invitationLead")}</p>
+    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+      <AuthHeading title={t("invitationTitle")} lead={t("invitationLead")} />
       <Alert kind="error">{error}</Alert>
       <Field label={t("newPassword")} name="password" type="password" autoComplete="new-password" value={password} onChange={setPassword} hint={t("passwordRules")} required autoFocus />
       <Field label={t("repeatPassword")} name="repeat" type="password" autoComplete="new-password" value={repeat} onChange={setRepeat} required />
-      <button className="lw-button" type="submit" disabled={busy || !password}>{busy ? t("checking") : t("continue")}</button>
+      <Button type="submit" size="md" disabled={busy || !password} style={{ width: "100%", justifyContent: "center", minHeight: 42 }}>{busy ? t("checking") : t("continue")}</Button>
     </form>
   );
 }

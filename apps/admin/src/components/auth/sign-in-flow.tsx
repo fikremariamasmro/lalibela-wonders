@@ -3,7 +3,9 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@lalibela/ui";
 import { Alert, Field } from "../form-bits";
+import { AuthHeading, TextAction } from "./auth-bits";
 import { sendJson } from "../post-json";
 import { EnrollStep, signInEnrollment } from "./enroll-step";
 
@@ -77,38 +79,34 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
 
   if (step.kind === "two-factor") {
     return (
-      <form className="lw-stack" onSubmit={submitCode} noValidate>
-        <h1>{t("twoFactorTitle")}</h1>
-        <p>{useRecovery ? t("recoveryPrompt") : step.method === "email" ? t("twoFactorEmailLead") : t("twoFactorLead")}</p>
+      <form className="flex flex-col gap-4" onSubmit={submitCode} noValidate>
+        <AuthHeading title={t("twoFactorTitle")} lead={useRecovery ? t("recoveryPrompt") : step.method === "email" ? t("twoFactorEmailLead") : t("twoFactorLead")} />
         <Alert kind="info">{notice}</Alert>
-        <Field
-          label={useRecovery ? t("recoveryCode") : t("code")}
-          name="code"
-          value={code}
-          onChange={setCode}
-          inputMode={useRecovery ? "text" : "numeric"}
-          autoComplete="one-time-code"
-          error={error}
-          required
-          autoFocus
-        />
-        <button className="lw-button" type="submit" disabled={busy || code.length < 6}>{busy ? t("checking") : t("verify")}</button>
-        <button className="lw-link" type="button" onClick={() => { setUseRecovery(!useRecovery); setCode(""); setError(""); }}>
-          {useRecovery ? (step.method === "email" ? t("useEmailCode") : t("useAuthenticator")) : t("useRecovery")}
-        </button>
-        {step.method === "email" && !useRecovery ? <button className="lw-link" type="button" onClick={resend}>{t("sendAgain")}</button> : null}
+        <Field label={useRecovery ? t("recoveryCode") : t("code")} name="code" value={code} onChange={setCode}
+          inputMode={useRecovery ? "text" : "numeric"} autoComplete="one-time-code" error={error} required autoFocus />
+        <Button type="submit" size="md" disabled={busy || code.length < 6} style={{ width: "100%", justifyContent: "center", minHeight: 42 }}>
+          {busy ? t("checking") : t("verify")}
+        </Button>
+        <div className="flex flex-wrap justify-between gap-3">
+          <TextAction onClick={() => { setUseRecovery(!useRecovery); setCode(""); setError(""); }}>
+            {useRecovery ? (step.method === "email" ? t("useEmailCode") : t("useAuthenticator")) : t("useRecovery")}
+          </TextAction>
+          {step.method === "email" && !useRecovery ? <TextAction onClick={resend}>{t("sendAgain")}</TextAction> : null}
+        </div>
       </form>
     );
   }
 
   return (
-    <form className="lw-stack" onSubmit={submitPassword} noValidate>
-      <h1>{t("signInTitle")}</h1>
+    <form className="flex flex-col gap-4" onSubmit={submitPassword} noValidate>
+      <AuthHeading title={t("signInTitle")} lead={t("signInLead")} />
       <Alert kind="error">{error}</Alert>
       <Field label={t("email")} name="email" type="email" inputMode="email" autoComplete="username" value={email} onChange={setEmail} required autoFocus />
       <Field label={t("password")} name="password" type="password" autoComplete="current-password" value={password} onChange={setPassword} required />
-      <button className="lw-button" type="submit" disabled={busy || !email || !password}>{busy ? t("checking") : t("signIn")}</button>
-      <a className="lw-link" href={`/${locale}/forgot-password`}>{t("forgot")}</a>
+      <Button type="submit" size="md" disabled={busy || !email || !password} style={{ width: "100%", justifyContent: "center", minHeight: 42 }}>
+        {busy ? t("checking") : t("signIn")}
+      </Button>
+      <TextAction href={`/${locale}/forgot-password`}>{t("forgot")}</TextAction>
     </form>
   );
 }

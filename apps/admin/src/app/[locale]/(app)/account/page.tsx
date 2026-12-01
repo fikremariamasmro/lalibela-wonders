@@ -6,6 +6,14 @@ import { accessToken, requireMe } from "@/lib/session";
 
 interface Session { familyId: string; userAgent: string | null; ipAddress: string | null; startedAtUtc: string; lastUsedAtUtc: string; current: boolean }
 
+/** "Chrome on Linux" from a user agent: enough to recognise a device, without the noise. */
+function deviceName(ua: string | null): string | null {
+  if (!ua) return null;
+  const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : null;
+  const os = /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : null;
+  return browser && os ? `${browser} on ${os}` : browser ?? os ?? ua.slice(0, 60);
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("account"))("title") };
 }
@@ -35,7 +43,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           {sessions.map((s) => (
             <li key={s.familyId}>
               <div>
-                <strong>{s.userAgent || t("unknownDevice")}</strong>
+                <strong title={s.userAgent ?? undefined}>{deviceName(s.userAgent) ?? t("unknownDevice")}</strong>
                 <p className="lw-hint">{t("lastUsed", { when: format.dateTime(new Date(s.lastUsedAtUtc), { dateStyle: "medium", timeStyle: "short" }) })}{s.ipAddress ? ` · ${s.ipAddress}` : ""}</p>
               </div>
               {s.current ? <span className="lw-badge">{t("thisDevice")}</span> : <RevokeSessionButton familyId={s.familyId} />}

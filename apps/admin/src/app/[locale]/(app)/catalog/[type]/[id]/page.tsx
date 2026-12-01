@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { publicUrl } from "@lalibela/site-config";
+import { ArrowLeft } from "lucide-react";
 import { RecordEditor } from "@/components/catalog/record-editor";
+import { PageHeader } from "@/components/shell/page-header";
+import { Alert } from "@/components/form-bits";
 import { apiFetch } from "@/lib/api";
 import {
   heading, isRecordPlural, singular,
@@ -29,7 +32,7 @@ export default async function CatalogRecordPage({ params }: { params: Promise<{ 
   const result = await apiFetch<RecordDetail<unknown>>(`/api/v1/catalog/${type}/${id}`, { token });
   if (result.status === 404) notFound();
   const record = result.body.data;
-  if (!record) return <p className="lw-alert lw-alert-error" role="alert">{result.body.message}</p>;
+  if (!record) return <Alert kind="error">{result.body.message}</Alert>;
 
   // What the forms pick from: places (with their attractions, for itinerary days) and festivals.
   let places: PlaceOption[] = [];
@@ -57,12 +60,9 @@ export default async function CatalogRecordPage({ params }: { params: Promise<{ 
   const title = record.heading ?? t("untitled");
   const code = kind === "tour" ? (record.structure as TourStructure).code : null;
   return (
-    <div className="lw-stack">
-      <p><a className="lw-link" href={`/${locale}/catalog/${type}`}>← {t(`list.${type}`)}</a></p>
-      <div className="lw-title-row">
-        <h1>{title}</h1>
-        {code ? <span className="lw-code">{code}</span> : null}
-      </div>
+    <div>
+      <PageHeader title={title} description={code ? `${code} · ${t(`status.${record.status}`)}` : t(`status.${record.status}`)}
+        back={<a href={`/${locale}/catalog/${type}`} className="inline-flex w-fit items-center gap-1.5 hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}><ArrowLeft className="size-3.5" />{t(`list.${type}`)}</a>} />
       <RecordEditor type={kind} record={record as never} places={places} festivals={festivals} departures={departures} siteUrl={publicUrl("web")}
         can={{
           edit: can(me, "catalog.edit"), publish: can(me, "catalog.publish"),

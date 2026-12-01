@@ -14,7 +14,34 @@
     "notificationsUnread": "Notifications, {count} unread",
     "audit": "Audit log",
     "media": "Media",
-    "catalog": "Catalog"
+    "catalog": "Catalog",
+    "console": "Admin console",
+    "toggleSidebar": "Show or hide the menu",
+    "openMenu": "Open the menu",
+    "tours": "Tours",
+    "destinations": "Destinations",
+    "festivals": "Festivals",
+    "departures": "Departures",
+    "deliveries": "Email and push log",
+    "section": {
+      "catalog": "Catalog",
+      "content": "Content",
+      "people": "People",
+      "system": "System"
+    },
+    "subtitle": {
+      "dashboard": "What needs your attention today",
+      "tours": "Trips on the tours site, their itineraries and prices",
+      "destinations": "Places tours go to, and their sights",
+      "festivals": "Celebrations and their dates",
+      "departures": "Dated runs of every tour, with seats",
+      "media": "Photos for every page, with alt text in each language",
+      "team": "Staff, their roles and sign-in",
+      "audit": "Who changed what, and when",
+      "deliveries": "Every email and push message the system sent",
+      "account": "Your profile, sign-in and devices",
+      "notifications": "Messages for you from the system"
+    }
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -71,12 +98,43 @@
     "twoFactorEmailLead": "We emailed you a 6-digit code. Enter it to finish signing in. It works for 10 minutes.",
     "emailCodeInvalid": "That code didn't work. Use the latest code we emailed: each works once, for 10 minutes.",
     "codeResent": "A new code is on its way.",
-    "useEmailCode": "Use the emailed code instead"
+    "useEmailCode": "Use the emailed code instead",
+    "brand": {
+      "console": "Admin console",
+      "tagline": "Run the tours, the shop and the stories of Lalibela Wonders from one place.",
+      "tours": "Tours, destinations and festivals, written once and translated",
+      "departures": "Prices, departures and seats kept in step",
+      "media": "Every photo with its alt text, in every size",
+      "languages": "English, German and French, each reviewed before it goes live",
+      "secure": "Every change signed in and recorded",
+      "footer": "Staff only. Every sign-in and change is recorded."
+    },
+    "signInLead": "Sign in with your staff account.",
+    "methodEmailHint": "A 6-digit code arrives by email each time you sign in."
   },
   "dashboard": {
     "greeting": "Welcome, {name}",
-    "lead": "Tours, bookings, the shop and stories appear here as each part of the platform goes live.",
-    "fewRecoveryCodes": "You have {count} recovery codes left. Create new ones from My account."
+    "lead": "Here is where the tours, destinations and photos stand today.",
+    "fewRecoveryCodes": "You have {count} recovery codes left. Create new ones from My account.",
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "tours": "Tours",
+    "destinations": "Destinations",
+    "festivals": "Festivals",
+    "departures": "Departures",
+    "upcoming": "Upcoming",
+    "published": "{count} published",
+    "needAlt": "Images without alt text",
+    "needAltHint": "Needed before a page can use them",
+    "attention": "Needs attention",
+    "allClear": "Nothing waiting. Everything published is up to date.",
+    "needsTranslation": "{name}: a translation needs updating",
+    "readyToCheck": "{name}: English is reviewed, ready to publish once complete",
+    "imagesNeedAlt": "{count, plural, one {# image needs} other {# images need}} alt text",
+    "nextDepartures": "Next departures",
+    "noDepartures": "No upcoming departures.",
+    "seats": "{held}/{seats} seats"
   },
   "account": {
     "title": "My account",
@@ -141,7 +199,21 @@
       "Guide": "Guide"
     },
     "history": "History",
-    "historyOf": "History of {name}"
+    "historyOf": "History of {name}",
+    "done": "Done.",
+    "cancel": "Cancel",
+    "search": "Search staff",
+    "empty": "No staff yet.",
+    "inviteLead": "They get an email with a link to choose a password. The link works for 72 hours.",
+    "person": "Who",
+    "rolesLead": "What they can do. Admins can do everything.",
+    "roleHint": {
+      "Admin": "Everything, including staff and settings.",
+      "Editor": "Write, translate and publish tours, destinations, festivals and media.",
+      "BookingsManager": "Prices, departures and, later, bookings.",
+      "ShopManager": "The shop's products and orders (Phase 2).",
+      "Guide": "Reads itineraries."
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -298,7 +370,8 @@
     "reprocess": "Make sizes again",
     "archive": "Archive",
     "restore": "Restore",
-    "history": "History of this image"
+    "history": "History of this image",
+    "details": "Credit and tags"
   },
   "catalog": {
     "sections": "Catalog sections",
@@ -325,7 +398,11 @@
       "festival": "New festival",
       "title": "English title",
       "name": "English name",
-      "create": "Create draft"
+      "create": "Create draft",
+      "tourLead": "Start with the English title. You can change everything later.",
+      "destinationLead": "Start with the English name. You can change everything later.",
+      "festivalLead": "Start with the English name. You can change everything later.",
+      "hint": "An address is suggested from it."
     },
     "remove": "Remove",
     "moveUp": "Move up",
@@ -459,7 +536,14 @@
       "kind": "Kind",
       "unesco": "UNESCO World Heritage",
       "attractionImage": "Image",
-      "addAttraction": "Add an attraction"
+      "addAttraction": "Add an attraction",
+      "featuredHint": "Shown first on the home page and in lists.",
+      "placesHint": "In the order the tour visits them. Only published ones appear on the site.",
+      "noPlaces": "No destinations yet: add the places this tour visits.",
+      "imagesHint": "From the media library. The cover needs English alt text before publishing.",
+      "itineraryHint": "One entry per day; write each day's texts on the language tabs.",
+      "noFaqs": "No questions yet.",
+      "noAttractions": "No attractions yet."
     },
     "image": {
       "choose": "Choose image",
@@ -470,7 +554,8 @@
       "search": "Search images",
       "find": "Find",
       "none": "No ready images match.",
-      "addToGallery": "Add to gallery"
+      "addToGallery": "Add to gallery",
+      "add": "Add"
     },
     "translation": {
       "status": {
@@ -508,7 +593,11 @@
       "english": "English: {text}",
       "saveDraft": "Save draft",
       "saveReviewed": "Save and mark reviewed",
-      "reviewHint": "Mark reviewed once a person has checked it. Every day and question must be written first."
+      "reviewHint": "Mark reviewed once a person has checked it. Every day and question must be written first.",
+      "page": "{language} page",
+      "englishBeside": "The English text is shown under each field.",
+      "slugHint": "The page's address. Use lower-case letters, digits and hyphens.",
+      "seoLead": "How the page shows in Google and when shared."
     },
     "prices": {
       "lead": "Per person, in US dollars, by group size. Quotes already made keep the prices they were made with.",
@@ -553,7 +642,10 @@
       "from": "From",
       "to": "To",
       "dates": "Dates",
-      "tour": "Tour"
+      "tour": "Tour",
+      "addLead": "A dated run with its own seats and price.",
+      "upcoming": "Upcoming departures",
+      "search": "Search by tour"
     },
     "festival": {
       "rule": "Date rule",
@@ -567,7 +659,8 @@
       "startOffset": "First day, in days from that date",
       "startOffsetHint": "Timket starts the day before (-1): Ketera.",
       "length": "Length in days",
-      "places": "Where it is celebrated"
+      "places": "Where it is celebrated",
+      "ruleHint": "How the dates are worked out each year. Correct a single year on the Dates tab."
     },
     "dates": {
       "lead": "Worked out from the rule for each year. Correct a year when the church announces a different date.",
@@ -589,6 +682,8 @@
       "archive": "Archive",
       "restore": "Restore as draft",
       "archivedHint": "Archived. Its address redirects to the closest live page."
-    }
+    },
+    "searchPlaceholder": "Search by name or code",
+    "cancel": "Cancel"
   }
 }

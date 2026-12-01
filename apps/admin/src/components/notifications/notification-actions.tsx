@@ -10,13 +10,14 @@ import { sendJson } from "../post-json";
 export function OpenNotification({ id, link, read, children }: { id: string; link: string | null; read: boolean; children: React.ReactNode }) {
   const router = useRouter();
   return (
-    <button type="button" className={`lw-notification${read ? "" : " lw-unread"}`}
+    <button type="button" data-unread={read ? undefined : true} className="notification-row flex w-full items-start gap-3 text-left"
       onClick={async () => {
         if (!read) await sendJson(`/api/notifications/inbox/${id}/read`);
         if (link && new URL(link, window.location.href).origin === window.location.origin) window.location.assign(link);
         else router.refresh();
       }}>
-      {children}
+      <span aria-hidden className="mt-1.5 shrink-0 rounded-full" style={{ width: 8, height: 8, background: read ? "transparent" : "var(--lw-accent)" }} />
+      <span className="flex min-w-0 flex-col gap-0.5">{children}</span>
     </button>
   );
 }

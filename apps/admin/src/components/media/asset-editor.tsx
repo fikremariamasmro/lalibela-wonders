@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button, FormField, Input } from "@lalibela/ui";
 import { Alert } from "../form-bits";
+import { Section, TextAreaField } from "../kit";
 import { sendJson } from "../post-json";
 
 export interface EditableAsset {
@@ -54,50 +56,40 @@ export function AssetEditor({ asset, locales, canManage }: { asset: EditableAsse
   const set = (locale: string, field: "alt" | "caption", value: string) => setTexts((all) => ({ ...all, [locale]: { ...all[locale], [field]: value } }));
 
   return (
-    <div className="lw-stack">
+    <div className="flex flex-col gap-5">
       {message ? <Alert kind={message.kind}>{message.text}</Alert> : null}
-      <form className="lw-stack lw-card" onSubmit={save} noValidate>
-        <h2>{t("describe")}</h2>
-        <p className="lw-hint">{t("altHelp")}</p>
-        {locales.map((l) => {
-          const error = errors[`texts.${l.code}.alt`]?.[0] ?? errors[`texts.${l.code}`]?.[0];
-          return (
-            <fieldset key={l.code} className="lw-fieldset lw-fieldset-stack" disabled={!canManage}>
-              <legend>{l.name}{l.code === "en" ? ` (${t("required")})` : ""}</legend>
-              <div className="lw-field">
-                <label htmlFor={`alt-${l.code}`}>{t("alt")}</label>
-                <textarea id={`alt-${l.code}`} rows={2} maxLength={MAX_ALT} value={texts[l.code].alt} onChange={(e) => set(l.code, "alt", e.target.value)}
-                  aria-invalid={error ? true : undefined} aria-describedby={`alt-${l.code}-count`} lang={l.code} />
-                <p id={`alt-${l.code}-count`} className="lw-hint">{t("count", { used: texts[l.code].alt.length, max: MAX_ALT })}</p>
-                {error ? <p className="lw-error">{error}</p> : null}
-              </div>
-              <div className="lw-field">
-                <label htmlFor={`caption-${l.code}`}>{t("caption")}</label>
-                <textarea id={`caption-${l.code}`} rows={2} maxLength={MAX_CAPTION} value={texts[l.code].caption} onChange={(e) => set(l.code, "caption", e.target.value)} lang={l.code} />
-              </div>
-            </fieldset>
-          );
-        })}
-        <div className="lw-field">
-          <label htmlFor="credit">{t("credit")}</label>
-          <input id="credit" value={credit} maxLength={200} onChange={(e) => setCredit(e.target.value)} disabled={!canManage} />
-        </div>
-        <div className="lw-field">
-          <label htmlFor="tags">{t("tags")}</label>
-          <input id="tags" value={tags} onChange={(e) => setTags(e.target.value)} disabled={!canManage} aria-describedby="tags-hint" aria-invalid={errors.tags ? true : undefined} />
-          <p id="tags-hint" className="lw-hint">{t("tagsHint")}</p>
-          {errors.tags?.[0] ? <p className="lw-error">{errors.tags[0]}</p> : null}
-        </div>
-        {canManage ? <button type="submit" className="lw-button" disabled={busy}>{busy ? t("saving") : t("save")}</button> : null}
+      <form className="flex flex-col gap-5" onSubmit={save} noValidate>
+        <Section title={t("describe")} description={t("altHelp")}>
+          <fieldset disabled={!canManage} className="grid gap-4 lg:grid-cols-3" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+            {locales.map((l) => {
+              const error = errors[`texts.${l.code}.alt`]?.[0] ?? errors[`texts.${l.code}`]?.[0];
+              return (
+                <div key={l.code} className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--border)" }}>
+                  <span style={{ fontSize: 13, fontWeight: 700 }}>{l.name}{l.code === "en" ? <span style={{ color: "var(--destructive)" }}> *</span> : null}</span>
+                  <TextAreaField label={t("alt")} rows={3} lang={l.code} value={texts[l.code].alt} onChange={(v) => set(l.code, "alt", v.slice(0, MAX_ALT))}
+                    error={error} hint={t("count", { used: texts[l.code].alt.length, max: MAX_ALT })} />
+                  <TextAreaField label={t("caption")} rows={2} lang={l.code} value={texts[l.code].caption} onChange={(v) => set(l.code, "caption", v.slice(0, MAX_CAPTION))} />
+                </div>
+              );
+            })}
+          </fieldset>
+        </Section>
+        <Section title={t("details")}>
+          <fieldset disabled={!canManage} className="grid gap-4 sm:grid-cols-2" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+            <FormField label={t("credit")} htmlFor="credit"><Input id="credit" value={credit} maxLength={200} onChange={(e) => setCredit(e.target.value)} /></FormField>
+            <FormField label={t("tags")} htmlFor="tags" hint={t("tagsHint")} error={errors.tags?.[0]}><Input id="tags" value={tags} onChange={(e) => setTags(e.target.value)} invalid={Boolean(errors.tags)} /></FormField>
+          </fieldset>
+        </Section>
+        {canManage ? (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {asset.status !== "processing" ? <Button variant="ghost" disabled={busy} onClick={() => act("reprocess")}>{t("reprocess")}</Button> : null}
+            {asset.archived
+              ? <Button variant="secondary" disabled={busy} onClick={() => act("restore")}>{t("restore")}</Button>
+              : <Button variant="danger" disabled={busy} onClick={() => act("archive")}>{t("archive")}</Button>}
+            <Button type="submit" size="md" disabled={busy}>{busy ? t("saving") : t("save")}</Button>
+          </div>
+        ) : null}
       </form>
-      {canManage ? (
-        <div className="lw-row-actions">
-          {asset.status !== "processing" ? <button type="button" className="lw-button lw-button-quiet lw-button-small" disabled={busy} onClick={() => act("reprocess")}>{t("reprocess")}</button> : null}
-          {asset.archived
-            ? <button type="button" className="lw-button lw-button-quiet lw-button-small" disabled={busy} onClick={() => act("restore")}>{t("restore")}</button>
-            : <button type="button" className="lw-button lw-button-danger lw-button-small" disabled={busy} onClick={() => act("archive")}>{t("archive")}</button>}
-        </div>
-      ) : null}
     </div>
   );
 }

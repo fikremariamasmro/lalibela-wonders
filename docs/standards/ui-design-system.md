@@ -3,18 +3,34 @@
 Brand rules come from the [brand guideline](brand-guideline.md); this file says how they become code.
 
 ## Where it lives
-- `packages/ui/src/brand/tokens.css` — CSS variables (`--lw-*`): colour scales, neutrals, semantic
-  colours (success, warning, danger, info, test), radii, shadows, fonts, spacing, the phone
-  minimums (16 px base text, 44 px touch targets). Imported by both apps' `globals.css` and mapped
-  into Tailwind 4 with `@theme`.
-- `packages/ui/src/brand/tokens.ts` — the same values plus name and contact defaults, for the PWA
-  manifest, email layout and OG image generation.
-- `packages/ui/src/components/*` — `Button`, `Input`, `Select`, `Textarea`, `Label`, `Card`, `Badge`,
-  `Dialog`, `Sheet`, `Tabs`, `Accordion` (FAQ), `Toast` (sonner), `Skeleton`, `EmptyState`,
-  `ErrorState`, `Price` (currency-aware), `DateDisplay` (Gregorian + Ethiopian), `WhatsAppButton`.
-- `packages/ui/src/admin/*` — `DataTable`, `StatCard`, `DetailPanel`, `ConfirmModal`, `SeoPreview`, `TranslationStatus`.
-- Public-site compositions (hero, tour card, destination card, gallery, testimonial, CTA) live in
-  `apps/web/src/components` because only the public site uses them.
+The admin follows BranaPay's portal (layout, components, interaction), in Lalibela Wonders' colours,
+type and logo. The components were brought over from `@branapay/ui` and re-themed; screens are
+built from them, never from page-specific CSS.
+
+- `packages/ui/src/brand/tokens.css`: the brand variables (`--lw-*`): colours, neutrals, semantic
+  colours, radii, shadows, fonts, phone minimums.
+- `packages/ui/src/styles/admin.css`: the admin theme. It maps the tokens onto the variables the
+  components read (`--primary` earth brown, `--accent` gold, `--sidebar` deep brown, `--card`,
+  `--border`, ...) and holds the few component styles kept in CSS: sidebar rows, data table, tabs,
+  the signed-out frame, and server-rendered tables and filter bars (same look as `DataTable`).
+- `packages/ui/src/styles/shadcn-base.css`: data-* variants and animations for the Base UI
+  primitives (from shadcn, MIT).
+- `packages/ui/src/admin/*`: `Button`, `Badge`/`StatusBadge`, `Card`/`SectionHeader`, `Input`,
+  `Select`, `FormField`, `DataTable` (search, filters, column choice, sorting, paging, row menus),
+  `StatCard`, `Tabs`/`TabPanel`, `FormDrawer`/`FormSection`/`FieldRow`/`AffixInput`/`Textarea`,
+  `DetailPanel`, `ConfirmModal`/`Modal`, `EmptyState`, `Breadcrumb`, `DateField`.
+- `packages/ui/src/components/*`: Base UI primitives: `Dialog`, `Sheet`, `DropdownMenu`, `Popover`,
+  `Tooltip`, `Switch`, `Checkbox`, `Avatar`, `Skeleton`, `Toaster` (sonner).
+- `packages/ui/src/brand/brand-mark.tsx` and `packages/ui/assets/logo-*.png`: the roundel logo
+  (v1's, cut to a circle), copied into each app's `public/brand/`.
+- `apps/admin/src/components/shell/*`: the app shell (sidebar with the menu by permission, top bar
+  with the page's name, notifications and the account menu, phone sheet) and `PageHeader`.
+- `apps/admin/src/components/kit.tsx`: small form compositions on the shared components
+  (`Section`, `Grid`, `ChipGroup`, `Check`, `RowList`, `IconButton`, ...).
+- Public-site compositions (hero, tour card, gallery) live in `apps/web/src/components` (Phase 1.3).
+
+Saves confirm with a toast (top right); failures show on the form beside the fields. Signed-out
+pages use the brand panel beside the form (above it on phones). Dates show as "1 Dec 2026".
 
 ## Tokens
 

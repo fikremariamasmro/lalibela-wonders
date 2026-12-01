@@ -86,13 +86,13 @@ export function TwoFactorSection({ enabled, method, policy, methods }: {
       <h2>{t("twoFactorTitle")}</h2>
       <p>{enabled ? t(method === "email" ? "twoFactorOnEmail" : "twoFactorOnAuthenticator") : t("twoFactorOff")}</p>
       <p className="lw-hint">{t(`twoFactorPolicy.${policy}`)}</p>
-      {!enabled && mode === "view" ? <button className="lw-button" type="button" onClick={() => setMode("enable")}>{t("twoFactorTurnOn")}</button> : null}
+      {!enabled && mode === "view" ? <div><button className="lw-button" type="button" onClick={() => setMode("enable")}>{t("twoFactorTurnOn")}</button></div> : null}
       {!enabled && mode === "enable" ? (
         <EnrollStep endpoints={accountEnrollment} methods={methods} heading={false}
           onDone={() => { setMode("view"); router.refresh(); }} onExpired={() => { setMode("view"); router.refresh(); }} />
       ) : null}
       {enabled && policy !== "required" && mode === "view" ? (
-        <button className="lw-button lw-button-quiet" type="button" onClick={() => setMode("disable")}>{t("twoFactorTurnOff")}</button>
+        <div><button className="lw-button lw-button-quiet" type="button" onClick={() => setMode("disable")}>{t("twoFactorTurnOff")}</button></div>
       ) : null}
       {enabled && mode === "disable" ? (
         <form className="lw-stack" onSubmit={disable} noValidate>

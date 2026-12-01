@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { DEPARTURE_STATUSES, parseCents, type Departure, type FestivalYear, type Prices, type PublishCheck, type RecordType } from "@/lib/catalog";
-import { ErrorText, useSave } from "./bits";
+import { CalendarPlus, CircleCheck, CircleDashed, Plus, Trash2 } from "lucide-react";
+import { AffixInput, Button, FormField, Input, Select, StatusBadge } from "@lalibela/ui";
+import { DEPARTURE_STATUSES, dollars, parseCents, type Departure, type FestivalYear, type Prices, type PublishCheck, type RecordType } from "@/lib/catalog";
+import { Check, ErrorText, Grid, Hint, IconButton, RowItem, RowList, Section } from "../kit";
+import { useSave } from "./bits";
+
+const cell = { padding: "10px 12px", borderBottom: "1px solid var(--border)", fontSize: 13, textAlign: "left" as const };
+const head = { ...cell, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" as const, color: "var(--muted-foreground)", background: "var(--muted)" };
 
 // ---- Prices ----------------------------------------------------------------------------------------
 
@@ -38,68 +44,78 @@ export function PricesForm({ id, version, prices, canEdit }: { id: string; versi
 
   const shown = normalise(rows);
   return (
-    <form className="lw-stack" onSubmit={submit} noValidate>
+    <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
       {save.feedback}
-      <p className="lw-hint">{t("prices.lead")}</p>
-      <fieldset className="lw-fieldset lw-fieldset-stack" disabled={!canEdit}>
-        <legend>{t("prices.tiers")}</legend>
-        <label className="lw-check"><input type="checkbox" checked={onRequest} onChange={(e) => setOnRequest(e.target.checked)} />{t("prices.onRequest")}</label>
-        {!onRequest ? (
-          <div className="lw-table-wrap">
-            <table className="lw-table">
-              <thead><tr><th scope="col">{t("prices.group")}</th><th scope="col">{t("prices.upTo")}</th><th scope="col">{t("prices.perPerson")}</th><th scope="col"><span className="lw-visually-hidden">{t("remove")}</span></th></tr></thead>
-              <tbody>
-                {shown.map((r, i) => (
-                  <tr key={i}>
-                    <td>{i === shown.length - 1 ? t("prices.andMore", { min: r.min }) : r.min}</td>
-                    <td>
-                      {i === shown.length - 1 ? "—" : (
-                        <input aria-label={t("prices.upToFor", { min: r.min })} type="number" min={r.min} max={60} value={r.max}
-                          onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, max: e.target.value } : x)))} />
-                      )}
-                    </td>
-                    <td>
-                      <input aria-label={t("prices.priceFor", { min: r.min })} inputMode="decimal" value={r.price} placeholder="0"
-                        onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} />
-                    </td>
-                    <td>{shown.length > 1 ? <button type="button" className="lw-button lw-button-quiet lw-button-small" onClick={() => setRows((all) => all.filter((_, j) => j !== i))}>{t("remove")}</button> : null}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <fieldset disabled={!canEdit} className="flex flex-col gap-5" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+        <Section title={t("prices.tiers")} description={t("prices.lead")}>
+          <Check label={t("prices.onRequest")} checked={onRequest} onChange={setOnRequest} />
+          {!onRequest ? (
+            <div className="overflow-x-auto rounded-xl border" style={{ borderColor: "var(--border)" }}>
+              <table className="w-full" style={{ borderCollapse: "collapse", minWidth: 480 }}>
+                <thead><tr><th scope="col" style={head}>{t("prices.group")}</th><th scope="col" style={head}>{t("prices.upTo")}</th><th scope="col" style={head}>{t("prices.perPerson")}</th><th scope="col" style={{ ...head, width: 48 }}><span className="sr-only">{t("remove")}</span></th></tr></thead>
+                <tbody>
+                  {shown.map((r, i) => (
+                    <tr key={i}>
+                      <td style={{ ...cell, fontWeight: 600 }}>{i === shown.length - 1 ? t("prices.andMore", { min: r.min }) : r.min}</td>
+                      <td style={cell}>
+                        {i === shown.length - 1 ? <span style={{ color: "var(--muted-foreground)" }}>—</span> : (
+                          <Input aria-label={t("prices.upToFor", { min: r.min })} type="number" min={r.min} max={60} value={r.max} style={{ maxWidth: 110 }}
+                            onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, max: e.target.value } : x)))} />
+                        )}
+                      </td>
+                      <td style={cell}>
+                        <div style={{ maxWidth: 180 }}>
+                          <AffixInput prefix="$" aria-label={t("prices.priceFor", { min: r.min })} inputMode="decimal" value={r.price} placeholder="0"
+                            onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} />
+                        </div>
+                      </td>
+                      <td style={cell}>{shown.length > 1 ? <IconButton label={t("remove")} danger onClick={() => setRows((all) => all.filter((_, j) => j !== i))}><Trash2 className="size-3.5" /></IconButton> : null}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Hint>{t("prices.rules")}</Hint>
+            {!onRequest && rows.length < 10 && canEdit ? (
+              <Button variant="secondary" icon={<Plus className="size-4" />}
+                onClick={() => setRows((all) => [...all.slice(0, -1), { ...all[all.length - 1], max: String(Number(shown[shown.length - 1].min)) }, { min: 0, max: "", price: "" }])}>
+                {t("prices.addTier")}
+              </Button>
+            ) : null}
           </div>
-        ) : null}
-        {!onRequest && rows.length < 10 ? (
-          <button type="button" className="lw-button lw-button-quiet lw-button-small"
-            onClick={() => setRows((all) => [...all.slice(0, -1), { ...all[all.length - 1], max: String(Number(shown[shown.length - 1].min)) }, { min: 0, max: "", price: "" }])}>
-            {t("prices.addTier")}
-          </button>
-        ) : null}
-        <p className="lw-hint">{t("prices.rules")}</p>
-        <ErrorText text={local ?? save.error("tiers")} />
+          <ErrorText text={local ?? save.error("tiers")} />
+        </Section>
+        <Section title={t("prices.extras")}>
+          <Grid min={220}>
+            <FormField label={t("prices.supplement")} error={save.error("singleSupplementCents")}>
+              <AffixInput prefix="$" inputMode="decimal" value={supplement} onChange={(e) => setSupplement(e.target.value)} />
+            </FormField>
+            <FormField label={t("prices.deposit")} hint={t("prices.depositHint")} error={save.error("depositPercent")}>
+              <AffixInput suffix="%" type="number" min={10} max={100} value={deposit} placeholder="30" onChange={(e) => setDeposit(e.target.value)} />
+            </FormField>
+          </Grid>
+        </Section>
       </fieldset>
-      <fieldset className="lw-fieldset lw-fieldset-stack" disabled={!canEdit}>
-        <legend>{t("prices.extras")}</legend>
-        <div className="lw-grid">
-          <div className="lw-field">
-            <label htmlFor="supplement">{t("prices.supplement")}</label>
-            <input id="supplement" inputMode="decimal" value={supplement} onChange={(e) => setSupplement(e.target.value)} />
-            <ErrorText text={save.error("singleSupplementCents")} />
-          </div>
-          <div className="lw-field">
-            <label htmlFor="deposit">{t("prices.deposit")}</label>
-            <input id="deposit" type="number" min={10} max={100} value={deposit} onChange={(e) => setDeposit(e.target.value)} placeholder="30" />
-            <p className="lw-hint">{t("prices.depositHint")}</p>
-            <ErrorText text={save.error("depositPercent")} />
-          </div>
-        </div>
-      </fieldset>
-      {canEdit ? <button type="submit" className="lw-button" disabled={save.busy}>{save.busy ? t("saving") : t("prices.save")}</button> : null}
+      {canEdit ? <div className="flex justify-end"><Button type="submit" size="md" disabled={save.busy}>{save.busy ? t("saving") : t("prices.save")}</Button></div> : null}
     </form>
   );
 }
 
 // ---- Departures ------------------------------------------------------------------------------------
+
+function SeatsBar({ d }: { d: Departure }) {
+  const pct = d.seats > 0 ? Math.round((d.seatsHeld / d.seats) * 100) : 0;
+  return (
+    <div className="flex items-center gap-2" style={{ minWidth: 160 }}>
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: "var(--muted)" }}>
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: d.full ? "var(--lw-warning)" : "var(--primary)" }} />
+      </div>
+      <span style={{ fontSize: 12, color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{d.seatsHeld}/{d.seats}</span>
+    </div>
+  );
+}
 
 function DepartureRow({ d, festivals, canManage }: { d: Departure; festivals: { id: string; name: string }[]; canManage: boolean }) {
   const t = useTranslations("catalog");
@@ -121,57 +137,42 @@ function DepartureRow({ d, festivals, canManage }: { d: Departure; festivals: { 
   }
 
   return (
-    <li className="lw-row lw-row-block">
-      <form className="lw-stack" onSubmit={submit} noValidate>
-        <div className="lw-title-row">
-          <strong>{d.startDate} → {d.endDate}</strong>
-          <span className={`lw-badge lw-badge-${cancelled ? "deactivated" : d.full ? "warning" : "active"}`}>{t(`departure.status.${d.status as (typeof DEPARTURE_STATUSES)[number]}`)}</span>
-          <span className="lw-hint">{t("departure.seatsLine", { held: d.seatsHeld, seats: d.seats, free: d.freeSeats })}</span>
+    <RowItem block>
+      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        <div className="flex flex-wrap items-center gap-3">
+          <span style={{ fontWeight: 700, fontSize: 14 }}>{new Date(`${d.startDate}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })} → {new Date(`${d.endDate}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}</span>
+          <StatusBadge status={d.status} label={t(`departure.status.${d.status as (typeof DEPARTURE_STATUSES)[number]}`)} />
+          <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{dollars(d.priceCents)}</span>
+          <span className="ml-auto"><SeatsBar d={d} /></span>
         </div>
         {save.feedback}
-        <fieldset className="lw-fieldset lw-grid" disabled={!canManage || cancelled}>
-          <div className="lw-field">
-            <label htmlFor={`seats-${d.id}`}>{t("departure.seats")}</label>
-            <input id={`seats-${d.id}`} type="number" min={Math.max(1, d.seatsHeld)} max={60} value={seats} onChange={(e) => setSeats(e.target.value)} />
-            <ErrorText text={save.error("seats")} />
-          </div>
-          <div className="lw-field">
-            <label htmlFor={`price-${d.id}`}>{t("departure.price")}</label>
-            <input id={`price-${d.id}`} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
-            <ErrorText text={save.error("priceCents")} />
-          </div>
-          <div className="lw-field">
-            <label htmlFor={`status-${d.id}`}>{t("departure.statusLabel")}</label>
-            <select id={`status-${d.id}`} value={status} onChange={(e) => setStatus(e.target.value)}>
-              {DEPARTURE_STATUSES.map((s) => <option key={s} value={s}>{t(`departure.status.${s}`)}</option>)}
-            </select>
-          </div>
-          {festivals.length > 0 ? (
-            <div className="lw-field">
-              <label htmlFor={`festival-${d.id}`}>{t("departure.festival")}</label>
-              <select id={`festival-${d.id}`} value={festival} onChange={(e) => setFestival(e.target.value)}>
-                <option value="">{t("none")}</option>
-                {festivals.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-              </select>
-              <ErrorText text={save.error("festivalId")} />
-            </div>
-          ) : null}
-          <div className="lw-field">
-            <label htmlFor={`note-${d.id}`}>{t("departure.note")}</label>
-            <input id={`note-${d.id}`} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
-          </div>
-          {status === "cancelled" ? (
-            <div className="lw-field">
-              <label htmlFor={`reason-${d.id}`}>{t("departure.reason")} *</label>
-              <input id={`reason-${d.id}`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
-              <ErrorText text={save.error("cancelReason")} />
-            </div>
-          ) : null}
+        <fieldset disabled={!canManage || cancelled} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+          <Grid min={160}>
+            <FormField label={t("departure.seats")} error={save.error("seats")}><Input type="number" min={Math.max(1, d.seatsHeld)} max={60} value={seats} onChange={(e) => setSeats(e.target.value)} /></FormField>
+            <FormField label={t("departure.price")} error={save.error("priceCents")}><AffixInput prefix="$" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></FormField>
+            <FormField label={t("departure.statusLabel")}>
+              <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+                {DEPARTURE_STATUSES.map((s) => <option key={s} value={s}>{t(`departure.status.${s}`)}</option>)}
+              </Select>
+            </FormField>
+            {festivals.length > 0 ? (
+              <FormField label={t("departure.festival")} error={save.error("festivalId")}>
+                <Select value={festival} onChange={(e) => setFestival(e.target.value)}>
+                  <option value="">{t("none")}</option>
+                  {festivals.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                </Select>
+              </FormField>
+            ) : null}
+            <FormField label={t("departure.note")}><Input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} /></FormField>
+            {status === "cancelled" ? (
+              <FormField label={`${t("departure.reason")} *`} error={save.error("cancelReason")}><Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></FormField>
+            ) : null}
+          </Grid>
         </fieldset>
-        {cancelled ? <p className="lw-hint">{t("departure.cancelledBecause", { reason: d.cancelReason ?? "" })}</p> : null}
-        {canManage && !cancelled ? <button type="submit" className="lw-button lw-button-small" disabled={save.busy}>{t("departure.save")}</button> : null}
+        {cancelled ? <Hint>{t("departure.cancelledBecause", { reason: d.cancelReason ?? "" })}</Hint> : null}
+        {canManage && !cancelled ? <div className="flex justify-end"><Button type="submit" disabled={save.busy}>{save.busy ? t("saving") : t("departure.save")}</Button></div> : null}
       </form>
-    </li>
+    </RowItem>
   );
 }
 
@@ -182,7 +183,7 @@ export function DeparturesPanel({ tourId, mode, departures, festivals, canManage
   const t = useTranslations("catalog");
   const save = useSave();
   const [form, setForm] = useState({ startDate: "", seats: "12", price: "", festival: "", note: "" });
-  if (mode === "private") return <p className="lw-alert lw-alert-info">{t("departure.privateOnly")}</p>;
+  if (mode === "private") return <Section><Hint>{t("departure.privateOnly")}</Hint></Section>;
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -194,52 +195,41 @@ export function DeparturesPanel({ tourId, mode, departures, festivals, canManage
   }
 
   return (
-    <div className="lw-stack">
-      {departures.length === 0 ? <p className="lw-hint">{t("departure.none")}</p> : null}
-      <ol className="lw-rows">{departures.map((d) => <DepartureRow key={`${d.id}-${d.version}`} d={d} festivals={festivals} canManage={canManage} />)}</ol>
+    <div className="flex flex-col gap-5">
       {canManage ? (
-        <form className="lw-card lw-stack" onSubmit={add} noValidate>
-          <h3>{t("departure.add")}</h3>
-          {save.feedback}
-          <div className="lw-grid">
-            <div className="lw-field">
-              <label htmlFor="dep-start">{t("departure.start")}</label>
-              <input id="dep-start" type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
-              <ErrorText text={save.error("startDate")} />
-            </div>
-            <div className="lw-field">
-              <label htmlFor="dep-seats">{t("departure.seats")}</label>
-              <input id="dep-seats" type="number" min={1} max={60} value={form.seats} onChange={(e) => setForm({ ...form, seats: e.target.value })} />
-              <ErrorText text={save.error("seats")} />
-            </div>
-            <div className="lw-field">
-              <label htmlFor="dep-price">{t("departure.price")}</label>
-              <input id="dep-price" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-              <ErrorText text={save.error("priceCents")} />
-            </div>
-            {festivals.length > 0 ? (
-              <div className="lw-field">
-                <label htmlFor="dep-festival">{t("departure.festival")}</label>
-                <select id="dep-festival" value={form.festival} onChange={(e) => setForm({ ...form, festival: e.target.value })}>
-                  <option value="">{t("none")}</option>
-                  {festivals.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-                </select>
-                <ErrorText text={save.error("festivalId")} />
-              </div>
-            ) : null}
-            <div className="lw-field">
-              <label htmlFor="dep-note">{t("departure.note")}</label>
-              <input id="dep-note" value={form.note} maxLength={300} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-            </div>
-          </div>
-          <button type="submit" className="lw-button lw-button-small" disabled={save.busy}>{t("departure.add")}</button>
-        </form>
+        <Section title={t("departure.add")} description={t("departure.addLead")}>
+          <form className="flex flex-col gap-4" onSubmit={add} noValidate>
+            {save.feedback}
+            <Grid min={170}>
+              <FormField label={t("departure.start")} error={save.error("startDate")}><Input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></FormField>
+              <FormField label={t("departure.seats")} error={save.error("seats")}><Input type="number" min={1} max={60} value={form.seats} onChange={(e) => setForm({ ...form, seats: e.target.value })} /></FormField>
+              <FormField label={t("departure.price")} error={save.error("priceCents")}><AffixInput prefix="$" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></FormField>
+              {festivals.length > 0 ? (
+                <FormField label={t("departure.festival")} error={save.error("festivalId")}>
+                  <Select value={form.festival} onChange={(e) => setForm({ ...form, festival: e.target.value })}>
+                    <option value="">{t("none")}</option>
+                    {festivals.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+                  </Select>
+                </FormField>
+              ) : null}
+              <FormField label={t("departure.note")}><Input value={form.note} maxLength={300} onChange={(e) => setForm({ ...form, note: e.target.value })} /></FormField>
+            </Grid>
+            <div className="flex justify-end"><Button type="submit" icon={<CalendarPlus className="size-4" />} disabled={save.busy}>{t("departure.add")}</Button></div>
+          </form>
+        </Section>
       ) : null}
+      <Section title={t("departure.upcoming")}>
+        {departures.length === 0 ? <Hint>{t("departure.none")}</Hint> : (
+          <RowList>{departures.map((d) => <DepartureRow key={`${d.id}-${d.version}`} d={d} festivals={festivals} canManage={canManage} />)}</RowList>
+        )}
+      </Section>
     </div>
   );
 }
 
 // ---- Festival dates --------------------------------------------------------------------------------
+
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 function YearRow({ festivalId, year, canEdit }: { festivalId: string; year: FestivalYear; canEdit: boolean }) {
   const t = useTranslations("catalog");
@@ -248,40 +238,37 @@ function YearRow({ festivalId, year, canEdit }: { festivalId: string; year: Fest
   const [end, setEnd] = useState(year.override?.end ?? year.computed?.end ?? "");
   const [note, setNote] = useState(year.note ?? "");
   return (
-    <li className="lw-row lw-row-block">
-      <div className="lw-title-row">
-        <strong>{year.year}</strong>
-        <span>{year.effective ? `${year.effective.start} → ${year.effective.end}` : t("dates.none")}</span>
-        {year.override ? <span className="lw-badge lw-badge-change">{t("dates.corrected")}</span> : null}
-        {year.computed ? <span className="lw-hint">{t("dates.computed", { start: year.computed.start, end: year.computed.end })}</span> : null}
+    <RowItem block>
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="lw-display" style={{ fontSize: 20 }}>{year.year}</span>
+        <span style={{ fontWeight: 600 }}>{year.effective ? `${day(year.effective.start)} → ${day(year.effective.end)}` : t("dates.none")}</span>
+        {year.override ? <StatusBadge status="pending" label={t("dates.corrected")} /> : null}
+        {year.computed ? <span style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{t("dates.computed", { start: day(year.computed.start), end: day(year.computed.end) })}</span> : null}
       </div>
       {save.feedback}
       {canEdit ? (
-        <form className="lw-row-actions" onSubmit={(e) => { e.preventDefault(); void save.run(`/api/catalog/festivals/${festivalId}/dates/${year.year}`, { startDate: start, endDate: end, note }, "PUT"); }}>
-          <label className="lw-visually-hidden" htmlFor={`s-${year.year}`}>{t("dates.first")}</label>
-          <input id={`s-${year.year}`} type="date" value={start} onChange={(e) => setStart(e.target.value)} />
-          <label className="lw-visually-hidden" htmlFor={`e-${year.year}`}>{t("dates.last")}</label>
-          <input id={`e-${year.year}`} type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
-          <label className="lw-visually-hidden" htmlFor={`n-${year.year}`}>{t("dates.note")}</label>
-          <input id={`n-${year.year}`} value={note} maxLength={200} placeholder={t("dates.note")} onChange={(e) => setNote(e.target.value)} />
-          <button type="submit" className="lw-button lw-button-small" disabled={save.busy}>{t("dates.correct")}</button>
-          {year.override ? (
-            <button type="button" className="lw-button lw-button-quiet lw-button-small" disabled={save.busy}
-              onClick={() => save.run(`/api/catalog/festivals/${festivalId}/dates/${year.year}`, undefined, "DELETE")}>{t("dates.useComputed")}</button>
-          ) : null}
+        <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void save.run(`/api/catalog/festivals/${festivalId}/dates/${year.year}`, { startDate: start, endDate: end, note }, "PUT"); }}>
+          <Grid min={160}>
+            <FormField label={t("dates.first")}><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></FormField>
+            <FormField label={t("dates.last")}><Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></FormField>
+            <FormField label={t("dates.note")}><Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} /></FormField>
+          </Grid>
+          <div className="flex flex-wrap justify-end gap-2">
+            {year.override ? <Button variant="ghost" disabled={save.busy} onClick={() => save.run(`/api/catalog/festivals/${festivalId}/dates/${year.year}`, undefined, "DELETE")}>{t("dates.useComputed")}</Button> : null}
+            <Button type="submit" disabled={save.busy}>{t("dates.correct")}</Button>
+          </div>
         </form>
       ) : null}
-    </li>
+    </RowItem>
   );
 }
 
 export function FestivalDatesPanel({ festivalId, years, canEdit }: { festivalId: string; years: FestivalYear[]; canEdit: boolean }) {
   const t = useTranslations("catalog");
   return (
-    <div className="lw-stack">
-      <p className="lw-hint">{t("dates.lead")}</p>
-      <ol className="lw-rows">{years.map((y) => <YearRow key={`${y.year}-${y.override?.start ?? ""}`} festivalId={festivalId} year={y} canEdit={canEdit} />)}</ol>
-    </div>
+    <Section title={t("tab.dates")} description={t("dates.lead")}>
+      <RowList>{years.map((y) => <YearRow key={`${y.year}-${y.override?.start ?? ""}`} festivalId={festivalId} year={y} canEdit={canEdit} />)}</RowList>
+    </Section>
   );
 }
 
@@ -293,27 +280,36 @@ export function PublishPanel({ type, id, status, check, canPublish }: { type: Re
   const save = useSave();
   const act = (action: "publish" | "unpublish" | "archive" | "restore") => save.run(`/api/catalog/${type}s/${id}/${action}`, {});
   return (
-    <section className="lw-card lw-stack" aria-labelledby="publish-heading">
-      <h2 id="publish-heading">{t("publish.title")}</h2>
-      <p><span className={`lw-badge lw-badge-${status === "published" ? "active" : status === "archived" ? "deactivated" : "pending"}`}>{t(`status.${status}`)}</span></p>
+    <section aria-labelledby="publish-heading" className="flex flex-col gap-4 rounded-2xl border p-5" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="publish-heading" style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t("publish.title")}</h2>
+        <StatusBadge status={status} label={t(`status.${status}`)} />
+      </div>
       {save.feedback}
       {status !== "archived" ? (
-        check.ready ? <p className="lw-alert lw-alert-success">{t("publish.ready")}</p> : (
-          <div>
-            <p>{t("publish.missing")}</p>
-            <ul className="lw-list">{check.problems.map((p) => <li key={p.code}>{p.message}</li>)}</ul>
+        check.ready ? (
+          <p className="flex items-center gap-2" style={{ margin: 0, fontSize: 13, color: "var(--lw-success)", fontWeight: 600 }}><CircleCheck className="size-4" />{t("publish.ready")}</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}>{t("publish.missing")}</p>
+            <ul className="flex flex-col gap-2" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {check.problems.map((p) => (
+                <li key={p.code} className="flex items-start gap-2" style={{ fontSize: 13, lineHeight: 1.45 }}>
+                  <CircleDashed className="mt-0.5 size-4 shrink-0" style={{ color: "var(--lw-warning)" }} />{p.message}
+                </li>
+              ))}
+            </ul>
           </div>
         )
-      ) : <p className="lw-hint">{t("publish.archivedHint")}</p>}
+      ) : <Hint>{t("publish.archivedHint")}</Hint>}
       {canPublish ? (
-        <div className="lw-row-actions">
-          {status === "draft" ? <button type="button" className="lw-button" disabled={save.busy || !check.ready} onClick={() => act("publish")}>{t("publish.publish")}</button> : null}
-          {status === "published" ? <button type="button" className="lw-button lw-button-quiet" disabled={save.busy} onClick={() => act("unpublish")}>{t("publish.unpublish")}</button> : null}
-          {status !== "archived" ? <button type="button" className="lw-button lw-button-danger lw-button-small" disabled={save.busy} onClick={() => act("archive")}>{t("publish.archive")}</button> : null}
-          {status === "archived" ? <button type="button" className="lw-button lw-button-quiet" disabled={save.busy} onClick={() => act("restore")}>{t("publish.restore")}</button> : null}
+        <div className="flex flex-col gap-2">
+          {status === "draft" ? <Button size="md" disabled={save.busy || !check.ready} onClick={() => act("publish")} style={{ justifyContent: "center" }}>{t("publish.publish")}</Button> : null}
+          {status === "published" ? <Button size="md" variant="secondary" disabled={save.busy} onClick={() => act("unpublish")} style={{ justifyContent: "center" }}>{t("publish.unpublish")}</Button> : null}
+          {status !== "archived" ? <Button variant="danger" disabled={save.busy} onClick={() => act("archive")} style={{ justifyContent: "center" }}>{t("publish.archive")}</Button> : null}
+          {status === "archived" ? <Button size="md" variant="secondary" disabled={save.busy} onClick={() => act("restore")} style={{ justifyContent: "center" }}>{t("publish.restore")}</Button> : null}
         </div>
       ) : null}
     </section>
   );
 }
-

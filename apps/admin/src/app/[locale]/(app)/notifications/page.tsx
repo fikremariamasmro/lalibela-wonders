@@ -28,13 +28,13 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
         </div>
       </div>
       {items.length === 0 ? <p className="lw-hint">{t("empty")}</p> : (
-        <ul className="lw-list lw-inbox">
+        <ul className="lw-card flex flex-col gap-1" style={{ listStyle: "none", margin: 0, padding: 8 }}>
           {items.map((item) => (
             <li key={item.id}>
               <OpenNotification id={item.id} link={item.link} read={item.readAtUtc !== null}>
-                <strong>{item.title}</strong>
-                <span>{item.body}</span>
-                <span className="lw-hint">{format.relativeTime(new Date(item.createdAtUtc))}</span>
+                <span style={{ fontSize: 13, fontWeight: item.readAtUtc ? 600 : 700 }}>{item.title}</span>
+                <span style={{ fontSize: 13, color: "var(--muted-foreground)", lineHeight: 1.45 }}>{item.body}</span>
+                <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{format.relativeTime(new Date(item.createdAtUtc))}</span>
               </OpenNotification>
             </li>
           ))}
