@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Bell, Settings } from "lucide-react";
 import { sendJson } from "../post-json";
+import { NotificationDetail } from "../notifications/notification-detail";
 
 interface Item { id: string; title: string; body: string; link: string | null; createdAtUtc: string; readAtUtc: string | null }
 
@@ -36,11 +37,15 @@ export function NotificationBell({ locale, unread: initialUnread }: { locale: st
     return () => { cancelled = true; document.removeEventListener("mousedown", close); document.removeEventListener("keydown", escape); };
   }, [open, unreadOnly]);
 
+  const [detail, setDetail] = useState<Item | null>(null);
   async function openItem(item: Item) {
     setOpen(false);
-    if (!item.readAtUtc) { await sendJson(`/api/notifications/inbox/${item.id}/read`); setUnread((n) => Math.max(0, n - 1)); }
-    if (item.link && new URL(item.link, window.location.href).origin === window.location.origin) router.push(new URL(item.link, window.location.href).pathname);
-    else router.refresh();
+    setDetail(item);
+    if (!item.readAtUtc) {
+      setUnread((n) => Math.max(0, n - 1));
+      setItems((list) => list?.map((i) => (i.id === item.id ? { ...i, readAtUtc: new Date().toISOString() } : i)) ?? null);
+      await sendJson(`/api/notifications/inbox/${item.id}/read`);
+    }
   }
   async function markAll() {
     await sendJson("/api/notifications/read-all");
@@ -97,7 +102,7 @@ export function NotificationBell({ locale, unread: initialUnread }: { locale: st
                   {list.map((item) => {
                     const isUnread = !item.readAtUtc;
                     return (
-                      <button key={item.id} type="button" onClick={() => void openItem(item)} className="flex w-full gap-3 rounded-md text-left"
+                      <button key={item.id} type="button" aria-haspopup="dialog" onClick={() => void openItem(item)} className="flex w-full gap-3 rounded-md text-left"
                         style={{ padding: "9px 10px", border: 0, background: isUnread ? "color-mix(in srgb, var(--lw-accent) 10%, transparent)" : "transparent", cursor: "pointer", color: "var(--foreground)" }}>
                         <span aria-hidden style={{ marginTop: 6, width: 8, height: 8, borderRadius: 4, flexShrink: 0, background: isUnread ? "var(--lw-accent)" : "transparent" }} />
                         <span className="flex min-w-0 flex-col gap-0.5">
@@ -115,6 +120,7 @@ export function NotificationBell({ locale, unread: initialUnread }: { locale: st
             style={{ padding: 10, borderTop: "1px solid var(--border)", fontSize: 12, fontWeight: 600, color: "var(--foreground)", textDecoration: "none" }}>{t("viewAll")}</Link>
         </div>
       ) : null}
+      <NotificationDetail item={detail} onClose={() => { setDetail(null); router.refresh(); }} />
     </div>
   );
 }

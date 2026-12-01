@@ -311,7 +311,10 @@
     "unreadOnly": "Unread only",
     "today": "Today",
     "earlier": "Earlier",
-    "viewAll": "View all notifications"
+    "viewAll": "View all notifications",
+    "close": "Close",
+    "openLinked": "Open",
+    "noBody": "No further details."
   },
   "audit": {
     "title": "Audit log",

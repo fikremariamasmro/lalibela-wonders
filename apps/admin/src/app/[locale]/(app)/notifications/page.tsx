@@ -63,7 +63,7 @@ export default async function NotificationsPage({ params, searchParams }: { para
               const Icon = iconFor(item.event);
               return (
                 <li key={item.id} style={{ borderTop: i ? "1px solid var(--border)" : undefined }}>
-                  <OpenNotification id={item.id} link={item.link} read={item.readAtUtc !== null} icon={<Icon className="size-4" aria-hidden />}
+                  <OpenNotification item={item} icon={<Icon className="size-4" aria-hidden />}
                     time={<time dateTime={item.createdAtUtc} title={format.dateTime(new Date(item.createdAtUtc), { dateStyle: "medium", timeStyle: "short" })}>{format.relativeTime(new Date(item.createdAtUtc))}</time>}>
                     <span style={{ fontSize: 13.5, fontWeight: item.readAtUtc ? 500 : 700, color: "var(--foreground)" }}>{item.title}</span>
                     <span className="line-clamp-2" style={{ fontSize: 13, color: "var(--muted-foreground)", lineHeight: 1.45 }}>{item.body}</span>

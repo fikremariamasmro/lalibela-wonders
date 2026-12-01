@@ -8,26 +8,31 @@ import { BellRing, CheckCheck, Lock, Send } from "lucide-react";
 import { Badge, Button, Switch } from "@lalibela/ui";
 import { Alert } from "../form-bits";
 import { sendJson } from "../post-json";
+import { NotificationDetail, type NotificationItem } from "./notification-detail";
 
-/** One inbox row, like BranaPay's messages: unread dot and weight, title, preview and time; opening it marks it read and follows its link. */
-export function OpenNotification({ id, link, read, icon, time, children }: { id: string; link: string | null; read: boolean; icon: ReactNode; time: ReactNode; children: ReactNode }) {
+/** One inbox row, like BranaPay's messages: unread dot and weight, title, preview and time. Opening it marks it read and shows it in full. */
+export function OpenNotification({ item, icon, time, children }: { item: NotificationItem; icon: ReactNode; time: ReactNode; children: ReactNode }) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const read = item.readAtUtc !== null;
   return (
-    <button type="button" data-unread={read ? undefined : true}
-      className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--muted)]"
-      style={{ border: 0, background: read ? "transparent" : "color-mix(in srgb, var(--lw-accent) 7%, transparent)", cursor: "pointer" }}
-      onClick={async () => {
-        if (!read) await sendJson(`/api/notifications/inbox/${id}/read`);
-        if (link && new URL(link, window.location.href).origin === window.location.origin) router.push(new URL(link, window.location.href).pathname);
-        else router.refresh();
-      }}>
-      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--secondary)", color: "var(--primary)" }}>
-        {icon}
-        {!read ? <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full" style={{ background: "var(--lw-accent)", boxShadow: "0 0 0 2px var(--card)" }} /> : null}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</span>
-      <span className="shrink-0" style={{ fontSize: 11.5, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>{time}</span>
-    </button>
+    <>
+      <button type="button" data-unread={read ? undefined : true} aria-haspopup="dialog"
+        className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--muted)]"
+        style={{ border: 0, background: read ? "transparent" : "color-mix(in srgb, var(--lw-accent) 7%, transparent)", cursor: "pointer" }}
+        onClick={async () => {
+          setOpen(true);
+          if (!read) await sendJson(`/api/notifications/inbox/${item.id}/read`);
+        }}>
+        <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--secondary)", color: "var(--primary)" }}>
+          {icon}
+          {!read ? <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full" style={{ background: "var(--lw-accent)", boxShadow: "0 0 0 2px var(--card)" }} /> : null}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</span>
+        <span className="shrink-0" style={{ fontSize: 11.5, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>{time}</span>
+      </button>
+      <NotificationDetail item={open ? item : null} onClose={() => { setOpen(false); if (!read) router.refresh(); }} />
+    </>
   );
 }
 
