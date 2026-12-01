@@ -770,6 +770,365 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.ToTable("tour_festivals", "catalog");
                 });
 
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.Page", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CoverImageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cover_image_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Placement")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("placement");
+
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("site");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pages");
+
+                    b.HasIndex("Site", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pages_site_key")
+                        .HasFilter("key IS NOT NULL");
+
+                    b.HasIndex("Site", "Kind")
+                        .HasDatabaseName("ix_pages_site_kind");
+
+                    b.HasIndex("Site", "Status")
+                        .HasDatabaseName("ix_pages_site_status");
+
+                    b.ToTable("pages", "content", t =>
+                        {
+                            t.HasCheckConstraint("ck_pages_guide_on_travel", "kind <> 'guide' OR site = 'travel'");
+                        });
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.PageFaq", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.HasKey("Id")
+                        .HasName("pk_page_faqs");
+
+                    b.HasIndex("PageId", "Position")
+                        .HasDatabaseName("ix_page_faqs_page_id_position");
+
+                    b.ToTable("page_faqs", "content");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.PageLink", b =>
+                {
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<string>("EntityType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("PageId", "EntityType", "EntityId")
+                        .HasName("pk_page_links");
+
+                    b.ToTable("page_links", "content");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.PageSlug", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_current");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("locale");
+
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("site");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("slug");
+
+                    b.HasKey("Id")
+                        .HasName("pk_page_slugs");
+
+                    b.HasIndex("PageId", "Locale")
+                        .IsUnique()
+                        .HasDatabaseName("ix_page_slugs_page_id_locale")
+                        .HasFilter("is_current");
+
+                    b.HasIndex("Site", "Locale", "Value")
+                        .IsUnique()
+                        .HasDatabaseName("ix_page_slugs_site_locale_slug");
+
+                    b.ToTable("page_slugs", "content");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.Redirect", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("FromPath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("from_path");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Site")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("site");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("source");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_code");
+
+                    b.Property<string>("To")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("to");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_redirects");
+
+                    b.HasIndex("Site", "FromPath")
+                        .IsUnique()
+                        .HasDatabaseName("ix_redirects_site_from_path");
+
+                    b.ToTable("redirects", "content");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.SiteSettings", b =>
+                {
+                    b.Property<string>("Site")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("site");
+
+                    b.Property<string>("BusinessName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("business_name");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("country");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)")
+                        .HasColumnName("latitude");
+
+                    b.Property<string>("LegalName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("legal_name");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("OpeningHours")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opening_hours");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("postal_code");
+
+                    b.Property<string>("Region")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("region");
+
+                    b.Property<string>("Social")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("social");
+
+                    b.Property<string>("Street")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("street");
+
+                    b.Property<string>("Town")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("town");
+
+                    b.Property<string>("Translations")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("translations");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("WhatsApp")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("whats_app");
+
+                    b.HasKey("Site")
+                        .HasName("pk_site_settings");
+
+                    b.ToTable("site_settings", "content");
+                });
+
             modelBuilder.Entity("LalibelaWonders.Modules.Identity.Persistence.Entities.OneTimeToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1755,6 +2114,26 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasConstraintName("fk_tour_festivals_tours_tour_id");
                 });
 
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.PageFaq", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Content.Persistence.Entities.Page", null)
+                        .WithMany("Faqs")
+                        .HasForeignKey("PageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_faqs_pages_page_id");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.PageLink", b =>
+                {
+                    b.HasOne("LalibelaWonders.Modules.Content.Persistence.Entities.Page", null)
+                        .WithMany("Links")
+                        .HasForeignKey("PageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_links_pages_page_id");
+                });
+
             modelBuilder.Entity("LalibelaWonders.Modules.Identity.Persistence.Entities.OneTimeToken", b =>
                 {
                     b.HasOne("LalibelaWonders.Modules.Identity.Persistence.Entities.User", null)
@@ -1846,6 +2225,13 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.Navigation("Itinerary");
 
                     b.Navigation("PriceTiers");
+                });
+
+            modelBuilder.Entity("LalibelaWonders.Modules.Content.Persistence.Entities.Page", b =>
+                {
+                    b.Navigation("Faqs");
+
+                    b.Navigation("Links");
                 });
 
             modelBuilder.Entity("LalibelaWonders.Modules.Identity.Persistence.Entities.User", b =>

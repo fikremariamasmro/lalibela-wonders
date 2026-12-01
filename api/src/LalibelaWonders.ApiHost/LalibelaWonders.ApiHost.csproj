@@ -9,6 +9,7 @@
     <ProjectReference Include="..\LalibelaWonders.Modules.Catalog\LalibelaWonders.Modules.Catalog.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Storage.S3\LalibelaWonders.Storage.S3.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Senders.Revalidation\LalibelaWonders.Senders.Revalidation.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Content\LalibelaWonders.Modules.Content.csproj" />
   </ItemGroup>
 
   <ItemGroup>

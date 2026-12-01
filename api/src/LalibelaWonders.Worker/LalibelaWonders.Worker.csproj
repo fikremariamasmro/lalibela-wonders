@@ -10,6 +10,7 @@
     <ProjectReference Include="..\LalibelaWonders.Senders.Smtp\LalibelaWonders.Senders.Smtp.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Senders.Revalidation\LalibelaWonders.Senders.Revalidation.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Senders.WebPush\LalibelaWonders.Senders.WebPush.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Content\LalibelaWonders.Modules.Content.csproj" />
   </ItemGroup>
 
   <ItemGroup>

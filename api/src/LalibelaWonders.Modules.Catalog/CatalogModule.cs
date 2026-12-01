@@ -39,6 +39,7 @@ public sealed class CatalogModule : IModule
         services.AddScoped<CatalogQueryHandlers>();
         services.AddScoped<PublicCatalogQueryHandlers>();
         services.AddScoped<IOutboxHandler, CatalogRevalidation>();
+        services.AddScoped<LalibelaWonders.Shared.Catalog.ICatalogLookup, CatalogLookup>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)

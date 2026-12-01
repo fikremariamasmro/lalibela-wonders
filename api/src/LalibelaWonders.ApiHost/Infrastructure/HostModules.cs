@@ -1,5 +1,6 @@
 using LalibelaWonders.Modules.Audit;
 using LalibelaWonders.Modules.Catalog;
+using LalibelaWonders.Modules.Content;
 using LalibelaWonders.Modules.Identity;
 using LalibelaWonders.Modules.Media;
 using LalibelaWonders.Modules.Notifications;
@@ -12,7 +13,7 @@ namespace LalibelaWonders.ApiHost.Infrastructure;
 /// after its docs are complete (docs/standards/module-development-standard.md).</summary>
 public static class HostModules
 {
-    public static IModule[] Create() => [new IdentityModule(), new NotificationsModule(), new AuditModule(), new MediaModule(), new CatalogModule()];
+    public static IModule[] Create() => [new IdentityModule(), new NotificationsModule(), new AuditModule(), new MediaModule(), new CatalogModule(), new ContentModule()];
 
     /// <summary>Puts every module's tables in the migration model (migrations, design time, tests).</summary>
     public static void RegisterSchemas()

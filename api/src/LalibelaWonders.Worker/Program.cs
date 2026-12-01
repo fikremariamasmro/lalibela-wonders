@@ -1,4 +1,5 @@
 using LalibelaWonders.Modules.Catalog;
+using LalibelaWonders.Modules.Content;
 using LalibelaWonders.Modules.Identity;
 using LalibelaWonders.Modules.Media;
 using LalibelaWonders.Modules.Notifications;
@@ -44,7 +45,7 @@ builder.Services.AddHostedService<RecurringJobsWorker>();
 builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
 
 // The modules whose outbox handlers and recurring jobs the worker runs, in the API host's order.
-IModule[] modules = [new IdentityModule(), new NotificationsModule(), new MediaModule(), new CatalogModule()];
+IModule[] modules = [new IdentityModule(), new NotificationsModule(), new MediaModule(), new CatalogModule(), new ContentModule()];
 foreach (var module in modules)
 {
     module.AddServices(builder.Services, builder.Configuration);

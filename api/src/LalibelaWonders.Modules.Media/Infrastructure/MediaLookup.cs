@@ -22,7 +22,7 @@ internal sealed class MediaLookup(MediaDbContext db, IObjectStorage storage) : I
                 : [];
             var alt = a.Texts.Where(t => !string.IsNullOrWhiteSpace(t.Alt)).ToDictionary(t => t.Locale, t => t.Alt!);
             var caption = a.Texts.Where(t => !string.IsNullOrWhiteSpace(t.Caption)).ToDictionary(t => t.Locale, t => t.Caption!);
-            return new MediaImage(a.Id, a.Width, a.Height, a.Color, a.Placeholder, alt, caption, a.Credit, alt.ContainsKey(Locales.Default), sources);
+            return new MediaImage(a.Id, a.Width, a.Height, a.Color, a.Placeholder, alt, caption, a.Credit, alt.ContainsKey(Locales.Default), sources, a.Scope);
         });
     }
 }
