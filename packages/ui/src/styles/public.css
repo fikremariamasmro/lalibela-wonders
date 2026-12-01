@@ -118,7 +118,8 @@ a { color: inherit; }
 .lw-site-footer-brand p { margin: 1rem 0 0; max-width: 24rem; line-height: 1.65; font-size: 0.95rem; }
 .lw-site-footer-col h2 { margin: 0 0 0.75rem; font-family: var(--lw-font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lw-accent); }
 .lw-site-footer ul { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
-.lw-site-footer a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; font-weight: 600; color: #fff; }
+.lw-site-footer-col { min-width: 0; }
+.lw-site-footer a { display: inline-flex; align-items: center; min-height: 40px; max-width: 100%; text-decoration: none; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
 .lw-site-footer a:hover { color: var(--lw-accent); }
 .lw-site-footer-bottom { margin: 0; padding-top: 1.5rem; font-size: 0.85rem; opacity: 0.7; }
 @media (max-width: 720px) { .lw-site-footer-top { grid-template-columns: 1fr 1fr; } .lw-site-footer-brand { grid-column: 1 / -1; } }

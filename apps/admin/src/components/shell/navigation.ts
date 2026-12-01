@@ -1,5 +1,5 @@
 import {
-  FileText, SlidersHorizontal, CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
+  CalendarCheck, FileText, Inbox, SlidersHorizontal, CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
   ShoppingCart, UserRound, type LucideIcon,
 } from "lucide-react";
 
@@ -73,6 +73,8 @@ export const MODULES: ModuleDef[] = [
     key: "travel", href: "/travel",
     tabs: [
       { href: "/travel", label: "overview", icon: House },
+      { href: "/travel/enquiries", label: "enquiries", icon: Inbox, permission: "bookings.view" },
+      { href: "/travel/bookings", label: "bookings", icon: CalendarCheck, permission: "bookings.view" },
       { href: "/travel/tours", label: "tours", icon: Map, permission: "catalog.view" },
       { href: "/travel/destinations", label: "destinations", icon: MapPin, permission: "catalog.view" },
       { href: "/travel/festivals", label: "festivals", icon: Sparkles, permission: "catalog.view" },
@@ -90,7 +92,7 @@ export const MODULES: ModuleDef[] = [
 
 /** What is planned in each module, shown on its overview until the screens exist (implementation plan). */
 export const PLANNED: Record<ModuleDef["key"], { icon: LucideIcon; key: string; phase: number }[]> = {
-  travel: [{ icon: CalendarDays, key: "enquiries", phase: 1 }, { icon: ShoppingCart, key: "bookings", phase: 1 }],
+  travel: [],
   shop: [
     { icon: Package, key: "products", phase: 2 }, { icon: ShoppingCart, key: "orders", phase: 2 },
     { icon: Send, key: "shipping", phase: 2 }, { icon: UserRound, key: "customers", phase: 2 },

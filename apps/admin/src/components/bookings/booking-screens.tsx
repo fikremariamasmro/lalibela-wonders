@@ -1,0 +1,83 @@
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Alert } from "@/components/form-bits";
+import { PageHeader } from "@/components/shell/page-header";
+import { apiFetch } from "@/lib/api";
+import type { RecordSummary } from "@/lib/catalog";
+import { KIND_STATUSES, type BookingDetail, type BookingSummary, type Instructions, type ListKind, type Ledger } from "@/lib/bookings";
+import { accessToken, can, requireMe } from "@/lib/session";
+import { BookingList, type ListState, type TourOption } from "./booking-list";
+import { BookingView } from "./booking-detail";
+
+type Search = Promise<Record<string, string | string[] | undefined>>;
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function tourOptions(token: string | null, allowed: boolean): Promise<TourOption[]> {
+  if (!allowed) return [];
+  const tours = (await apiFetch<RecordSummary[]>("/api/v1/catalog/tours", { token })).body.data ?? [];
+  return tours.filter((x) => x.status !== "archived").map((x) => ({ id: x.id, title: `${x.heading ?? x.code ?? x.id}${x.status === "draft" ? " (draft)" : ""}` }));
+}
+
+/** Tours & Travel › Enquiries or Bookings: the shared table, paged on the server. */
+export async function BookingListScreen({ kind, params, searchParams }: { kind: ListKind; params: Promise<{ locale: string }>; searchParams: Search }) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const me = await requireMe(locale);
+  if (!can(me, "bookings.view")) notFound();
+  const t = await getTranslations("bookings");
+  const token = await accessToken();
+  const one = (k: string) => (typeof query[k] === "string" ? (query[k] as string).slice(0, 100) : "");
+  const size = Number(one("pageSize"));
+  const status = KIND_STATUSES[kind].includes(one("status")) ? one("status") : "";
+  const state: ListState = {
+    status, search: one("search"), sort: ["start", "oldest"].includes(one("sort")) ? one("sort") : "",
+    page: Math.max(1, Math.floor(Number(one("page"))) || 1), pageSize: [10, 25, 50, 100].includes(size) ? size : 25,
+  };
+  const api = new URLSearchParams({
+    status: status || (kind === "enquiries" ? "open" : "booked"), page: String(state.page), pageSize: String(state.pageSize),
+    ...(state.search ? { search: state.search } : {}), ...(state.sort ? { sort: state.sort } : {}),
+  });
+  const canAdd = can(me, "bookings.manage");
+  const [result, tours] = await Promise.all([
+    apiFetch<{ items: BookingSummary[]; total: number }>(`/api/v1/bookings/bookings?${api}`, { token }),
+    tourOptions(token, canAdd && kind === "enquiries" && can(me, "catalog.view")),
+  ]);
+  return (
+    <div className="flex flex-col">
+      <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5, maxWidth: 760 }}>{t(`lead.${kind}`)}</p>
+      {!result.body.success ? <div className="mb-3"><Alert kind="error">{result.body.message}</Alert></div> : null}
+      <BookingList locale={locale} kind={kind} rows={result.body.data?.items ?? []} total={result.body.data?.total ?? 0} state={state} canAdd={canAdd} tours={tours} />
+    </div>
+  );
+}
+
+/** One enquiry or booking. The same page from either tab; the breadcrumb follows where it stands now. */
+export async function BookingScreen({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale, id } = await params;
+  if (!GUID.test(id)) notFound();
+  const me = await requireMe(locale);
+  if (!can(me, "bookings.view")) notFound();
+  const t = await getTranslations("bookings");
+  const nav = await getTranslations("nav");
+  const token = await accessToken();
+  const payView = can(me, "payments.view");
+  const [result, ledger, instructions, tours] = await Promise.all([
+    apiFetch<BookingDetail>(`/api/v1/bookings/bookings/${id}`, { token }),
+    payView ? apiFetch<Ledger>(`/api/v1/payments/ledger/booking/${id}`, { token }) : null,
+    payView ? apiFetch<Instructions>("/api/v1/payments/instructions/travel", { token }) : null,
+    tourOptions(token, can(me, "bookings.quote") && can(me, "catalog.view")),
+  ]);
+  const b = result.body.data;
+  if (!b) notFound();
+  const tab = ["enquiry", "quoted", "declined"].includes(b.status) ? "enquiries" : "bookings";
+  const ins = instructions?.body.data;
+  const instructionsSet = Boolean(ins && (ins.accountNumber || ins.iban || Object.values(ins.texts).some(Boolean)));
+  return (
+    <div className="flex flex-col">
+      <PageHeader crumbs={[{ label: nav("travel"), href: "/travel" }, { label: nav(tab), href: `/travel/${tab}` }, { label: b.reference }]}
+        title={b.name} description={`${b.tourTitle ?? t("privateTrip")} · ${t(`status.${b.status}`)}`} />
+      <BookingView booking={b} ledger={ledger?.body.data ?? null} instructionsSet={instructionsSet || !payView} tours={tours}
+        can={{ manage: can(me, "bookings.manage"), quote: can(me, "bookings.quote"), payView, payRecord: can(me, "payments.record"), payConfirm: can(me, "payments.confirm") }} />
+    </div>
+  );
+}

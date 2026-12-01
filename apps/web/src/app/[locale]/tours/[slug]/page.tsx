@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CalendarDays, Check, Clock, MapPin, MessageCircle, Moon, Mountain, Users, Utensils, X } from "lucide-react";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@lalibela/site-config";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { EnquiryForm } from "@/components/enquiry-form";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { Picture } from "@/components/picture";
@@ -139,6 +140,12 @@ export default async function TourPage({ params }: Props) {
               <div className="lw-gallery">{x.gallery.slice(0, 9).map((g) => <Picture key={g.id} image={g} locale={locale} sizes="(max-width: 640px) 50vw, 300px" className="lw-gallery-item" />)}</div>
             </section>
           ) : null}
+
+          <section id="enquire" className="lw-enquiry-section" aria-labelledby="enquire-title">
+            <h2 id="enquire-title">{t("enquireTitle")}</h2>
+            <p className="lw-section-lead">{t("enquireLead")}</p>
+            <EnquiryForm locale={locale} tourSlug={x.slug} tourTitle={x.title} whatsapp={ask} />
+          </section>
         </div>
 
         <aside className="lw-book-panel" aria-label={t("book")}>
@@ -146,7 +153,7 @@ export default async function TourPage({ params }: Props) {
             <Price from={x.prices.from} onRequest={x.prices.onRequest} locale={locale} large />
             <p>{x.prices.onRequest ? t("onRequestText") : t("priceText")}</p>
             <a className="lw-cta lw-cta-gold lw-cta-block" href={ask} rel="noopener"><MessageCircle size={18} aria-hidden="true" />{t("askWhatsapp")}</a>
-            <Link className="lw-cta lw-cta-line lw-cta-block" href={`/${locale}/contact?tour=${encodeURIComponent(x.slug)}`}>{t("enquire")}</Link>
+            <a className="lw-cta lw-cta-line lw-cta-block" href="#enquire">{t("enquire")}</a>
             <ul className="lw-book-points">
               <li><Check size={16} aria-hidden="true" />{t("point1")}</li>
               <li><Check size={16} aria-hidden="true" />{t("point2")}</li>

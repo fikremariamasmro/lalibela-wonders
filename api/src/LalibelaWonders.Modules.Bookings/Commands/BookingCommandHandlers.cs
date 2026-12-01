@@ -90,7 +90,7 @@ internal sealed class BookingCommandHandlers(BookingStore store, BookingNotifier
             ["tour"] = BookingNotifier.TourText(b, b.Locale), ["dates"] = BookingNotifier.Dates(b, b.Locale), ["party"] = BookingNotifier.PartyText(b, b.Locale),
             ["lines"] = string.Join("\n", quote.Lines.Select(l => $"- {l.Description}{(l.Quantity > 1 ? $" × {l.Quantity}" : "")}: {BookingNotifier.Money(l.TotalCents, b.Locale)}")),
             ["total"] = BookingNotifier.Money(total, b.Locale), ["deposit"] = BookingNotifier.Money(deposit, b.Locale), ["balance"] = BookingNotifier.Money(total - deposit, b.Locale),
-            ["balanceDue"] = BookingNotifier.Date(balanceDue, b.Locale), ["validUntil"] = BookingNotifier.Date(quote.ValidUntil, b.Locale), ["note"] = note ?? "",
+            ["balanceDue"] = BookingNotifier.Date(balanceDue, b.Locale), ["validUntil"] = BookingNotifier.Date(quote.ValidUntil, b.Locale), ["note"] = note is null ? "" : $"{note}\n\n", // with its own paragraph break, so no gap when empty
             ["instructions"] = BookingNotifier.Instructions(instructions, b),
         });
         store.Db.Audit(caller.UserId, BookingsAuditActions.QuoteSent, Entity, id.ToString(), AuditEntries.Details(new { b.Reference, quote.Number, total, deposit, quote.ValidUntil }));

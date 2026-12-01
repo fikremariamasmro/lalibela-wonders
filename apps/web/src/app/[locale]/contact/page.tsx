@@ -4,7 +4,8 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@lalibela/site-config";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Markdown } from "@/components/markdown";
-import { page as loadPage, pages, settings, type Page } from "@/lib/data";
+import { isMoved, page as loadPage, pages, settings, tour as loadTour, type Page } from "@/lib/data";
+import { EnquiryForm } from "@/components/enquiry-form";
 import { origin, pageMetadata } from "@/lib/seo";
 import { displayPhone, whatsappHref } from "@/lib/whatsapp";
 
@@ -28,11 +29,12 @@ export default async function ContactPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("contact");
   const { tour } = await searchParams;
-  const [s, list] = await Promise.all([settings(locale), pages(locale)]);
+  const [s, list, asked] = await Promise.all([settings(locale), pages(locale), tour ? loadTour(locale, tour.slice(0, 120)) : null]);
+  const askedTour = asked?.data && !isMoved(asked.data) ? asked.data : null;
   const keyed = list.data?.items.find((p) => p.key === "contact");
   const text = keyed ? ((await loadPage(locale, keyed.slug)).data as Page | null) : null;
   const x = s.data;
-  const message = tour ? t("whatsappTour", { tour: tour.replace(/-/g, " ") }) : t("whatsappMessage");
+  const message = askedTour ? t("whatsappTour", { tour: askedTour.title }) : t("whatsappMessage");
   const address = x ? [x.street, x.town, x.region, x.country === "ET" ? t("ethiopia") : x.country].filter(Boolean).join(", ") : "";
   const dayName = (d: string) => new Intl.DateTimeFormat(locale, { weekday: "long" }).format(new Date(2026, 0, 5 + DAYS.indexOf(d as (typeof DAYS)[number])));
   return (
@@ -68,8 +70,15 @@ export default async function ContactPage({ params, searchParams }: Props) {
                 <p className="lw-note">{t("timezone")}</p>
               </section>
             ) : null}
-            {text?.body ? <Markdown text={text.body} className="lw-prose" /> : <p className="lw-note">{t("enquiryNote")}</p>}
+            {text?.body ? <Markdown text={text.body} className="lw-prose" /> : null}
           </div>
+        </div>
+      </section>
+      <section id="enquire" className="lw-band lw-enquiry-section" aria-labelledby="enquire-title">
+        <div className="lw-container lw-narrow">
+          <h2 id="enquire-title">{t("formTitle")}</h2>
+          <p className="lw-section-lead">{t("enquiryNote")}</p>
+          <EnquiryForm locale={locale} tourSlug={askedTour?.slug} tourTitle={askedTour?.title} whatsapp={whatsappHref(message, x?.whatsApp)} />
         </div>
       </section>
     </>

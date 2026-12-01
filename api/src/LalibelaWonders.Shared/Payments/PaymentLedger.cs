@@ -7,12 +7,28 @@ public sealed record LedgerRequest(string Kind, int AmountUsdCents, DateOnly Due
 public sealed record PaymentInstructionsText(string? BankName, string? AccountName, string? AccountNumber, string? Swift, string? Iban, string? Text)
 {
     /// <summary>The instructions as plain lines for an email.</summary>
-    public string AsText(string referenceLabel, string reference) => string.Join("\n", new[]
+    /// <summary>The bank details and the customer's reference, labelled in the customer's language, then the site's own text.</summary>
+    public string AsText(string locale, string reference)
     {
-        BankName is null ? null : $"Bank: {BankName}", AccountName is null ? null : $"Account name: {AccountName}",
-        AccountNumber is null ? null : $"Account number: {AccountNumber}", Swift is null ? null : $"SWIFT/BIC: {Swift}", Iban is null ? null : $"IBAN: {Iban}",
-        $"{referenceLabel}: {reference}", Text is null ? null : $"\n{Text}",
-    }.Where(l => l is not null));
+        var l = PaymentLabels.For(locale);
+        return string.Join("\n", new[]
+        {
+            BankName is null ? null : $"{l.Bank}: {BankName}", AccountName is null ? null : $"{l.AccountName}: {AccountName}",
+            AccountNumber is null ? null : $"{l.AccountNumber}: {AccountNumber}", Swift is null ? null : $"SWIFT/BIC: {Swift}", Iban is null ? null : $"IBAN: {Iban}",
+            $"{l.Reference}: {reference}", Text is null ? null : $"\n{Text}",
+        }.Where(x => x is not null));
+    }
+}
+
+/// <summary>How bank details are labelled in each launch language.</summary>
+public sealed record PaymentLabels(string Bank, string AccountName, string AccountNumber, string Reference)
+{
+    public static PaymentLabels For(string locale) => locale switch
+    {
+        "de" => new("Bank", "Kontoinhaber", "Kontonummer", "Verwendungszweck"),
+        "fr" => new("Banque", "Titulaire du compte", "Numéro de compte", "Référence à indiquer"),
+        _ => new("Bank", "Account name", "Account number", "Reference to quote"),
+    };
 }
 
 /// <summary>Payments' side for modules that sell (Bookings, later Shop), implemented by Payments. The server computes

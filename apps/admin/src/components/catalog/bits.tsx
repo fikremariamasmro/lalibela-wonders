@@ -176,14 +176,15 @@ export function GalleryPicker({ label, value, images, onChange, disabled, error 
 }
 
 /** A list of short texts, one per line (highlights, inclusions, exclusions). */
-export function LinesField({ label, value, onChange, hint, error, lang, disabled }: {
-  label: string; value: string[]; onChange: (lines: string[]) => void; hint?: string; error?: string; lang?: string; disabled?: boolean;
+export function LinesField({ label, value, onChange, hint, error, lang, disabled, placeholder }: {
+  label: string; value: string[]; onChange: (lines: string[]) => void; hint?: string; error?: string; lang?: string; disabled?: boolean; placeholder?: string;
 }) {
   const id = useId();
+  const t = useTranslations("catalog");
   const [text, setText] = useState(value.join("\n"));
   return (
     <FormField label={label} htmlFor={id} error={error} hint={hint}>
-      <textarea id={id} rows={Math.min(10, Math.max(3, value.length + 1))} value={text} lang={lang} disabled={disabled}
+      <textarea id={id} rows={Math.min(10, Math.max(3, value.length + 1))} value={text} lang={lang} disabled={disabled} placeholder={placeholder ?? t("onePerLine")}
         onChange={(e) => setText(e.target.value)} onBlur={() => onChange(text.split("\n").map((l) => l.trim()).filter(Boolean))}
         aria-invalid={error ? true : undefined}
         className="w-full rounded-lg border px-3 py-2 outline-none focus:border-[var(--primary)] focus:ring-3 focus:ring-[color-mix(in_srgb,var(--primary)_16%,transparent)]"

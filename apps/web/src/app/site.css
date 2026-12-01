@@ -195,3 +195,45 @@
 .lw-hours dt { color: var(--lw-ink-muted); }
 .lw-hours dd { margin: 0; font-weight: 600; }
 @media (max-width: 860px) { .lw-contact-layout { grid-template-columns: 1fr; } }
+
+/* Trip enquiry form (tour pages, contact page). */
+.lw-enquiry-section { scroll-margin-top: 96px; }
+.lw-enquiry { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.75rem; border-radius: var(--lw-radius-lg); background: var(--lw-surface); border: 1px solid var(--lw-border); box-shadow: 0 14px 40px rgba(36,24,17,0.08); }
+.lw-enquiry-about { margin: 0; padding: 0.7rem 1rem; border-radius: 10px; background: var(--lw-secondary-soft); color: var(--lw-primary); font-weight: 600; }
+.lw-enquiry-alert { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #fdecea; color: #8f1d14; border: 1px solid #f5c2bd; }
+.lw-enquiry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem 1.25rem; align-items: start; }
+.lw-field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.95rem; }
+.lw-field > span { font-weight: 600; }
+.lw-field input, .lw-field select, .lw-field textarea { font: inherit; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1.5px solid var(--lw-border); background: #fff; color: var(--lw-ink); min-height: 46px; }
+.lw-field textarea { resize: vertical; }
+.lw-field input:focus, .lw-field select:focus, .lw-field textarea:focus { outline: none; border-color: var(--lw-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lw-primary) 18%, transparent); }
+.lw-field [aria-invalid="true"] { border-color: #c0392b; }
+.lw-field small { color: var(--lw-ink-muted); font-size: 0.82rem; }
+.lw-field small[id], .lw-field-error { color: #b42318; font-size: 0.82rem; }
+.lw-check { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.92rem; line-height: 1.5; color: var(--lw-ink-muted); cursor: pointer; }
+.lw-check input { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; accent-color: var(--lw-primary); flex: none; }
+.lw-check-inline { align-self: end; min-height: 46px; align-items: center; }
+.lw-enquiry-party { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+.lw-counter { display: flex; align-items: center; gap: 0.9rem; font-weight: 600; }
+.lw-counter > div { display: inline-flex; align-items: center; border: 1.5px solid var(--lw-border); border-radius: 999px; overflow: hidden; }
+.lw-counter button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; background: transparent; color: var(--lw-primary); cursor: pointer; }
+.lw-counter button:disabled { opacity: 0.35; cursor: default; }
+.lw-counter button:hover:not(:disabled) { background: var(--lw-secondary-soft); }
+.lw-counter output { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.lw-enquiry-interests { border: 0; margin: 0; padding: 0; }
+.lw-enquiry-interests legend { font-weight: 600; margin-bottom: 0.5rem; padding: 0; }
+.lw-enquiry-interests > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lw-enquiry-interests button { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1.5px solid var(--lw-border); background: #fff; color: var(--lw-ink); cursor: pointer; }
+.lw-enquiry-interests button[aria-pressed="true"] { background: var(--lw-primary); border-color: var(--lw-primary); color: #fff; }
+.lw-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.lw-enquiry .lw-cta { align-self: flex-start; }
+.lw-enquiry-done { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; padding: 2rem; border-radius: var(--lw-radius-lg); background: var(--lw-secondary-soft); color: var(--lw-ink); }
+.lw-enquiry-done > svg { color: #2f8f4e; }
+.lw-enquiry-done h3 { margin: 0; font-size: 1.5rem; }
+.lw-enquiry-done p { margin: 0; line-height: 1.6; }
+.lw-enquiry-ref strong { font-family: ui-monospace, monospace; letter-spacing: 0.03em; }
+.lw-enquiry-steps { list-style: decimal; margin: 0.25rem 0 0.5rem; padding-left: 1.4rem; display: grid; gap: 0.35rem; line-height: 1.5; }
+@media (max-width: 640px) { .lw-enquiry { padding: 1.15rem; } }
+.lw-narrow { max-width: 52rem; }
+.lw-section-lead { margin: 0 0 1.25rem; max-width: 42rem; line-height: 1.6; color: var(--lw-ink-muted); }
+.lw-enquiry-section h2 { margin: 0 0 0.5rem; }

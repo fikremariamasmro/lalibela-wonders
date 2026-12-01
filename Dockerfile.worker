@@ -27,8 +27,9 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
     && echo "$GIT_SHA" > /app/publish/git-sha.txt
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
-ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
-RUN apk add --no-cache wget krb5-libs
+# Full ICU: emails to travellers show dates and amounts the way their language writes them (de, fr).
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0
+RUN apk add --no-cache wget krb5-libs icu-libs icu-data-full
 WORKDIR /app
 COPY --from=build /app/publish .
 RUN mkdir -p /app/dp-keys && chown app:app /app/dp-keys

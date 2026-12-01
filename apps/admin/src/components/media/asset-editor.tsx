@@ -66,9 +66,9 @@ export function AssetEditor({ asset, locales, canManage }: { asset: EditableAsse
               return (
                 <div key={l.code} className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--border)" }}>
                   <span style={{ fontSize: 13, fontWeight: 700 }}>{l.name}{l.code === "en" ? <span style={{ color: "var(--destructive)" }}> *</span> : null}</span>
-                  <TextAreaField label={t("alt")} rows={3} lang={l.code} value={texts[l.code].alt} onChange={(v) => set(l.code, "alt", v.slice(0, MAX_ALT))}
+                  <TextAreaField label={t("alt")} rows={3} placeholder={t("altPlaceholder")} lang={l.code} value={texts[l.code].alt} onChange={(v) => set(l.code, "alt", v.slice(0, MAX_ALT))}
                     error={error} hint={t("count", { used: texts[l.code].alt.length, max: MAX_ALT })} />
-                  <TextAreaField label={t("caption")} rows={2} lang={l.code} value={texts[l.code].caption} onChange={(v) => set(l.code, "caption", v.slice(0, MAX_CAPTION))} />
+                  <TextAreaField label={t("caption")} rows={2} placeholder={t("captionPlaceholder")} lang={l.code} value={texts[l.code].caption} onChange={(v) => set(l.code, "caption", v.slice(0, MAX_CAPTION))} />
                 </div>
               );
             })}

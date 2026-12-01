@@ -59,7 +59,7 @@ export function PricesForm({ id, version, prices, canEdit }: { id: string; versi
                       <td style={{ ...cell, fontWeight: 600 }}>{i === shown.length - 1 ? t("prices.andMore", { min: r.min }) : r.min}</td>
                       <td style={cell}>
                         {i === shown.length - 1 ? <span style={{ color: "var(--muted-foreground)" }}>—</span> : (
-                          <Input aria-label={t("prices.upToFor", { min: r.min })} type="number" min={r.min} max={60} value={r.max} style={{ maxWidth: 110 }}
+                          <Input aria-label={t("prices.upToFor", { min: r.min })} type="number" min={r.min} max={60} placeholder={String(r.min)} value={r.max} style={{ maxWidth: 110 }}
                             onChange={(e) => setRows((all) => all.map((x, j) => (j === i ? { ...x, max: e.target.value } : x)))} />
                         )}
                       </td>

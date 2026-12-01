@@ -49,9 +49,10 @@ ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 ENTRYPOINT ["sh", "-c", "exec ./efbundle --connection \"$ConnectionStrings__Postgres\""]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
-ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+# Full ICU: emails to travellers show dates and amounts the way their language writes them (de, fr).
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0
 # wget for the health check; krb5-libs so Npgsql's GSSAPI probe doesn't log a missing library on every connection.
-RUN apk add --no-cache wget krb5-libs
+RUN apk add --no-cache wget krb5-libs icu-libs icu-data-full
 WORKDIR /app
 COPY --from=build /app/publish .
 # Created and owned here, so a named volume mounted at this path starts writable by the non-root user.

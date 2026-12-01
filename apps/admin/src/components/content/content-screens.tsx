@@ -12,6 +12,8 @@ import { PageEditor, type LinkOption } from "./page-editor";
 import { PageList } from "./page-list";
 import { RedirectsTable, type RedirectState } from "./redirects-table";
 import { SettingsForm } from "./settings-form";
+import { InstructionsForm } from "../bookings/instructions-form";
+import type { Instructions } from "@/lib/bookings";
 
 type Params = Promise<{ locale: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -91,9 +93,12 @@ export async function SettingsScreen({ site, params, searchParams }: { site: Sit
   const size = Number(one("pageSize"));
   const state: RedirectState = { search: one("search"), page: Math.max(1, Math.floor(Number(one("page"))) || 1), pageSize: [10, 25, 50, 100].includes(size) ? size : 25 };
   const api = new URLSearchParams({ site, page: String(state.page), pageSize: String(state.pageSize), ...(state.search ? { search: state.search } : {}) });
-  const [settings, redirects] = await Promise.all([
+  // Payment instructions belong to the site that takes payments: Tours & Travel now, the shop with its orders (Phase 2).
+  const payments = site === "travel" && can(me, "payments.view");
+  const [settings, redirects, instructions] = await Promise.all([
     apiFetch<SiteSettings>(`/api/v1/content/settings/${site}`, { token }),
     apiFetch<{ items: Redirect[]; total: number }>(`/api/v1/content/redirects?${api}`, { token }),
+    payments ? apiFetch<Instructions>(`/api/v1/payments/instructions/${site}`, { token }) : null,
   ]);
   return (
     <Tabbed label={t("settings.label")} idPrefix={`settings-${site}`} tabs={[
@@ -107,6 +112,9 @@ export async function SettingsScreen({ site, params, searchParams }: { site: Sit
             state={state} canManage={can(me, "content.redirects.manage")} />
         </div>
       ) },
+      ...(instructions ? [{ key: "payments", label: t("settings.payments"), content: instructions.body.data
+        ? <InstructionsForm instructions={instructions.body.data} canEdit={can(me, "payments.settings.manage")} />
+        : <Alert kind="error">{instructions.body.message}</Alert> }] : []),
     ]} />
   );
 }

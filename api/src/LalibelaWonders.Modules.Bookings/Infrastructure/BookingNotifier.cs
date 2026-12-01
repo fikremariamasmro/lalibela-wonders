@@ -19,8 +19,14 @@ internal sealed class BookingNotifier(BookingStore store, IDataProtectionProvide
 
     /// <summary>"US$ 1,150.00" in English, "US$ 1.150,00" in German, "US$ 1 150,00" in French.</summary>
     public static string Money(int cents, string locale) => $"US$ {(cents / 100m).ToString("N2", Culture(locale))}";
-    private static CultureInfo Culture(string locale) => CultureInfo.GetCultureInfo(locale switch { "de" => "de-DE", "fr" => "fr-FR", _ => "en-GB" });
-    public static string Date(DateOnly? day, string locale) => day is { } d ? d.ToString("d MMMM yyyy", Culture(locale)) : "—";
+    /// <summary>The traveller's language's way of writing numbers and dates; the invariant culture where the host has no ICU data.</summary>
+    private static CultureInfo Culture(string locale)
+    {
+        try { return CultureInfo.GetCultureInfo(locale switch { "de" => "de-DE", "fr" => "fr-FR", _ => "en-GB" }, predefinedOnly: true); }
+        catch (CultureNotFoundException) { return CultureInfo.InvariantCulture; }
+    }
+    /// <summary>11. März 2027, 11 mars 2027, 11 March 2027.</summary>
+    public static string Date(DateOnly? day, string locale) => day is { } d ? d.ToString(locale == "de" ? "d. MMMM yyyy" : "d MMMM yyyy", Culture(locale)) : "—";
 
     public static string PartyText(Booking b, string locale)
     {
@@ -55,5 +61,5 @@ internal sealed class BookingNotifier(BookingStore store, IDataProtectionProvide
 
     /// <summary>The site's payment instructions as email lines, with the booking's reference to quote.</summary>
     public static string Instructions(PaymentInstructionsText? x, Booking b) =>
-        x?.AsText(b.Locale switch { "de" => "Verwendungszweck", "fr" => "Référence à indiquer", _ => "Reference to quote" }, b.Reference) ?? "";
+        x?.AsText(b.Locale, b.Reference) ?? "";
 }

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { CalendarDays, Map, MapPin, Sparkles } from "lucide-react";
+import { CalendarCheck, CalendarDays, Inbox, Map, MapPin, Send, Sparkles } from "lucide-react";
 import { Badge, StatCard } from "@lalibela/ui";
-import { PLANNED } from "@/components/shell/navigation";
 import { apiFetch } from "@/lib/api";
 import type { Departure, RecordSummary } from "@/lib/catalog";
+import type { BookingCounts, BookingSummary } from "@/lib/bookings";
 import { accessToken, can, requireMe } from "@/lib/session";
 
 type Attention = { href: string; text: string };
@@ -23,13 +23,18 @@ export default async function TravelOverview({ params }: { params: Promise<{ loc
   const catalog = can(me, "catalog.view");
   const media = can(me, "media.asset.view");
 
-  const [tours, destinations, festivals, departures, needsAlt] = await Promise.all([
+  const bookings = can(me, "bookings.view");
+  const [tours, destinations, festivals, departures, needsAlt, counts, latest] = await Promise.all([
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/tours", { token }) : null,
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/destinations", { token }) : null,
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/festivals", { token }) : null,
     catalog ? apiFetch<Departure[]>("/api/v1/catalog/departures", { token }) : null,
     media ? apiFetch<{ total: number }>("/api/v1/media/assets?needsAlt=true&scope=travel&page=1&pageSize=1", { token }) : null,
+    bookings ? apiFetch<BookingCounts>("/api/v1/bookings/bookings/summary", { token }) : null,
+    bookings ? apiFetch<{ items: BookingSummary[]; total: number }>("/api/v1/bookings/bookings?status=open&page=1&pageSize=6", { token }) : null,
   ]);
+  const c = counts?.body.data;
+  const tb = await getTranslations("bookings");
   const list = (r: typeof tours) => r?.body.data ?? [];
   const published = (r: typeof tours) => list(r).filter((x) => x.status === "published").length;
   const upcoming = (departures?.body.data ?? []).filter((d) => d.status !== "cancelled");
@@ -47,9 +52,16 @@ export default async function TravelOverview({ params }: { params: Promise<{ loc
   if (altCount > 0) attention.push({ href: `/${locale}/travel/photos?needsAlt=true`, text: t("imagesNeedAlt", { count: altCount }) });
 
   const card = { background: "var(--card)", borderColor: "var(--border)" } as const;
-  const tp = await getTranslations("workspace");
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      {c ? (
+        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
+          <StatCard label={tb("stat.open")} value={c.openEnquiries} sublabel={tb("stat.newToday", { count: c.newToday })} color="amber" icon={<Inbox className="size-5" />} href={`/${locale}/travel/enquiries`} />
+          <StatCard label={tb("stat.quoted")} value={c.byStatus.quoted ?? 0} sublabel={tb("stat.awaitingDeposit")} color="violet" icon={<Send className="size-5" />} href={`/${locale}/travel/enquiries?status=quoted`} />
+          <StatCard label={tb("stat.booked")} value={(c.byStatus.deposit_paid ?? 0) + (c.byStatus.confirmed ?? 0)} sublabel={tb("stat.toConfirm", { count: c.byStatus.deposit_paid ?? 0 })} color="green" icon={<CalendarCheck className="size-5" />} href={`/${locale}/travel/bookings`} />
+          <StatCard label={tb("stat.departing")} value={c.departuresNext30Days} sublabel={tb("stat.next30")} color="blue" icon={<CalendarDays className="size-5" />} href={`/${locale}/travel/bookings?sort=start`} />
+        </div>
+      ) : null}
       {catalog ? (
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
           <StatCard label={t("tours")} value={list(tours).length} sublabel={t("published", { count: published(tours) })} color="blue" icon={<Map className="size-5" />} href={`/${locale}/travel/tours`} />
@@ -92,20 +104,24 @@ export default async function TravelOverview({ params }: { params: Promise<{ loc
             </ul>
           )}
           </section>
-          <section className="flex flex-col gap-3 rounded-2xl border p-5" style={card}>
-            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{tp("comingNext")}</h2>
-            <ul className="flex flex-col gap-3" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-              {PLANNED.travel.map((p) => (
-                <li key={p.key} className="flex items-start gap-3">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg" style={{ background: "var(--secondary)", color: "var(--primary)" }}><p.icon className="size-4" aria-hidden /></span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex items-center gap-2"><strong style={{ fontSize: 13 }}>{tp(`travel.${p.key}`)}</strong><Badge label={tp("phase", { n: p.phase })} variant="neutral" /></span>
-                    <span style={{ fontSize: 12, color: "var(--muted-foreground)", lineHeight: 1.45 }}>{tp(`travel.${p.key}Text`)}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {latest ? (
+            <section className="flex flex-col gap-3 rounded-2xl border p-5" style={card}>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{tb("latest")}</h2>
+              {(latest.body.data?.items ?? []).length === 0 ? <p style={{ margin: 0, fontSize: 13, color: "var(--muted-foreground)" }}>{tb("empty.enquiries")}</p> : (
+                <ul className="flex flex-col" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  {latest.body.data!.items.map((e) => (
+                    <li key={e.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                      <Link href={`/${locale}/travel/enquiries/${e.id}`} className="flex items-center justify-between gap-3 py-2.5" style={{ fontSize: 13, color: "var(--foreground)", textDecoration: "none" }}>
+                        <span className="flex min-w-0 flex-col"><span className="truncate" style={{ fontWeight: 600 }}>{e.name}</span>
+                          <span className="truncate" style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{e.tourTitle ?? tb("privateTrip")}</span></span>
+                        <Badge label={tb(`status.${e.status}`)} variant={e.status === "enquiry" ? "info" : "warning"} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ) : null}
         </div>
       </div>
     </div>

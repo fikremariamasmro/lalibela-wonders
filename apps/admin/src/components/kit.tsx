@@ -49,13 +49,13 @@ export function SelectField({ label, value, onChange, options, error, hint, disa
 }
 
 /** A labelled number input. */
-export function NumberField({ label, value, onChange, min, max, error, hint, disabled }: {
-  label: string; value: number | string; onChange: (value: string) => void; min?: number; max?: number; error?: string; hint?: string; disabled?: boolean;
+export function NumberField({ label, value, onChange, min, max, error, hint, disabled, placeholder }: {
+  label: string; value: number | string; onChange: (value: string) => void; min?: number; max?: number; error?: string; hint?: string; disabled?: boolean; placeholder?: string;
 }) {
   const id = useId();
   return (
     <FormField label={label} htmlFor={id} error={error} hint={hint}>
-      <input id={id} type="number" min={min} max={max} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined}
+      <input id={id} type="number" min={min} max={max} value={value} disabled={disabled} placeholder={placeholder ?? (min != null && max != null ? `${min}–${max}` : undefined)} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined}
         className="w-full rounded-lg border px-3 py-2 outline-none focus:border-[var(--primary)] focus:ring-3 focus:ring-[color-mix(in_srgb,var(--primary)_16%,transparent)] disabled:opacity-60"
         style={{ fontSize: 13, background: "var(--card)", borderColor: error ? "var(--destructive)" : "var(--border)" }} />
     </FormField>
@@ -63,13 +63,13 @@ export function NumberField({ label, value, onChange, min, max, error, hint, dis
 }
 
 /** A labelled multi-line text box. */
-export function TextAreaField({ label, value, onChange, rows = 4, error, hint, disabled, lang }: {
-  label: string; value: string; onChange: (value: string) => void; rows?: number; error?: string; hint?: string; disabled?: boolean; lang?: string;
+export function TextAreaField({ label, value, onChange, rows = 4, error, hint, disabled, lang, placeholder }: {
+  label: string; value: string; onChange: (value: string) => void; rows?: number; error?: string; hint?: string; disabled?: boolean; lang?: string; placeholder?: string;
 }) {
   const id = useId();
   return (
     <FormField label={label} htmlFor={id} error={error} hint={hint}>
-      <Textarea id={id} rows={rows} value={value} disabled={disabled} lang={lang} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} />
+      <Textarea id={id} rows={rows} value={value} disabled={disabled} lang={lang} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} />
     </FormField>
   );
 }

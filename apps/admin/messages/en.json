@@ -47,7 +47,9 @@
     "notificationSettings": "Notification settings",
     "photos": "Photos",
     "pages": "Pages",
-    "siteSettings": "Site settings"
+    "siteSettings": "Site settings",
+    "enquiries": "Enquiries",
+    "bookings": "Bookings"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -454,7 +456,9 @@
       "newest": "Newest first",
       "oldest": "Oldest first",
       "name": "File name"
-    }
+    },
+    "altPlaceholder": "What the photo shows, for people who can't see it: e.g. Pilgrims in white at Bete Giyorgis at dawn",
+    "captionPlaceholder": "e.g. Timkat in Lalibela, January 2026"
   },
   "catalog": {
     "sections": "Catalog sections",
@@ -784,7 +788,8 @@
         "destination": "e.g. Lalibela",
         "festival": "e.g. Timket"
       }
-    }
+    },
+    "onePerLine": "One item per line"
   },
   "workspace": {
     "site": "Public website",
@@ -1059,7 +1064,8 @@
       "social": "Social media",
       "socialLead": "Links to your pages; each must be on the network's own site.",
       "save": "Save details",
-      "saveHint": "The site shows the new details within a minute of saving."
+      "saveHint": "The site shows the new details within a minute of saving.",
+      "payments": "Payment instructions"
     },
     "day": {
       "mon": "Monday",
@@ -1108,6 +1114,299 @@
       "fromHint": "A path on this site, like /tours/simien-trek. Query and # are ignored.",
       "fromFixed": "The old address can't change: remove the redirect and add another.",
       "toHint": "A path on this site (/en/about-us), or a full address on one of our three sites."
+    }
+  },
+  "bookings": {
+    "pageTitle": "Booking",
+    "traveller": "Traveller",
+    "trip": "Trip",
+    "starts": "Starts",
+    "statusLabel": "Status",
+    "paidOfTotal": "Paid / total",
+    "quoteTotal": "Quote",
+    "language": "Language",
+    "received": "Received",
+    "search": "Search by name, email, reference or tour",
+    "privateTrip": "Private trip (no tour chosen)",
+    "empty": {
+      "enquiries": "No open enquiries. New ones from the website appear here, and the team is told by email.",
+      "bookings": "No bookings yet. An enquiry becomes a booking when its deposit is paid."
+    },
+    "lead": {
+      "enquiries": "Requests from the website and from WhatsApp or phone. Answer each with a quote; it moves to Bookings when the deposit is paid.",
+      "bookings": "Trips with a deposit paid: confirm them, collect the balance and record who is travelling."
+    },
+    "status": {
+      "enquiry": "New enquiry",
+      "quoted": "Quoted",
+      "deposit_paid": "Deposit paid",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "declined": "Declined"
+    },
+    "add": {
+      "button": "Add enquiry",
+      "title": "Add an enquiry",
+      "lead": "For a request that came by WhatsApp, phone or email. The traveller isn't emailed until you send a quote.",
+      "submit": "Add enquiry"
+    },
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "contact": "Contact",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone or WhatsApp",
+    "country": "Country",
+    "countryHint": "Two letters, like DE.",
+    "languageHint": "Emails to the traveller are sent in this language.",
+    "tripSection": "Trip",
+    "tour": "Tour",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "adults": "Adults",
+    "children": "Children",
+    "flexibleDates": "Dates are flexible",
+    "interests": "Interests",
+    "message": "Message",
+    "messageHint": "What they asked, in their words.",
+    "interest": {
+      "history": "History",
+      "culture": "Culture",
+      "faith": "Faith",
+      "festivals": "Festivals",
+      "trekking": "Trekking",
+      "nature": "Nature",
+      "wildlife": "Wildlife",
+      "photography": "Photography",
+      "adventure": "Adventure",
+      "people": "People"
+    },
+    "tabs": {
+      "label": "Booking",
+      "overview": "Overview",
+      "quote": "Quote",
+      "quoteN": "Quote ({n})",
+      "payments": "Payments",
+      "travellers": "Travellers",
+      "travellersN": "Travellers ({n})",
+      "history": "History"
+    },
+    "total": "Total",
+    "paid": "Paid",
+    "due": "Still due",
+    "deposit": "Deposit",
+    "awaiting": "Awaiting confirmation",
+    "next": {
+      "enquiry": "Next: send a quote. Travellers who hear back within a day book far more often.",
+      "quoted": "Waiting for the deposit. Record it on the Payments tab when it arrives.",
+      "deposit_paid": "The deposit is in. Confirm the booking once hotels and guides are arranged.",
+      "confirmed": "Confirmed. The balance reminder goes out 7 days before it's due.",
+      "completed": "The trip is over. A review request goes out two days after it ends.",
+      "cancelled": "Cancelled. Record any refund on the Payments tab.",
+      "declined": "Declined. Nothing more to do."
+    },
+    "action": {
+      "confirm": "Confirm booking",
+      "complete": "Mark completed",
+      "decline": "Decline enquiry",
+      "cancel": "Cancel booking"
+    },
+    "confirmTitle": {
+      "confirm": "Confirm this booking?",
+      "complete": "Mark the trip completed?",
+      "decline": "Decline this enquiry?",
+      "cancel": "Cancel this booking?"
+    },
+    "confirmText": {
+      "confirm": "{name} gets a confirmation email with the trip and what is still due.",
+      "complete": "The trip is marked done; {name} is asked for a review two days after it ends.",
+      "decline": "{name} gets a short, kind email saying we can't take the trip. Say why below; it's included in the email.",
+      "cancel": "{name} is emailed that the booking is cancelled. {paid} has been paid: record any refund on the Payments tab."
+    },
+    "reason": "Reason",
+    "reasonHintCancel": "Shown in the email to the traveller and kept in the history.",
+    "reasonHintDecline": "For example: we are fully booked at Timkat.",
+    "whatsApp": "Message on WhatsApp",
+    "writesIn": "Writes in {language}",
+    "edit": {
+      "button": "Edit",
+      "title": "Edit details",
+      "lead": "Correct the contact details or the trip they asked for."
+    },
+    "dates": "Dates",
+    "noDate": "No date yet",
+    "party": "Travellers",
+    "assigned": "Handled by",
+    "nobody": "Nobody yet",
+    "sourceLabel": "Came from",
+    "source": {
+      "web_tour": "A tour page",
+      "web_contact": "The contact page",
+      "staff": "Added by staff"
+    },
+    "historyLead": "Every change of status, who made it and why.",
+    "automatic": "Automatically",
+    "fromWebsite": "From the website",
+    "quote": {
+      "needsInstructions": "Add the payment instructions first: the quote email tells the traveller how to pay.",
+      "setInstructions": "Set payment instructions",
+      "sentLead": "Quote {n} was sent on {date}; valid until {validUntil}.",
+      "noneLead": "Price the trip and send it: the traveller gets it by email in their language, with how to pay the deposit.",
+      "none": "No quote sent yet.",
+      "new": "Send a quote",
+      "replace": "Send a new quote",
+      "number": "Quote {n}",
+      "replaced": "replaced",
+      "depositOf": "Deposit ({percent} %)",
+      "newTitle": "Send a quote",
+      "replaceTitle": "Send a new quote",
+      "builderLead": "Goes to {email} with the payment instructions. A new quote replaces the last one.",
+      "send": "Send quote · {total}",
+      "usePrices": "Use tour prices",
+      "priceOnRequest": "This tour's price is on request: fill in the prices.",
+      "fromTour": "Prices from {tour} for this party.",
+      "lines": "What's included",
+      "description": "Description",
+      "descriptionPlaceholder": "e.g. Domestic flight Addis – Lalibela",
+      "qty": "Qty",
+      "unit": "Unit (US$)",
+      "lineTotal": "Total",
+      "removeLine": "Remove line",
+      "addLine": "Add line",
+      "balanceDue": "Balance, due {date}",
+      "terms": "Terms",
+      "depositPercent": "Deposit (%)",
+      "validUntil": "Valid until",
+      "validHint": "Up to 90 days.",
+      "note": "Note to the traveller",
+      "noteHint": "Shown in the email under the prices."
+    },
+    "pay": {
+      "unavailable": "The payments couldn't be loaded. Reload the page.",
+      "owed": "What is owed",
+      "owedLead": "From the latest quote: the deposit now, the balance 30 days before the trip.",
+      "noRequests": "Nothing is owed until a quote is sent.",
+      "kind": {
+        "deposit": "Deposit",
+        "balance": "Balance"
+      },
+      "requestStatus": {
+        "open": "Open",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "dueOn": "Due {date}",
+      "received": "Payments received",
+      "receivedLead": "Record each payment when it shows in the account. From {limit}, a second person confirms it before it counts.",
+      "record": "Record payment",
+      "refund": "Record refund",
+      "none": "No payments recorded yet.",
+      "date": "Received",
+      "what": "What",
+      "amount": "Amount",
+      "status": "Status",
+      "refundLabel": "Refund",
+      "by": "by {name}",
+      "confirmedBy": "confirmed by {name}",
+      "paymentStatus": {
+        "counted": "Counted",
+        "awaiting_confirmation": "Awaiting confirmation",
+        "rejected": "Rejected"
+      },
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "awaitingHint": "A payment is waiting for an admin to confirm it; it counts once confirmed.",
+      "rejectTitle": "Reject this payment?",
+      "rejectText": "{amount} won't count towards the booking. Say why; it stays in the history.",
+      "method": {
+        "bank_transfer": "Bank transfer",
+        "card_link": "Card (payment link)",
+        "mobile_money": "Mobile money",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "recordTitle": "Record a payment",
+      "recordLead": "Money received for {reference}. The traveller gets a receipt by email.",
+      "refundTitle": "Record a refund",
+      "refundLead": "Money given back. At most what has been paid ({paid}).",
+      "recordSubmit": "Record {amount}",
+      "refundSubmit": "Refund {amount}",
+      "money": "Amount",
+      "currency": "Currency",
+      "rate": "US$ per 1 {currency}",
+      "rateHint": "As the bank applied it on the day.",
+      "inUsd": "Counts as {amount}.",
+      "needsConfirmation": "{limit} or more: an admin confirms this payment before it counts.",
+      "how": "How",
+      "methodLabel": "Method",
+      "receivedOn": "Received on",
+      "reference": "Reference",
+      "referenceHint": "The bank's transaction ID or the receipt number.",
+      "note": "Note",
+      "why": "Why it is refunded"
+    },
+    "trav": {
+      "lead": "Names as in passports, for hotels, permits and domestic flights. {count} expected.",
+      "save": "Save travellers",
+      "none": "No travellers recorded yet.",
+      "name": "Full name",
+      "namePlaceholder": "As in the passport",
+      "nationality": "Nationality",
+      "birthDate": "Date of birth",
+      "dietary": "Diet",
+      "dietaryPlaceholder": "e.g. vegetarian",
+      "notes": "Notes",
+      "remove": "Remove traveller",
+      "add": "Add traveller",
+      "count": "{have} of {expected} travellers recorded."
+    },
+    "instr": {
+      "readOnly": "Only an admin can change the payment instructions.",
+      "bank": "Bank account",
+      "bankLead": "Shown in every quote and payment reminder.",
+      "bankName": "Bank",
+      "accountName": "Account name",
+      "accountNumber": "Account number",
+      "swift": "SWIFT/BIC",
+      "swiftHint": "8 or 11 characters.",
+      "iban": "IBAN",
+      "ibanHint": "If you have a foreign account.",
+      "texts": "What to tell travellers",
+      "textsLead": "A few lines under the bank details, in each language: the reference to quote, fees, other ways to pay.",
+      "textIn": "In {language}",
+      "textHint": "For example: please quote your booking reference and pay any bank fees.",
+      "save": "Save instructions",
+      "saveHint": "The next quote and reminder use the new details.",
+      "textPlaceholder": "e.g. Please quote your booking reference (LW-…) and choose \"OUR\" so we receive the full amount."
+    },
+    "stat": {
+      "open": "Open enquiries",
+      "newToday": "{count} new today",
+      "quoted": "Quoted",
+      "awaitingDeposit": "Waiting for the deposit",
+      "booked": "Booked",
+      "toConfirm": "{count} to confirm",
+      "departing": "Departing soon",
+      "next30": "In the next 30 days"
+    },
+    "latest": "Latest enquiries",
+    "ph": {
+      "name": "e.g. Anna Schmidt",
+      "email": "name@example.com",
+      "phone": "+49 170 1234567",
+      "message": "What they asked for, in their words: places, pace, budget, dietary needs…",
+      "cancelReason": "e.g. The traveller can no longer travel in January.",
+      "declineReason": "e.g. We are fully booked for Timkat that week.",
+      "rejectReason": "e.g. The transfer isn't in the account; the reference doesn't match.",
+      "paymentNote": "e.g. Deposit, bank fee of US$ 15 paid by the traveller.",
+      "refundReason": "e.g. Cancelled 60 days before the trip: deposit returned as agreed.",
+      "quoteNote": "e.g. Prices include all entrance fees in Lalibela; Timkat accommodation is limited, so we hold rooms for 7 days.",
+      "travellerNotes": "e.g. Needs a ground-floor room"
     }
   }
 }

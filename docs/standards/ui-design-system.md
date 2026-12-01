@@ -44,7 +44,7 @@ notifications are reached from the top bar. There is no workspace switcher.
 
 | Module | Address | Public site | Tabs today | Planned (shown on its overview) |
 |---|---|---|---|---|
-| Tours & Travel | `/travel` | lalibelawonderstours.com | Overview, Tours, Destinations, Festivals, Departures, Pages, Photos, Site settings | Enquiries, Bookings (Phase 1.4) |
+| Tours & Travel | `/travel` | lalibelawonderstours.com | Overview, Enquiries, Bookings, Tours, Destinations, Festivals, Departures, Pages, Photos, Site settings (with Payment instructions) | Trip builder, payments list (Phase 1) |
 | Shop | `/shop` | shop.lalibelawonderstours.com | Overview, Pages, Photos, Site settings | Products, Orders, Shipping, Customers (Phase 2) |
 | News & Stories | `/news` | media.lalibelawonderstours.com | Overview, Pages, Photos, Site settings | Stories, Films, Galleries (Phase 3); Travel guides (Phase 1) |
 
@@ -57,6 +57,11 @@ its own breadcrumb (Admin › Tours & Travel › Tours › name) and no tabs. A 
 Tabs stay stuck to the top of the page while it scrolls, on every page that has them (module tabs, a record's
 Structure/language tabs, My account, Site settings). Tabs inside a module tab's panel stick just below the module's
 row, so both stay visible. A tab row and its panel share one container: a sticky row can't leave its parent.
+
+Every form field in every app has a placeholder: an example value for names, emails, phones, references and codes
+(`name@example.com`, `+49 170 1234567`, `CBETETAA`), a short prompt for free text, and the allowed range for numbers
+(the shared `NumberField` shows `min–max` by default). On the public sites placeholders are translated like the rest of
+the text. Date and time pickers are the exception: the browser shows the format.
 
 The top bar carries the page's name and line, the notification bell (a popover with All and Unread, "Mark all
 as read", settings, and "View all notifications") and the account menu. Pages don't repeat the name as a large

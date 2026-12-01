@@ -91,7 +91,7 @@ export function TourStructureForm({ id, version, structure, images, places, fest
             <SelectField label={t("structure.difficulty")} value={s.difficulty} onChange={(v) => set("difficulty", v)} options={DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) }))} />
             <NumberField label={t("structure.minTravellers")} min={1} max={60} value={s.minTravellers} onChange={(v) => set("minTravellers", Number(v))} />
             <NumberField label={t("structure.maxTravellers")} min={1} max={60} value={s.maxTravellers} error={save.error("maxTravellers")} onChange={(v) => set("maxTravellers", Number(v))} />
-            <NumberField label={t("structure.sortOrder")} value={s.sortOrder} onChange={(v) => set("sortOrder", Number(v))} />
+            <NumberField label={t("structure.sortOrder")} placeholder="0" value={s.sortOrder} onChange={(v) => set("sortOrder", Number(v))} />
           </Grid>
           <Check label={t("structure.featured")} hint={t("structure.featuredHint")} checked={s.featured} onChange={(v) => set("featured", v)} />
           <ChipGroup label={t("structure.themes")} value={s.themes} onChange={(v) => set("themes", v)} options={THEMES.map((th) => ({ value: th, label: t(`theme.${th}`) }))} />
@@ -228,7 +228,7 @@ export function DestinationStructureForm({ id, version, structure, images, canEd
             <Labelled label={t("structure.region")}><Input value={s.region ?? ""} maxLength={60} placeholder={t("placeholder.region")} onChange={(e) => setS((x) => ({ ...x, region: e.target.value }))} /></Labelled>
             <Labelled label={t("structure.latitude")} error={save.error("latitude")}><Input inputMode="decimal" value={s.lat} placeholder="12.0317" onChange={(e) => setS((x) => ({ ...x, lat: e.target.value }))} invalid={Boolean(save.error("latitude"))} /></Labelled>
             <Labelled label={t("structure.longitude")}><Input inputMode="decimal" value={s.lng} placeholder="39.0476" onChange={(e) => setS((x) => ({ ...x, lng: e.target.value }))} /></Labelled>
-            <NumberField label={t("structure.sortOrder")} value={s.sortOrder} onChange={(v) => setS((x) => ({ ...x, sortOrder: Number(v) }))} />
+            <NumberField label={t("structure.sortOrder")} placeholder="0" value={s.sortOrder} onChange={(v) => setS((x) => ({ ...x, sortOrder: Number(v) }))} />
           </Grid>
           <Check label={t("structure.featured")} hint={t("structure.featuredHint")} checked={s.featured} onChange={(v) => setS((x) => ({ ...x, featured: v }))} />
           <ChipGroup label={t("structure.bestMonths")} value={s.bestMonths.map(String)} onChange={(v) => setS((x) => ({ ...x, bestMonths: v.map(Number) }))}
@@ -321,7 +321,7 @@ export function FestivalStructureForm({ id, version, structure, images, places, 
             )}
             <NumberField label={t("festival.startOffset")} hint={t("festival.startOffsetHint")} min={-14} max={14} value={s.startOffsetDays} onChange={(v) => set("startOffsetDays", Number(v))} />
             <NumberField label={t("festival.length")} min={1} max={14} value={s.lengthDays} onChange={(v) => set("lengthDays", Number(v))} />
-            <NumberField label={t("structure.sortOrder")} value={s.sortOrder} onChange={(v) => set("sortOrder", Number(v))} />
+            <NumberField label={t("structure.sortOrder")} placeholder="0" value={s.sortOrder} onChange={(v) => set("sortOrder", Number(v))} />
           </Grid>
           <ErrorText text={save.error("rule")} />
           {places.length > 0 ? (
