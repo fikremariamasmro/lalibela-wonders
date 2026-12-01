@@ -68,3 +68,15 @@ internal sealed class PaymentInstructionsConfiguration : IEntityTypeConfiguratio
         builder.Ignore(x => x.IsSet);
     }
 }
+
+internal sealed class ExchangeRateConfiguration : IEntityTypeConfiguration<ExchangeRate>
+{
+    public void Configure(EntityTypeBuilder<ExchangeRate> builder)
+    {
+        builder.ToTable("exchange_rates", PaymentsDbContext.Schema);
+        builder.HasKey(x => x.Currency);
+        builder.Property(x => x.Currency).HasMaxLength(3);
+        builder.Property(x => x.PerUsd).HasPrecision(18, 8);
+        builder.Property(x => x.Source).HasMaxLength(60).IsRequired();
+    }
+}

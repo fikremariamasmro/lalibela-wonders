@@ -13,3 +13,4 @@ public sealed record RequestDto(Guid Id, string Kind, int AmountUsdCents, DateOn
 public sealed record LedgerDto(string OwnerType, Guid OwnerId, IReadOnlyList<RequestDto> Requests, IReadOnlyList<PaymentDto> Payments, int PaidUsdCents, int DueUsdCents, int AwaitingUsdCents, int ConfirmAboveUsdCents);
 public sealed record PaymentPage(IReadOnlyList<PaymentDto> Items, int Total);
 public sealed record InstructionsDto(string Site, string? BankName, string? AccountName, string? AccountNumber, string? Swift, string? Iban, IReadOnlyDictionary<string, string?> Texts, string Version, DateTimeOffset UpdatedAtUtc);
+public sealed record RatesDto(string Base, IReadOnlyDictionary<string, decimal> Rates, DateTimeOffset? UpdatedAtUtc);

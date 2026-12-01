@@ -29,3 +29,10 @@
 | Bookings | Asks for requests; is told what is paid | `IPaymentLedger` (shared interface); `payments.payment_recorded` (integration event) |
 | Notifications | Receipts to customers; confirmation requests to staff | `notifications.requested` |
 | Audit | Every request, payment, refund, confirmation and instructions change | `db.Audit(...)` |
+
+## Display rates
+Prices are stored and charged in US dollars. For visitors, the sites also show them in EUR, GBP and ETB using a
+display rate per currency (`payments.exchange_rates`: units per US dollar, source, updated). A worker job
+(`payments.exchange_rates`, hourly) refreshes them when they are more than 20 hours old from the public feed in
+`Payments:RatesUrl` (default open.er-api.com; only the base currency is sent). A failed fetch keeps the last rates.
+After an update the sites' `rates` cache tag is revalidated. `GET /api/v1/public/payments/rates` serves them.

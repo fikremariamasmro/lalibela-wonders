@@ -53,4 +53,13 @@ internal sealed class PaymentQueryHandlers(Ledger ledger, IStaffNames names, ICo
         var x = await ledger.Db.Instructions.AsNoTracking().FirstOrDefaultAsync(i => i.Site == site, ct);
         return x is null ? ApiResults.NotFound("That site doesn't exist.") : ApiResults.Ok(Views.Instructions(x));
     }
+
+    /// <summary>The display rates, for the public sites: how many of each currency one US dollar buys.</summary>
+    public async Task<IResult> RatesAsync(CancellationToken ct)
+    {
+        var rows = await ledger.Db.Rates.AsNoTracking().ToListAsync(ct);
+        var rates = new Dictionary<string, decimal> { ["USD"] = 1m };
+        foreach (var r in rows) rates[r.Currency] = r.PerUsd;
+        return ApiResults.Ok(new RatesDto("USD", rates, rows.Count == 0 ? null : rows.Min(r => r.UpdatedAtUtc)));
+    }
 }

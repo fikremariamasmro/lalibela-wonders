@@ -6,6 +6,8 @@ using LalibelaWonders.Modules.Payments.Queries;
 using LalibelaWonders.Shared;
 using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
+using LalibelaWonders.Shared.Hosting;
+using LalibelaWonders.Shared.Http;
 using LalibelaWonders.Shared.Notifications;
 using LalibelaWonders.Shared.Payments;
 using LalibelaWonders.Shared.Persistence;
@@ -32,10 +34,15 @@ public sealed class PaymentsModule : IModule
         services.AddScoped<IPaymentLedger>(sp => sp.GetRequiredService<Ledger>());
         services.AddScoped<PaymentCommandHandlers>();
         services.AddScoped<PaymentQueryHandlers>();
+        services.AddHttpClient(ExchangeRatesJob.Client, c => { c.Timeout = TimeSpan.FromSeconds(15); c.DefaultRequestHeaders.UserAgent.ParseAdd("LalibelaWonders/1.0"); });
+        services.AddScoped<IRecurringJob, ExchangeRatesJob>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
+        app.MapGet("/api/v1/public/payments/rates", (PaymentQueryHandlers h, CancellationToken ct) => h.RatesAsync(ct))
+            .WithTags("Payments (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicRead);
+
         var g = app.MapGroup("/api/v1/payments").WithTags("Payments").RequireAuthorization();
         g.MapGet("/payments", (string? ownerType, Guid? ownerId, string? status, DateOnly? from, DateOnly? to, string? search, int? page, int? pageSize, HttpContext http, PaymentQueryHandlers h, CancellationToken ct) =>
             h.ListAsync(CallerOf(http), ownerType, ownerId, status, from, to, search, page, pageSize, ct));

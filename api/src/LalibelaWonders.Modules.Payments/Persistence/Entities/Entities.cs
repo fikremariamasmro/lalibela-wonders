@@ -68,3 +68,12 @@ public sealed class PaymentInstructions
 
     public bool IsSet => AccountNumber is not null || Iban is not null || Translations.Values.Any(t => t.Text is not null);
 }
+
+/// <summary>How many units of a currency one US dollar buys: for showing prices to visitors. Charges stay in US dollars.</summary>
+public sealed class ExchangeRate
+{
+    public string Currency { get; set; } = string.Empty;
+    public decimal PerUsd { get; set; }
+    public string Source { get; set; } = string.Empty;
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+}

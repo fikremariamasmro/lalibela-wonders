@@ -11,4 +11,5 @@ public sealed class PaymentsDbContext(DbContextOptions<PaymentsDbContext> option
     public DbSet<PaymentRequest> Requests => Set<PaymentRequest>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentInstructions> Instructions => Set<PaymentInstructions>();
+    public DbSet<ExchangeRate> Rates => Set<ExchangeRate>();
 }

@@ -2270,6 +2270,34 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.ToTable("preferences", "notifications");
                 });
 
+            modelBuilder.Entity("LalibelaWonders.Modules.Payments.Persistence.Entities.ExchangeRate", b =>
+                {
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<decimal>("PerUsd")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)")
+                        .HasColumnName("per_usd");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Currency")
+                        .HasName("pk_exchange_rates");
+
+                    b.ToTable("exchange_rates", "payments");
+                });
+
             modelBuilder.Entity("LalibelaWonders.Modules.Payments.Persistence.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
