@@ -1,4 +1,4 @@
 # Changelog
 
 ## Unreleased
-- Module planned; README drafted 2026-11-29. Remaining template files are added in step 0 of the module playbook.
+- 2026-12-01: Documented for Phase 1.4: requests from quotes, manual recording with a second person above USD 2,000, refunds, instructions per site and language.

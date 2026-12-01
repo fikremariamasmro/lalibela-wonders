@@ -1,0 +1,48 @@
+# Workflows
+
+## Enquiry from the tours site
+1. On a tour page ("Send an enquiry") or the contact page, the traveller fills in the form in their language; the tour is filled in when they came from one.
+2. The site's route handler forwards it to the API, which checks it, gives it a reference and stores it as `enquiry`.
+3. The traveller gets an email in their language: we have it, what happens next, the reference, WhatsApp for anything urgent. Staff with `bookings.view` get it in-app, by email and push: "New enquiry LW-2612-0007: 4-Day Lalibela, 2 adults, 12 Jan".
+4. Audit `bookings.booking.enquiry_received` (actor: none).
+
+## Quote
+1. Staff open the enquiry, choose **Make a quote**: the tour's price for the party size fills the first line; they adjust dates, lines, deposit %, validity and a note.
+2. **Send** saves the quote, moves the booking to `quoted`, asks Payments for a deposit request and a balance request, and emails the traveller the quote with the site's payment instructions, in their language.
+3. A new quote can be sent while `quoted`: it replaces the last one (and its payment requests).
+4. Audit `bookings.quote.sent`.
+
+## Payment and confirmation
+1. Staff record the money in Payments (see Payments workflows). Payments raises `payments.payment_recorded`.
+2. Bookings updates what is paid; a `quoted` booking whose deposit is covered becomes `deposit_paid`, and staff are told.
+3. Staff check guide, rooms and transport and choose **Confirm**: the booking is `confirmed` and the traveller gets the confirmation email.
+
+## Cancel, decline, complete
+- **Cancel** (with a reason) from `quoted`, `deposit_paid` or `confirmed`; the traveller is told by staff in their own words (no automatic email); refunds are recorded in Payments.
+- **Decline** an enquiry with a reason (dates impossible, not a real enquiry).
+- **Complete** after the end date, by staff or the daily job.
+
+## Reminders (daily job)
+- Balance due in 7 days and unpaid: email to the traveller with the instructions again.
+- Start tomorrow: in-app to staff.
+- Ended yesterday: `completed`; two days later a review request email.
+
+## Notifications raised
+
+| Event | To | Channels |
+|---|---|---|
+| `bookings.enquiry_received` | Traveller | email (mandatory) |
+| `bookings.enquiry_new` | Staff with `bookings.view` | in-app, email, push |
+| `bookings.quote_sent` | Traveller | email (mandatory) |
+| `bookings.deposit_received` | Staff with `bookings.view` | in-app, email |
+| `bookings.booking_confirmed` | Traveller | email (mandatory) |
+| `bookings.balance_reminder` | Traveller | email |
+| `bookings.trip_tomorrow` | Staff | in-app |
+| `bookings.review_request` | Traveller | email |
+
+## Acceptance Criteria
+- An enquiry from the site arrives as `enquiry` with a reference, emails the traveller in their language and tells staff.
+- A robot (hidden field filled) is answered as if it worked and nothing is stored; the sixth enquiry in an hour from one address is refused.
+- A quote is priced from the tour for the party size, sends the email with instructions, creates the deposit and balance requests, and moves the booking to `quoted`.
+- A payment covering the deposit moves it to `deposit_paid`; confirming is possible only then.
+- Every status change is in the history and the audit log; permissions as in [Permissions](permissions.md).
