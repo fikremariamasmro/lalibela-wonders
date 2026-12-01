@@ -7,7 +7,7 @@ the [API standard](../../standards/api-standard.md).
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/public/bookings/enquiries` | `{ name, email, phone?, country?, locale, tourSlug?, startDate?, flexibleDates, adults, children, message?, interests?, consent, website }` (`website` must stay empty). Rate limit: 5 per hour per address. 201 `{ reference }`. |
+| POST | `/public/bookings/enquiries` | `{ name, email, phone?, country?, locale, tourSlug?, startDate?, flexibleDates, adults, children, message?, interests?, consent, website }` (`website` must stay empty). At most 5 per hour per email address (409), plus the per-IP public write limit. 201 `{ reference }`. |
 
 ## Staff
 

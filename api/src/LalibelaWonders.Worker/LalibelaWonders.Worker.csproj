@@ -11,6 +11,8 @@
     <ProjectReference Include="..\LalibelaWonders.Senders.Revalidation\LalibelaWonders.Senders.Revalidation.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Senders.WebPush\LalibelaWonders.Senders.WebPush.csproj" />
     <ProjectReference Include="..\LalibelaWonders.Modules.Content\LalibelaWonders.Modules.Content.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Payments\LalibelaWonders.Modules.Payments.csproj" />
+    <ProjectReference Include="..\LalibelaWonders.Modules.Bookings\LalibelaWonders.Modules.Bookings.csproj" />
   </ItemGroup>
 
   <ItemGroup>

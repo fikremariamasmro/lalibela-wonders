@@ -7,8 +7,14 @@ namespace LalibelaWonders.Modules.Identity.Infrastructure;
 
 /// <summary>Where to reach a staff member, for Notifications (Shared <see cref="IStaffDirectory"/>), and
 /// who they are, for the audit log and other modules (<see cref="IStaffNames"/>).</summary>
-internal sealed class StaffDirectory(IdentityDbContext db) : IStaffDirectory, IStaffNames
+internal sealed class StaffDirectory(IdentityDbContext db, PermissionResolver permissions) : IStaffDirectory, IStaffNames
 {
+    public async Task<IReadOnlyList<Guid>> WithPermissionAsync(string permission, CancellationToken ct)
+    {
+        var granting = permissions.All.Where(p => p.Code == permission).SelectMany(p => p.Roles).Append(Roles.Admin).Distinct().ToList();
+        return await db.Users.AsNoTracking().Where(u => u.IsActive && u.Roles.Any(r => granting.Contains(r.RoleCode))).Select(u => u.Id).ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, StaffName>> FindAsync(IReadOnlyCollection<Guid> userIds, CancellationToken ct)
     {
         if (userIds.Count == 0) return new Dictionary<Guid, StaffName>();

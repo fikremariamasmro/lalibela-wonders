@@ -10,6 +10,8 @@ COPY api/src/LalibelaWonders.Modules.Notifications/LalibelaWonders.Modules.Notif
 COPY api/src/LalibelaWonders.Modules.Media/LalibelaWonders.Modules.Media.csproj api/src/LalibelaWonders.Modules.Media/
 COPY api/src/LalibelaWonders.Modules.Catalog/LalibelaWonders.Modules.Catalog.csproj api/src/LalibelaWonders.Modules.Catalog/
 COPY api/src/LalibelaWonders.Modules.Content/LalibelaWonders.Modules.Content.csproj api/src/LalibelaWonders.Modules.Content/
+COPY api/src/LalibelaWonders.Modules.Bookings/LalibelaWonders.Modules.Bookings.csproj api/src/LalibelaWonders.Modules.Bookings/
+COPY api/src/LalibelaWonders.Modules.Payments/LalibelaWonders.Modules.Payments.csproj api/src/LalibelaWonders.Modules.Payments/
 COPY api/src/LalibelaWonders.Senders.Revalidation/LalibelaWonders.Senders.Revalidation.csproj api/src/LalibelaWonders.Senders.Revalidation/
 COPY api/src/LalibelaWonders.Storage.S3/LalibelaWonders.Storage.S3.csproj api/src/LalibelaWonders.Storage.S3/
 COPY api/src/LalibelaWonders.Senders.Smtp/LalibelaWonders.Senders.Smtp.csproj api/src/LalibelaWonders.Senders.Smtp/

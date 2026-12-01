@@ -1,0 +1,40 @@
+namespace LalibelaWonders.Shared.Payments;
+
+/// <summary>Something a customer is asked to pay, as the owning module computes it (docs/modules/payments/domain-model.md).</summary>
+public sealed record LedgerRequest(string Kind, int AmountUsdCents, DateOnly DueOn);
+
+/// <summary>How to pay a site's business, in one language, for emails and the admin.</summary>
+public sealed record PaymentInstructionsText(string? BankName, string? AccountName, string? AccountNumber, string? Swift, string? Iban, string? Text)
+{
+    /// <summary>The instructions as plain lines for an email.</summary>
+    public string AsText(string referenceLabel, string reference) => string.Join("\n", new[]
+    {
+        BankName is null ? null : $"Bank: {BankName}", AccountName is null ? null : $"Account name: {AccountName}",
+        AccountNumber is null ? null : $"Account number: {AccountNumber}", Swift is null ? null : $"SWIFT/BIC: {Swift}", Iban is null ? null : $"IBAN: {Iban}",
+        $"{referenceLabel}: {reference}", Text is null ? null : $"\n{Text}",
+    }.Where(l => l is not null));
+}
+
+/// <summary>Payments' side for modules that sell (Bookings, later Shop), implemented by Payments. The server computes
+/// every amount owed; the browser never sends one (ADR 0007).</summary>
+public interface IPaymentLedger
+{
+    /// <summary>Replaces the owner's open requests with these (a new quote), saved and audited at once.</summary>
+    Task ReplaceRequestsAsync(string ownerType, Guid ownerId, string ownerReference, IReadOnlyList<LedgerRequest> requests, Guid? actor, CancellationToken ct);
+
+    /// <summary>What counted payments less counted refunds come to, in USD cents.</summary>
+    Task<int> PaidUsdCentsAsync(string ownerType, Guid ownerId, CancellationToken ct);
+
+    /// <summary>A site's instructions in a language (English when that language has no text); null when none are set.</summary>
+    Task<PaymentInstructionsText?> InstructionsAsync(string site, string locale, CancellationToken ct);
+}
+
+/// <summary>Integration events Payments raises through the outbox.</summary>
+public static class PaymentEvents
+{
+    /// <summary>What is paid on an owner changed. Payload <see cref="PaymentRecorded"/>; handled by the owner's module.</summary>
+    public const string Recorded = "payments.payment_recorded";
+}
+
+/// <summary>The payload of <see cref="PaymentEvents.Recorded"/>: the payment that changed things, and the new total paid.</summary>
+public sealed record PaymentRecorded(string OwnerType, Guid OwnerId, Guid PaymentId, string Kind, int AmountUsdCents, int PaidUsdCents);

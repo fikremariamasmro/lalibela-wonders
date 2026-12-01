@@ -28,6 +28,20 @@ internal sealed class CatalogLookup(CatalogDbContext db) : ICatalogLookup
         return found;
     }
 
+    public async Task<CatalogTourPricing?> TourPricingAsync(Guid? id, string? slug, CancellationToken ct)
+    {
+        var tourId = id ?? (slug is null ? null : await db.Slugs.AsNoTracking()
+            .Where(s => s.EntityType == CatalogTypes.Tour && s.Value == slug).OrderByDescending(s => s.IsCurrent).Select(s => (Guid?)s.EntityId).FirstOrDefaultAsync(ct));
+        if (tourId is null) return null;
+        var tour = await db.Tours.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tourId, ct);
+        if (tour is null) return null;
+        var tiers = await db.PriceTiers.AsNoTracking().Where(p => p.TourId == tour.Id).OrderBy(p => p.MinTravellers).ToListAsync(ct);
+        var english = await db.Slugs.AsNoTracking().Where(s => s.EntityId == tour.Id && s.IsCurrent && s.Locale == "en").Select(s => s.Value).FirstOrDefaultAsync(ct);
+        var titles = tour.Translations.Where(kv => kv.Value.Title is not null).ToDictionary(kv => kv.Key, kv => kv.Value.Title!);
+        return new CatalogTourPricing(tour.Id, tour.Code, titles, english, tour.Days, tour.PriceOnRequest,
+            [.. tiers.Select(p => (p.MinTravellers, p.MaxTravellers, p.PriceCents))], tour.SingleSupplementCents, tour.DepositPercent, tour.Status == RecordStatus.Published);
+    }
+
     public Task<bool> HasAddressAsync(string type, string locale, string slug, CancellationToken ct) =>
         db.Slugs.AsNoTracking().AnyAsync(s => s.EntityType == type && s.Locale == locale && s.Value == slug, ct);
 }

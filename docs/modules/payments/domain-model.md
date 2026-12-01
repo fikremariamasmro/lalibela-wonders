@@ -11,10 +11,11 @@
 ## Business Rules
 - **Requests** are made by the server only, from the owner's figures: Bookings asks for a deposit (the quote's deposit) and a balance (total less deposit) when a quote is sent; a new quote cancels the open requests of the last. The browser never sends an amount to be owed.
 - **Paid** = counted payments less counted refunds, in USD. A request is `paid` when the paid amount covers it and every earlier request (deposit first, then balance).
-- **Recording:** amount > 0; currency `USD`, `EUR`, `GBP` or `ETB`; for anything but USD the rate to USD at which it was received (entered by staff, as the bank or provider applied it); method; reference (the bank's transaction id, the receipt number) unique per owner for payments; received on (not in the future). Proof photos come later with the gateway work.
+- **Recording:** amount > 0; currency `USD`, `EUR`, `GBP` or `ETB`; for anything but USD the rate to USD at which it was received (entered by staff, as the bank or provider applied it); method; reference (the bank's transaction id, the receipt number) unique per owner for payments; received on (not in the future, within two years; today when left empty). Proof photos come later with the gateway work.
 - **Second person:** a payment or refund of USD 2,000 or more (setting `Payments:ConfirmAboveUsd`) is `awaiting_confirmation` until another staff member with `payments.confirm` confirms it (or rejects it with a reason). The person who recorded it can't confirm it. Only counted payments change what is paid.
 - **Refund:** at most what is paid; a reason is required.
-- **Event:** every change to what is paid raises `payments.payment_recorded` `{ ownerType, ownerId, paidUsdCents }` for the owner's module, and the customer gets a receipt email for a counted payment.
+- **Owner:** a payment is recorded only against an owner that has payment requests (a booking with a quote, later an order); a refund never exceeds what is paid.
+- **Event:** every change to what is paid raises `payments.payment_recorded` `{ ownerType, ownerId, paymentId, kind, amountUsdCents, paidUsdCents }`. The owner's module sends the customer's receipt (for bookings `bookings.payment_received`), because it knows the customer's language and what is still due.
 - **Instructions** are shown in the quote and reminder emails and on the booking in the admin. Without instructions for a site, a quote can't be sent.
 
 ## Invariants

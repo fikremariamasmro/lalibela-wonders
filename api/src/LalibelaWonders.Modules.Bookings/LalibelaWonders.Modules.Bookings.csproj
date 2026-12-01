@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\LalibelaWonders.Shared\LalibelaWonders.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LalibelaWonders.UnitTests" />
+    <InternalsVisibleTo Include="LalibelaWonders.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

@@ -42,7 +42,7 @@
 
 ## Acceptance Criteria
 - An enquiry from the site arrives as `enquiry` with a reference, emails the traveller in their language and tells staff.
-- A robot (hidden field filled) is answered as if it worked and nothing is stored; the sixth enquiry in an hour from one address is refused.
+- A robot (hidden field filled) is answered as if it worked and nothing is stored; the sixth enquiry in an hour from one email address is refused (409), with the WhatsApp number for anything urgent.
 - A quote is priced from the tour for the party size, sends the email with instructions, creates the deposit and balance requests, and moves the booking to `quoted`.
 - A payment covering the deposit moves it to `deposit_paid`; confirming is possible only then.
 - Every status change is in the history and the audit log; permissions as in [Permissions](permissions.md).

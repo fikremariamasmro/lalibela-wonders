@@ -42,6 +42,9 @@ public interface IStaffDirectory
 {
     Task<StaffContact?> FindAsync(Guid userId, CancellationToken ct);
 
+    /// <summary>Active staff whose roles grant <paramref name="permission"/>: who to tell about a new enquiry, a payment to confirm.</summary>
+    Task<IReadOnlyList<Guid>> WithPermissionAsync(string permission, CancellationToken ct);
+
     Task<PushTarget?> FindPushSubscriptionAsync(Guid subscriptionId, CancellationToken ct);
 
     /// <summary>A push service said the subscription is gone (404/410).</summary>
