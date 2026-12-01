@@ -6,6 +6,11 @@
 3. The traveller gets an email in their language: we have it, what happens next, the reference, WhatsApp for anything urgent. Staff with `bookings.view` get it in-app, by email and push: "New enquiry LW-2612-0007: 4-Day Lalibela, 2 adults, 12 Jan".
 4. Audit `bookings.booking.enquiry_received` (actor: none).
 
+## Trip builder
+1. "Plan your trip" in the site header opens `/{lang}/plan`: four steps (where, when and how long, style and budget, contact), with a live summary beside them.
+2. It sends the same public enquiry with `source: "builder"` and the choices; validation errors take the visitor back to the step with the field.
+3. The enquiry lands in Enquiries like any other, marked "The trip builder"; the staff email names it "your 10-day trip through Ethiopia".
+
 ## Quote
 1. Staff open the enquiry, choose **Make a quote**: the tour's price for the party size fills the first line; they adjust dates, lines, deposit %, validity and a note.
 2. **Send** saves the quote, moves the booking to `quoted`, asks Payments for a deposit request and a balance request, and emails the traveller the quote with the site's payment instructions, in their language.

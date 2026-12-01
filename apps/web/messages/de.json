@@ -259,5 +259,80 @@
       "interests": "Bitte aus der Liste wählen.",
       "consent": "Bitte stimmen Sie zu, damit wir Ihnen antworten können."
     }
+  },
+  "builder": {
+    "metaTitle": "Planen Sie Ihre Reise nach Äthiopien",
+    "title": "Reise planen",
+    "lead": "Erzählen Sie uns, was Sie sehen möchten und wie Sie gern reisen. Ein Guide aus Lalibela stellt eine private Reise mit klarem Preis zusammen, meist innerhalb eines Tages.",
+    "progress": "Schritte",
+    "step": {
+      "where": "Wohin",
+      "when": "Wann",
+      "style": "Stil",
+      "you": "Sie"
+    },
+    "where": {
+      "title": "Wohin möchten Sie reisen?",
+      "lead": "Wählen Sie beliebig viele Orte oder keinen: Wir schlagen eine Route vor.",
+      "none": "Nichts gewählt: Wir schlagen die besten Orte für Ihre Reisezeit vor.",
+      "count": "{count, plural, one {# Ort} other {# Orte}} gewählt.",
+      "suggest": "Route vorschlagen"
+    },
+    "when": {
+      "title": "Wann und wie lange?",
+      "lead": "Eine grobe Vorstellung genügt. Feste wie Timkat und Meskel sind früh ausgebucht.",
+      "days": "Dauer",
+      "daysValue": "{count} Tage",
+      "daysHint": "Die meisten ersten Reisen in den Norden dauern 7 bis 14 Tage.",
+      "anytime": "Jederzeit",
+      "flexibleShort": "flexibel"
+    },
+    "style": {
+      "title": "Wie reisen Sie gern?",
+      "lead": "So wählen wir Hotels, Tempo und Guides für Sie aus.",
+      "budget": "Budget pro Person (ohne internationale Flüge)",
+      "comfort": "Unterkunft"
+    },
+    "budget": {
+      "under_1500": "Unter 1.500 US$",
+      "1500_3000": "1.500–3.000 US$",
+      "3000_5000": "3.000–5.000 US$",
+      "over_5000": "Über 5.000 US$"
+    },
+    "budgetHint": {
+      "under_1500": "Kurze Reisen, einfache Lodges",
+      "1500_3000": "Die meisten unserer Privatreisen",
+      "3000_5000": "Längere Reisen, Inlandsflüge",
+      "over_5000": "Norden und Süden in Ruhe"
+    },
+    "comfort": {
+      "simple": "Einfach",
+      "comfort": "Komfortabel",
+      "boutique": "Boutique"
+    },
+    "comfortHint": {
+      "simple": "Saubere, lokale Gästehäuser",
+      "comfort": "Gute Hotels mit eigenem Bad",
+      "boutique": "Die besten Lodges vor Ort"
+    },
+    "you": {
+      "title": "Wie erreichen wir Sie?",
+      "lead": "Wir senden Ihnen Plan und Preis per E-Mail. Gebucht ist erst, wenn Sie zusagen.",
+      "messagePlaceholder": "Was wir wissen sollten: ein Anlass, Gehfähigkeit, Ernährungswünsche…"
+    },
+    "back": "Zurück",
+    "next": "Weiter",
+    "send": "Reiseanfrage senden",
+    "summary": "Ihre Reise",
+    "travellers": "Reisende",
+    "party": "{adults, plural, one {# Erwachsener} other {# Erwachsene}}{children, plural, =0 {} one {, # Kind} other {, # Kinder}}",
+    "orWhatsapp": "Lieber sprechen? Schreiben Sie uns auf WhatsApp",
+    "thanksTitle": "Vielen Dank, Ihre Reiseanfrage ist da!",
+    "error": {
+      "destinations": "Höchstens 12 Orte.",
+      "days": "1 bis 60 Tage.",
+      "budget": "Bitte wählen Sie ein Budget.",
+      "comfort": "Bitte wählen Sie eine Unterkunft."
+    }
   }
 }

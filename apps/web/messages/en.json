@@ -259,5 +259,80 @@
       "interests": "Please choose from the list.",
       "consent": "Please agree so that we can answer you."
     }
+  },
+  "builder": {
+    "metaTitle": "Plan your trip to Ethiopia",
+    "title": "Plan your trip",
+    "lead": "Tell us what you'd love to see and how you like to travel. A guide from Lalibela puts together a private trip with a clear price, usually within a day.",
+    "progress": "Steps",
+    "step": {
+      "where": "Where",
+      "when": "When",
+      "style": "Style",
+      "you": "You"
+    },
+    "where": {
+      "title": "Where would you like to go?",
+      "lead": "Choose as many places as you like, or none: we'll suggest a route.",
+      "none": "Nothing chosen: we'll suggest the best places for your dates.",
+      "count": "{count, plural, one {# place} other {# places}} chosen.",
+      "suggest": "Suggest a route for me"
+    },
+    "when": {
+      "title": "When and for how long?",
+      "lead": "A rough idea is enough. Festivals like Timkat and Meskel book up early.",
+      "days": "Length",
+      "daysValue": "{count} days",
+      "daysHint": "Most first visits to the north take 7 to 14 days.",
+      "anytime": "Any time",
+      "flexibleShort": "flexible"
+    },
+    "style": {
+      "title": "How do you like to travel?",
+      "lead": "This helps us choose hotels, pace and guides for you.",
+      "budget": "Budget per person (without international flights)",
+      "comfort": "Where you stay"
+    },
+    "budget": {
+      "under_1500": "Under US$ 1,500",
+      "1500_3000": "US$ 1,500–3,000",
+      "3000_5000": "US$ 3,000–5,000",
+      "over_5000": "Over US$ 5,000"
+    },
+    "budgetHint": {
+      "under_1500": "Short trips, simple lodges",
+      "1500_3000": "Most of our private trips",
+      "3000_5000": "Longer trips, internal flights",
+      "over_5000": "The north and south, at ease"
+    },
+    "comfort": {
+      "simple": "Simple",
+      "comfort": "Comfortable",
+      "boutique": "Boutique"
+    },
+    "comfortHint": {
+      "simple": "Clean, local guesthouses",
+      "comfort": "Good hotels with private bathrooms",
+      "boutique": "The best lodges in each place"
+    },
+    "you": {
+      "title": "How can we reach you?",
+      "lead": "We send your plan and price by email. Nothing is booked until you say yes.",
+      "messagePlaceholder": "Anything we should know: a celebration, walking ability, dietary needs…"
+    },
+    "back": "Back",
+    "next": "Next",
+    "send": "Send my trip request",
+    "summary": "Your trip",
+    "travellers": "Travellers",
+    "party": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one {, # child} other {, # children}}",
+    "orWhatsapp": "Prefer to talk? Write to us on WhatsApp",
+    "thanksTitle": "Thank you, we have your trip request!",
+    "error": {
+      "destinations": "At most 12 places.",
+      "days": "1 to 60 days.",
+      "budget": "Please choose a budget.",
+      "comfort": "Please choose where you'd like to stay."
+    }
   }
 }

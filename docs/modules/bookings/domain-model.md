@@ -31,6 +31,12 @@
 - **Snapshot:** a quote stores the tour code and title, its lines and amounts as they were; the booking keeps them whatever the catalog becomes.
 - **Reminders** (daily job, 06:00 Lalibela time): balance due in 7 days and not paid → email to the traveller; start tomorrow → staff in-app; ended yesterday → `completed` and, 2 days later, a review request email.
 
+## Trip builder
+An enquiry from `/plan` (source `web_builder`) also keeps the traveller's choices: the destinations picked (catalog
+ids, at most 12; none means "suggest a route"), the length in days (1–60; the end date follows from the start),
+the budget per person without international flights (`under_1500`, `1500_3000`, `3000_5000`, `over_5000` US$) and
+where they like to stay (`simple`, `comfort`, `boutique`). Staff see them on the booking's Overview and quote from them.
+
 ## Invariants
 - A booking's reference is unique and never changes. Status changes only along the table above, each with a history row.
 - A quote, once sent, isn't changed: a new quote replaces it.

@@ -20,8 +20,8 @@ import { TravellersPanel } from "./travellers-panel";
 export interface BookingCan { manage: boolean; quote: boolean; payView: boolean; payRecord: boolean; payConfirm: boolean }
 
 /** One enquiry or booking: everything about it on one page, with the next step at hand (docs/modules/bookings/workflows.md). */
-export function BookingView({ booking, ledger, instructionsSet, tours, can }: {
-  booking: BookingDetail; ledger: Ledger | null; instructionsSet: boolean; tours: TourOption[]; can: BookingCan;
+export function BookingView({ booking, destinationNames, ledger, instructionsSet, tours, can }: {
+  booking: BookingDetail; destinationNames: string[]; ledger: Ledger | null; instructionsSet: boolean; tours: TourOption[]; can: BookingCan;
 }) {
   const t = useTranslations("bookings");
   const b = booking;
@@ -29,7 +29,7 @@ export function BookingView({ booking, ledger, instructionsSet, tours, can }: {
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
         <Tabbed label={t("tabs.label")} idPrefix="booking" tabs={[
-          { key: "overview", label: t("tabs.overview"), content: <OverviewPanel booking={b} tours={tours} canEdit={b.actions.includes("edit")} /> },
+          { key: "overview", label: t("tabs.overview"), content: <OverviewPanel booking={b} destinationNames={destinationNames} tours={tours} canEdit={b.actions.includes("edit")} /> },
           { key: "quote", label: b.quotes.length ? t("tabs.quoteN", { n: b.quotes.length }) : t("tabs.quote"),
             content: <QuotePanel booking={b} tours={tours} canQuote={b.actions.includes("quote")} instructionsSet={instructionsSet} /> },
           ...(can.payView ? [{ key: "payments", label: t("tabs.payments"), content: <PaymentsPanel booking={b} ledger={ledger} can={can} /> }] : []),
@@ -153,7 +153,7 @@ function SummaryCard({ booking: b, ledger }: { booking: BookingDetail; ledger: L
   );
 }
 
-function OverviewPanel({ booking: b, tours, canEdit }: { booking: BookingDetail; tours: TourOption[]; canEdit: boolean }) {
+function OverviewPanel({ booking: b, destinationNames, tours, canEdit }: { booking: BookingDetail; destinationNames: string[]; tours: TourOption[]; canEdit: boolean }) {
   const t = useTranslations("bookings");
   const [editing, setEditing] = useState(false);
   const language = LOCALES.find((l) => l.code === b.locale)?.name ?? b.locale;
@@ -166,6 +166,12 @@ function OverviewPanel({ booking: b, tours, canEdit }: { booking: BookingDetail;
           [t("flexibleDates"), b.flexibleDates ? t("yes") : t("no")],
           [t("party"), party(b.adults, b.children)],
           [t("interests"), b.interests.length ? b.interests.map((i) => t(`interest.${i}`)).join(", ") : "—"],
+          ...(b.source === "web_builder" ? [
+            [t("builder.places"), destinationNames.length ? destinationNames.join(", ") : t("builder.suggest")],
+            [t("builder.days"), b.days ? t("builder.daysValue", { count: b.days }) : "—"],
+            [t("builder.budget"), b.budget ? t(`builder.budgetValue.${b.budget}`) : t("builder.notSaid")],
+            [t("builder.comfort"), b.comfort ? t(`builder.comfortValue.${b.comfort}`) : "—"],
+          ] as [string, string][] : []),
           [t("assigned"), b.assignedName ?? t("nobody")],
         ]} />
         {b.message ? (

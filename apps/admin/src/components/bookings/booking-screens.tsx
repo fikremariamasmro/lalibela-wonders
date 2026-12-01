@@ -4,10 +4,11 @@ import { Alert } from "@/components/form-bits";
 import { PageHeader } from "@/components/shell/page-header";
 import { apiFetch } from "@/lib/api";
 import type { RecordSummary } from "@/lib/catalog";
-import { KIND_STATUSES, type BookingDetail, type BookingSummary, type Instructions, type ListKind, type Ledger } from "@/lib/bookings";
+import { KIND_STATUSES, money, PAYMENT_STATUSES, type BookingDetail, type Payment, type BookingSummary, type Instructions, type ListKind, type Ledger } from "@/lib/bookings";
 import { accessToken, can, requireMe } from "@/lib/session";
 import { BookingList, type ListState, type TourOption } from "./booking-list";
 import { BookingView } from "./booking-detail";
+import { PaymentsList, type PaymentListState } from "./payments-list";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -69,15 +70,52 @@ export async function BookingScreen({ params }: { params: Promise<{ locale: stri
   ]);
   const b = result.body.data;
   if (!b) notFound();
+  // The trip builder's places, by name (catalog ids are stored).
+  const places = b.destinations.length && can(me, "catalog.view")
+    ? new Map(((await apiFetch<RecordSummary[]>("/api/v1/catalog/destinations", { token })).body.data ?? []).map((d) => [d.id, d.heading ?? d.id]))
+    : new Map<string, string>();
+  const destinationNames = b.destinations.map((id) => places.get(id) ?? t("unknownPlace"));
   const tab = ["enquiry", "quoted", "declined"].includes(b.status) ? "enquiries" : "bookings";
   const ins = instructions?.body.data;
   const instructionsSet = Boolean(ins && (ins.accountNumber || ins.iban || Object.values(ins.texts).some(Boolean)));
   return (
     <div className="flex flex-col">
       <PageHeader crumbs={[{ label: nav("travel"), href: "/travel" }, { label: nav(tab), href: `/travel/${tab}` }, { label: b.reference }]}
-        title={b.name} description={`${b.tourTitle ?? t("privateTrip")} · ${t(`status.${b.status}`)}`} />
-      <BookingView booking={b} ledger={ledger?.body.data ?? null} instructionsSet={instructionsSet || !payView} tours={tours}
+        title={b.name} description={`${b.tourTitle ?? (b.source === "web_builder" ? t("customTrip") : t("privateTrip"))} · ${t(`status.${b.status}`)}`} />
+      <BookingView booking={b} destinationNames={destinationNames} ledger={ledger?.body.data ?? null} instructionsSet={instructionsSet || !payView} tours={tours}
         can={{ manage: can(me, "bookings.manage"), quote: can(me, "bookings.quote"), payView, payRecord: can(me, "payments.record"), payConfirm: can(me, "payments.confirm") }} />
+    </div>
+  );
+}
+
+/** Tours & Travel › Payments: every payment and refund on bookings; those waiting for a second person first in the lead. */
+export async function PaymentsScreen({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Search }) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const me = await requireMe(locale);
+  if (!can(me, "payments.view")) notFound();
+  const t = await getTranslations("bookings");
+  const token = await accessToken();
+  const one = (k: string) => (typeof query[k] === "string" ? (query[k] as string).slice(0, 100) : "");
+  const size = Number(one("pageSize"));
+  const state: PaymentListState = {
+    status: PAYMENT_STATUSES.includes(one("status")) ? one("status") : "", search: one("search"),
+    page: Math.max(1, Math.floor(Number(one("page"))) || 1), pageSize: [10, 25, 50, 100].includes(size) ? size : 25,
+  };
+  const api = new URLSearchParams({ ownerType: "booking", page: String(state.page), pageSize: String(state.pageSize), ...(state.status ? { status: state.status } : {}), ...(state.search ? { search: state.search } : {}) });
+  const [result, awaiting] = await Promise.all([
+    apiFetch<{ items: Payment[]; total: number }>(`/api/v1/payments/payments?${api}`, { token }),
+    apiFetch<{ items: Payment[]; total: number }>("/api/v1/payments/payments?ownerType=booking&status=awaiting_confirmation&page=1&pageSize=100", { token }),
+  ]);
+  const waiting = awaiting.body.data?.items ?? [];
+  return (
+    <div className="flex flex-col gap-3">
+      <p style={{ margin: 0, fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5, maxWidth: 760 }}>{t("pay.listLead")}</p>
+      {waiting.length > 0 ? (
+        <Alert kind="info">{t("pay.waitingBanner", { count: waiting.length, amount: money(waiting.reduce((a, p) => a + p.amountUsdCents, 0)) })}</Alert>
+      ) : null}
+      {!result.body.success ? <Alert kind="error">{result.body.message}</Alert> : null}
+      <PaymentsList locale={locale} rows={result.body.data?.items ?? []} total={result.body.data?.total ?? 0} state={state} />
     </div>
   );
 }

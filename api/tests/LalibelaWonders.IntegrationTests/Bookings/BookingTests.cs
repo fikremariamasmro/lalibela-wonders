@@ -225,4 +225,32 @@ public sealed class BookingTests(ApiFixture api)
         var summary = await Ok(HttpMethod.Get, $"{Root}/bookings/summary", manager.AccessToken);
         Assert.True(summary.GetProperty("openEnquiries").GetInt32() >= 1);
     }
+
+    [Fact]
+    public async Task The_trip_builder_keeps_places_days_budget_and_comfort()
+    {
+        var destination = Guid.NewGuid();
+        var (bad, problems) = await SubmitAsync(new
+        {
+            name = "Léa Martin", email = Email(), locale = "fr", flexibleDates = true, adults = 2, children = 1, consent = true, source = "builder",
+            days = 90, budget = "cheap", comfort = "palace",
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, bad);
+        foreach (var field in new[] { "days", "budget", "comfort" }) Assert.True(problems.GetProperty("errors").TryGetProperty(field, out _), field);
+
+        var (status, body) = await SubmitAsync(new
+        {
+            name = "Léa Martin", email = Email(), locale = "fr", startDate = Today.AddDays(120), flexibleDates = false, adults = 2, children = 1, consent = true,
+            source = "builder", destinations = new[] { destination }, days = 10, budget = "1500_3000", comfort = "comfort", interests = new[] { "history", "trekking" },
+        });
+        Assert.Equal(HttpStatusCode.Created, status);
+        var admin = await identity.AdminAsync();
+        var booking = await FindAsync(admin.AccessToken, Data(body).GetProperty("reference").GetString()!);
+        Assert.Equal("web_builder", booking.GetProperty("source").GetString());
+        Assert.Equal(10, booking.GetProperty("days").GetInt32());
+        Assert.Equal("1500_3000", booking.GetProperty("budget").GetString());
+        Assert.Equal("comfort", booking.GetProperty("comfort").GetString());
+        Assert.Equal(destination, Assert.Single(booking.GetProperty("destinations").EnumerateArray()).GetGuid());
+        Assert.Equal(Today.AddDays(129).ToString("yyyy-MM-dd"), booking.GetProperty("endDate").GetString());
+    }
 }

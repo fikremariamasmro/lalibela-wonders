@@ -38,7 +38,16 @@ public static class BookingSources
 {
     public const string WebTour = "web_tour";
     public const string WebContact = "web_contact";
+    public const string WebBuilder = "web_builder";
     public const string Staff = "staff";
+}
+
+/// <summary>The trip builder's choices (docs/modules/bookings/domain-model.md#trip-builder).</summary>
+public static class TripChoices
+{
+    /// <summary>Budget per person in US$, without international flights.</summary>
+    public static readonly IReadOnlyList<string> Budgets = ["under_1500", "1500_3000", "3000_5000", "over_5000"];
+    public static readonly IReadOnlyList<string> Comforts = ["simple", "comfort", "boutique"];
 }
 
 public static class BookingsAuditActions

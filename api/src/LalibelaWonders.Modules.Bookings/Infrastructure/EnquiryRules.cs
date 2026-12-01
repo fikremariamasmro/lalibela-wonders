@@ -28,6 +28,10 @@ internal static partial class EnquiryRules
         if (r.Children is < 0 or > 20) e["children"] = ["0 to 20 children."];
         if (Blank(r.Message)?.Length > 2000) e["message"] = ["At most 2,000 characters."];
         if ((r.Interests ?? []).Any(i => !Interests.Contains(i))) e["interests"] = ["Unknown interest."];
+        if ((r.Destinations ?? []).Count > 12) e["destinations"] = ["At most 12 places."];
+        if (r.Days is < 1 or > 60) e["days"] = ["1 to 60 days."];
+        if (r.Budget is not null && !TripChoices.Budgets.Contains(r.Budget)) e["budget"] = ["Choose a budget."];
+        if (r.Comfort is not null && !TripChoices.Comforts.Contains(r.Comfort)) e["comfort"] = ["Choose a comfort level."];
         if (consentNeeded && !r.Consent) e["consent"] = ["Please agree that we contact you about your trip."];
         return e;
     }

@@ -21,7 +21,7 @@ internal sealed class BookingViews(IStaffNames names)
         var found = await names.FindAsync(ids, ct);
         string? Name(Guid? id) => id is { } g ? found.GetValueOrDefault(g)?.Name : null;
         return new BookingDetail(b.Id, b.Reference, b.Status, b.Source, b.TourId, b.TourCode, b.TourTitle, b.Name, b.Email, b.Phone, b.Country, b.Locale,
-            b.StartDate, b.EndDate, b.FlexibleDates, b.Adults, b.Children, b.Message, b.Interests, b.AssignedTo, Name(b.AssignedTo),
+            b.StartDate, b.EndDate, b.FlexibleDates, b.Adults, b.Children, b.Message, b.Interests, b.Destinations, b.Days, b.Budget, b.Comfort, b.AssignedTo, Name(b.AssignedTo),
             b.TotalCents, b.DepositCents, b.PaidCents, b.CancelReason,
             [.. b.Quotes.OrderByDescending(q => q.Number).Select(q => new QuoteDto(q.Id, q.Number, q.StartDate, q.EndDate, q.Adults, q.Children, q.TotalCents, q.DepositPercent, q.DepositCents,
                 q.ValidUntil, q.Note, q.SentAtUtc, Name(q.SentBy), [.. q.Lines.OrderBy(l => l.Position).Select(l => new QuoteLineDto(l.Description, l.Quantity, l.UnitCents, l.TotalCents))]))],

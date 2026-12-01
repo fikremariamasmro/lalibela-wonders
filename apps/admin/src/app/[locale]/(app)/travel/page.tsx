@@ -113,7 +113,7 @@ export default async function TravelOverview({ params }: { params: Promise<{ loc
                     <li key={e.id} style={{ borderBottom: "1px solid var(--border)" }}>
                       <Link href={`/${locale}/travel/enquiries/${e.id}`} className="flex items-center justify-between gap-3 py-2.5" style={{ fontSize: 13, color: "var(--foreground)", textDecoration: "none" }}>
                         <span className="flex min-w-0 flex-col"><span className="truncate" style={{ fontWeight: 600 }}>{e.name}</span>
-                          <span className="truncate" style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{e.tourTitle ?? tb("privateTrip")}</span></span>
+                          <span className="truncate" style={{ fontSize: 12, color: "var(--muted-foreground)" }}>{e.tourTitle ?? (e.source === "web_builder" ? tb("customTrip") : tb("privateTrip"))}</span></span>
                         <Badge label={tb(`status.${e.status}`)} variant={e.status === "enquiry" ? "info" : "warning"} />
                       </Link>
                     </li>

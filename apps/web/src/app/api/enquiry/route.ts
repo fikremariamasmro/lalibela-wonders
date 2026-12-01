@@ -6,7 +6,8 @@ import { apiUrl } from "@lalibela/site-config";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY = 8 * 1024;
-const TEXT = ["name", "email", "phone", "country", "locale", "tourSlug", "startDate", "message", "website"] as const;
+const TEXT = ["name", "email", "phone", "country", "locale", "tourSlug", "startDate", "message", "website", "source", "budget", "comfort"] as const;
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * The trip enquiry form, passed to the API's public endpoint with the visitor's address (for its rate limit).
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
     ...Object.fromEntries(TEXT.map((k) => [k, str(k)])),
     flexibleDates: raw.flexibleDates === true, consent: raw.consent === true, adults: int("adults"), children: int("children"),
     interests: Array.isArray(raw.interests) ? raw.interests.filter((i): i is string => typeof i === "string").slice(0, 10) : [],
+    destinations: Array.isArray(raw.destinations) ? raw.destinations.filter((i): i is string => typeof i === "string" && GUID.test(i)).slice(0, 12) : [],
+    days: typeof raw.days === "number" && Number.isInteger(raw.days) ? raw.days : null,
   };
   try {
     const response = await fetch(`${apiUrl()}/api/v1/public/bookings/enquiries`, {

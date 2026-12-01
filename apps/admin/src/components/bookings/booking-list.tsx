@@ -53,7 +53,7 @@ export function BookingList({ locale, kind, rows, total, state, canAdd, tours }:
         </span>
       ),
     },
-    { key: "tourTitle", header: t("trip"), render: (r) => <span className="flex flex-col" style={{ fontSize: 13 }}><span className="truncate">{r.tourTitle ?? t("privateTrip")}</span><span style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>{party(r.adults, r.children)}</span></span> },
+    { key: "tourTitle", header: t("trip"), render: (r) => <span className="flex flex-col" style={{ fontSize: 13 }}><span className="truncate">{r.tourTitle ?? (r.source === "web_builder" ? t("customTrip") : t("privateTrip"))}</span><span style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>{party(r.adults, r.children)}</span></span> },
     { key: "startDate", header: t("starts"), width: "130px", sortable: true, render: (r) => <span style={{ fontSize: 13, fontVariantNumeric: "tabular-nums" }}>{day(r.startDate)}</span> },
     {
       key: "status", header: t("statusLabel"), width: "150px", filterOptions: KIND_STATUSES[kind].map((s) => ({ value: s, label: t(`status.${s}`) })),

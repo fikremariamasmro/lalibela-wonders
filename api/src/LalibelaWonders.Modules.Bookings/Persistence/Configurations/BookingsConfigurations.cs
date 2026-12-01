@@ -14,6 +14,8 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(x => x.Reference).IsUnique();
         builder.Property(x => x.Status).HasMaxLength(20).IsRequired();
         builder.Property(x => x.Source).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.Budget).HasMaxLength(20);
+        builder.Property(x => x.Comfort).HasMaxLength(20);
         builder.Property(x => x.TourCode).HasMaxLength(20);
         builder.Property(x => x.TourTitle).HasMaxLength(120);
         builder.Property(x => x.Name).HasMaxLength(120).IsRequired();

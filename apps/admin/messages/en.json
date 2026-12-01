@@ -49,7 +49,8 @@
     "pages": "Pages",
     "siteSettings": "Site settings",
     "enquiries": "Enquiries",
-    "bookings": "Bookings"
+    "bookings": "Bookings",
+    "payments": "Payments"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -1247,7 +1248,8 @@
     "source": {
       "web_tour": "A tour page",
       "web_contact": "The contact page",
-      "staff": "Added by staff"
+      "staff": "Added by staff",
+      "web_builder": "The trip builder"
     },
     "historyLead": "Every change of status, who made it and why.",
     "automatic": "Automatically",
@@ -1348,7 +1350,13 @@
       "reference": "Reference",
       "referenceHint": "The bank's transaction ID or the receipt number.",
       "note": "Note",
-      "why": "Why it is refunded"
+      "why": "Why it is refunded",
+      "booking": "Booking",
+      "recordedBy": "Recorded by",
+      "search": "Search by booking or bank reference",
+      "emptyList": "No payments recorded yet. Record one from its booking's Payments tab.",
+      "listLead": "Every payment and refund on bookings, newest first. Open one to see its booking.",
+      "waitingBanner": "{count, plural, one {# payment} other {# payments}} ({amount}) waiting for an admin to confirm."
     },
     "trav": {
       "lead": "Names as in passports, for hotels, permits and domestic flights. {count} expected.",
@@ -1407,6 +1415,28 @@
       "refundReason": "e.g. Cancelled 60 days before the trip: deposit returned as agreed.",
       "quoteNote": "e.g. Prices include all entrance fees in Lalibela; Timkat accommodation is limited, so we hold rooms for 7 days.",
       "travellerNotes": "e.g. Needs a ground-floor room"
-    }
+    },
+    "unknownPlace": "A place no longer in the catalog",
+    "builder": {
+      "places": "Places chosen",
+      "suggest": "Asked us to suggest a route",
+      "days": "Length",
+      "daysValue": "{count} days",
+      "budget": "Budget per person",
+      "notSaid": "Not said",
+      "budgetValue": {
+        "under_1500": "Under US$ 1,500",
+        "1500_3000": "US$ 1,500–3,000",
+        "3000_5000": "US$ 3,000–5,000",
+        "over_5000": "Over US$ 5,000"
+      },
+      "comfort": "Stays",
+      "comfortValue": {
+        "simple": "Simple guesthouses",
+        "comfort": "Comfortable hotels",
+        "boutique": "Boutique lodges"
+      }
+    },
+    "customTrip": "Custom trip (trip builder)"
   }
 }

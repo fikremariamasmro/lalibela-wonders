@@ -42,6 +42,11 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasColumnType("date")
                         .HasColumnName("balance_reminded_on");
 
+                    b.Property<string>("Budget")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("budget");
+
                     b.Property<string>("CancelReason")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
@@ -50,6 +55,11 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.Property<int>("Children")
                         .HasColumnType("integer")
                         .HasColumnName("children");
+
+                    b.Property<string>("Comfort")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("comfort");
 
                     b.Property<DateTimeOffset?>("ConsentAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -64,9 +74,18 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
+                    b.Property<int?>("Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("days");
+
                     b.Property<int>("DepositCents")
                         .HasColumnType("integer")
                         .HasColumnName("deposit_cents");
+
+                    b.PrimitiveCollection<List<Guid>>("Destinations")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("destinations");
 
                     b.Property<string>("Email")
                         .IsRequired()

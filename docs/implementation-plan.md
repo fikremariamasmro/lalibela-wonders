@@ -118,7 +118,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 
 ### 1.3 Tours site (`apps/web`) — weeks 5–7
 - [ ] Home, tours list (filters: days, budget, theme, destination), tour detail (itinerary, map, price table, dates, inclusions, FAQ, reviews, sticky Book + WhatsApp) (2026-12-01: home, list with destination/theme/length/month filters, tour detail with itinerary, prices, dates, FAQ, WhatsApp booking panel and the enquiry form (en/de/fr) done; map, budget filter and reviews to come)
-- [ ] Destinations list and detail, festivals hub and pages, custom trip builder (2026-12-01: destinations and festivals done; trip builder to come)
+- [x] Destinations list and detail, festivals hub and pages, custom trip builder (2026-12-01)
 - [ ] About Dave and team, contact, FAQ, legal (privacy, terms, booking and cancellation, cookies) (2026-12-01: pages from Content and the contact page done; legal and FAQ texts to write)
 - [ ] JSON-LD builders per page type; sitemaps (pages, tours, destinations, images); hreflang + x-default; breadcrumbs; `llms.txt` listing all three public apps; robots with AI crawler policy (2026-12-01: JSON-LD, sitemap, hreflang, breadcrumbs, llms.txt and robots done; image sitemap to come)
 - [ ] Cookie consent shared across subdomains; GA4 and pixels only after consent
@@ -130,7 +130,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] Bookings module: enquiry, quote, booking, travellers, status history (2026-12-01; the custom trip request comes with the trip builder)
 - [x] Payments module (manual, ADR 0007): payment requests computed by the server, payment instructions email, staff-recorded payments with reference, second-person confirmation above a threshold, refunds, FX rates (2026-12-01; proof photos to come)
 - [x] Events wired: enquiry received, quote sent, payment instructions sent, payment recorded, booking confirmed, balance due, trip tomorrow, review request (2026-12-01; emails in en/de/fr with dates and amounts in the traveller's language)
-- [ ] Admin: enquiry inbox, quote builder, booking board, "record payment" flow, payments list, notification bell, push opt-in (2026-12-01: Enquiries and Bookings tabs, booking page with quote builder, payments, travellers and history, payment instructions, overview figures, bell done; payments list across bookings and push opt-in to come)
+- [ ] Admin: enquiry inbox, quote builder, booking board, "record payment" flow, payments list, notification bell, push opt-in (2026-12-01: Enquiries and Bookings tabs, booking page with quote builder, payments, travellers and history, payment instructions, overview figures, bell, payments list done; push opt-in to come)
 - [ ] Booking page copy: what happens next, when payment instructions arrive, WhatsApp option
 
 ### 1.5 Hardening — weeks 9–10

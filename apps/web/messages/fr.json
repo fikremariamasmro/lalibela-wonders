@@ -259,5 +259,80 @@
       "interests": "Choisissez dans la liste.",
       "consent": "Merci de donner votre accord pour que nous puissions vous répondre."
     }
+  },
+  "builder": {
+    "metaTitle": "Préparez votre voyage en Éthiopie",
+    "title": "Préparer mon voyage",
+    "lead": "Dites-nous ce que vous aimeriez voir et comment vous aimez voyager. Un guide de Lalibela compose un voyage privé avec un prix clair, en général sous un jour.",
+    "progress": "Étapes",
+    "step": {
+      "where": "Où",
+      "when": "Quand",
+      "style": "Style",
+      "you": "Vous"
+    },
+    "where": {
+      "title": "Où aimeriez-vous aller ?",
+      "lead": "Choisissez autant de lieux que vous voulez, ou aucun : nous proposerons un itinéraire.",
+      "none": "Rien de choisi : nous proposerons les meilleurs lieux pour vos dates.",
+      "count": "{count, plural, one {# lieu choisi} other {# lieux choisis}}.",
+      "suggest": "Proposez-moi un itinéraire"
+    },
+    "when": {
+      "title": "Quand et pour combien de temps ?",
+      "lead": "Une idée approximative suffit. Les fêtes comme Timkat et Meskel se remplissent tôt.",
+      "days": "Durée",
+      "daysValue": "{count} jours",
+      "daysHint": "La plupart des premiers voyages dans le nord durent de 7 à 14 jours.",
+      "anytime": "N'importe quand",
+      "flexibleShort": "flexible"
+    },
+    "style": {
+      "title": "Comment aimez-vous voyager ?",
+      "lead": "Cela nous aide à choisir hôtels, rythme et guides.",
+      "budget": "Budget par personne (hors vols internationaux)",
+      "comfort": "Hébergement"
+    },
+    "budget": {
+      "under_1500": "Moins de 1 500 US$",
+      "1500_3000": "1 500 à 3 000 US$",
+      "3000_5000": "3 000 à 5 000 US$",
+      "over_5000": "Plus de 5 000 US$"
+    },
+    "budgetHint": {
+      "under_1500": "Voyages courts, lodges simples",
+      "1500_3000": "La plupart de nos voyages privés",
+      "3000_5000": "Voyages plus longs, vols intérieurs",
+      "over_5000": "Le nord et le sud, en douceur"
+    },
+    "comfort": {
+      "simple": "Simple",
+      "comfort": "Confortable",
+      "boutique": "Boutique"
+    },
+    "comfortHint": {
+      "simple": "Maisons d'hôtes locales et propres",
+      "comfort": "Bons hôtels avec salle de bains privée",
+      "boutique": "Les meilleurs lodges de chaque lieu"
+    },
+    "you": {
+      "title": "Comment vous joindre ?",
+      "lead": "Nous vous envoyons programme et prix par e-mail. Rien n'est réservé sans votre accord.",
+      "messagePlaceholder": "Ce que nous devrions savoir : une occasion à fêter, capacité de marche, régime alimentaire…"
+    },
+    "back": "Retour",
+    "next": "Suivant",
+    "send": "Envoyer ma demande",
+    "summary": "Votre voyage",
+    "travellers": "Voyageurs",
+    "party": "{adults, plural, one {# adulte} other {# adultes}}{children, plural, =0 {} one {, # enfant} other {, # enfants}}",
+    "orWhatsapp": "Vous préférez parler ? Écrivez-nous sur WhatsApp",
+    "thanksTitle": "Merci, nous avons bien reçu votre demande de voyage !",
+    "error": {
+      "destinations": "12 lieux au maximum.",
+      "days": "De 1 à 60 jours.",
+      "budget": "Choisissez un budget.",
+      "comfort": "Choisissez un hébergement."
+    }
   }
 }

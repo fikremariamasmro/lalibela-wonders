@@ -25,7 +25,8 @@ internal sealed class EnquiryCommandHandlers(BookingStore store, BookingNotifier
         var since = store.Now.AddHours(-1);
         if (await store.Db.Bookings.CountAsync(b => b.Email == email && b.CreatedAtUtc >= since, ct) >= PerEmailPerHour)
             return ApiResults.Conflict("We already have several enquiries from you in the last hour. We'll answer soon; for anything urgent, message us on WhatsApp.");
-        var booking = await CreateAsync(request, request.TourId is null && request.TourSlug is null ? BookingSources.WebContact : BookingSources.WebTour, null, ct);
+        var source = request.Source == "builder" ? BookingSources.WebBuilder : request.TourId is null && request.TourSlug is null ? BookingSources.WebContact : BookingSources.WebTour;
+        var booking = await CreateAsync(request, source, null, ct);
         store.Db.Audit(null, BookingsAuditActions.EnquiryReceived, "booking", booking.Id.ToString(), AuditEntries.Details(new { booking.Reference, booking.Source, booking.TourCode, booking.Locale }));
         notify.Traveller(booking, BookingsNotifications.EnquiryReceived, new() { ["tour"] = BookingNotifier.TourText(booking, booking.Locale) });
         await notify.StaffAsync(BookingsPermissionCodes.View, BookingsNotifications.EnquiryNew, new()
@@ -59,8 +60,9 @@ internal sealed class EnquiryCommandHandlers(BookingStore store, BookingNotifier
             Id = Guid.CreateVersion7(), Reference = await store.NextReferenceAsync(ct), Status = BookingStatus.Enquiry, Source = source,
             TourId = tour?.Id, TourCode = tour?.Code, TourTitle = tour is null ? null : tour.Titles.GetValueOrDefault(locale) ?? tour.Titles.GetValueOrDefault("en"),
             Name = r.Name!.Trim(), Email = r.Email!.Trim(), Phone = EnquiryRules.Blank(r.Phone), Country = EnquiryRules.Blank(r.Country)?.ToUpperInvariant(), Locale = locale,
-            StartDate = r.StartDate, EndDate = r.StartDate is { } s && tour is not null ? s.AddDays(tour.Days - 1) : null, FlexibleDates = r.FlexibleDates,
+            StartDate = r.StartDate, EndDate = r.StartDate is { } s && (tour?.Days ?? r.Days) is { } length ? s.AddDays(length - 1) : null, FlexibleDates = r.FlexibleDates,
             Adults = r.Adults, Children = r.Children, Message = EnquiryRules.Blank(r.Message), Interests = [.. (r.Interests ?? []).Distinct()],
+            Destinations = [.. (r.Destinations ?? []).Distinct()], Days = r.Days, Budget = r.Budget, Comfort = r.Comfort,
             ConsentAtUtc = r.Consent ? store.Now : null, CreatedAtUtc = store.Now, UpdatedAtUtc = store.Now,
         };
         store.Db.Bookings.Add(booking);

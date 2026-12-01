@@ -40,7 +40,9 @@ internal sealed class BookingNotifier(BookingStore store, IDataProtectionProvide
         : b.EndDate is { } end && end != b.StartDate ? $"{Date(b.StartDate, locale)} – {Date(end, locale)}" : Date(b.StartDate, locale);
 
     public static string TourText(Booking b, string locale) =>
-        b.TourTitle ?? locale switch { "de" => "Ihre Reise nach Äthiopien", "fr" => "votre voyage en Éthiopie", _ => "your trip to Ethiopia" };
+        b.TourTitle ?? (b.Days is { } days
+            ? locale switch { "de" => $"Ihre {days}-tägige Reise durch Äthiopien", "fr" => $"votre voyage de {days} jours en Éthiopie", _ => $"your {days}-day trip through Ethiopia" }
+            : locale switch { "de" => "Ihre Reise nach Äthiopien", "fr" => "votre voyage en Éthiopie", _ => "your trip to Ethiopia" });
 
     public string WhatsApp => configuration["Business:WhatsApp"] ?? "+251 92 196 3678";
     public string AdminLink(Booking b, string? tab = null) => $"{configuration["Admin:PublicUrl"]?.TrimEnd('/')}/en/travel/bookings/{b.Id}{(tab is null ? "" : $"?tab={tab}")}";

@@ -2,7 +2,8 @@ namespace LalibelaWonders.Modules.Bookings.Contracts;
 
 public sealed record EnquiryRequest(
     string? Name, string? Email, string? Phone, string? Country, string? Locale, string? TourSlug, Guid? TourId, DateOnly? StartDate, bool FlexibleDates,
-    int Adults, int Children, string? Message, IReadOnlyList<string>? Interests, bool Consent, string? Website, string? Source = null);
+    int Adults, int Children, string? Message, IReadOnlyList<string>? Interests, bool Consent, string? Website, string? Source = null,
+    IReadOnlyList<Guid>? Destinations = null, int? Days = null, string? Budget = null, string? Comfort = null);
 
 public sealed record UpdateBookingRequest(
     string? Version, string? Name, string? Email, string? Phone, string? Country, string? Locale, DateOnly? StartDate, bool FlexibleDates,
@@ -34,7 +35,8 @@ public sealed record StatusChangeDto(string? From, string To, string? Reason, st
 public sealed record BookingDetail(
     Guid Id, string Reference, string Status, string Source, Guid? TourId, string? TourCode, string? TourTitle,
     string Name, string Email, string? Phone, string? Country, string Locale, DateOnly? StartDate, DateOnly? EndDate, bool FlexibleDates,
-    int Adults, int Children, string? Message, IReadOnlyList<string> Interests, Guid? AssignedTo, string? AssignedName,
+    int Adults, int Children, string? Message, IReadOnlyList<string> Interests, IReadOnlyList<Guid> Destinations, int? Days, string? Budget, string? Comfort,
+    Guid? AssignedTo, string? AssignedName,
     int TotalCents, int DepositCents, int PaidCents, string? CancelReason, IReadOnlyList<QuoteDto> Quotes, IReadOnlyList<TravellerDto> Travellers,
     IReadOnlyList<StatusChangeDto> History, IReadOnlyList<string> Actions, string Version, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
 

@@ -9,6 +9,7 @@ export const KIND_STATUSES: Record<ListKind, string[]> = {
 };
 export const INTERESTS = ["history", "culture", "faith", "festivals", "trekking", "nature", "wildlife", "photography", "adventure", "people"] as const;
 export const PAYMENT_METHODS = ["bank_transfer", "card_link", "mobile_money", "cash", "other"] as const;
+export const PAYMENT_STATUSES = ["awaiting_confirmation", "counted", "rejected"];
 export const CURRENCIES = ["USD", "EUR", "GBP", "ETB"] as const;
 
 export interface BookingSummary {
@@ -26,7 +27,8 @@ export interface StatusChange { from: string | null; to: string; reason: string 
 export interface BookingDetail {
   id: string; reference: string; status: BookingStatus; source: string; tourId: string | null; tourCode: string | null; tourTitle: string | null;
   name: string; email: string; phone: string | null; country: string | null; locale: string; startDate: string | null; endDate: string | null; flexibleDates: boolean;
-  adults: number; children: number; message: string | null; interests: string[]; assignedTo: string | null; assignedName: string | null;
+  adults: number; children: number; message: string | null; interests: string[];
+  destinations: string[]; days: number | null; budget: string | null; comfort: string | null; assignedTo: string | null; assignedName: string | null;
   totalCents: number; depositCents: number; paidCents: number; cancelReason: string | null; quotes: Quote[]; travellers: Traveller[]; history: StatusChange[];
   actions: string[]; version: string; createdAtUtc: string; updatedAtUtc: string;
 }

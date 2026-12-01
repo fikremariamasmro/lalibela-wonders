@@ -82,7 +82,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <EnvironmentBadge badge={deploymentBadge()} />
         <NextIntlClientProvider>
-          <SiteHeader brandHref={home} brandLabel="Lalibela Wonders" links={links} labels={{ ...chrome.labels, cta: { href: whatsapp, label: t("plan") } }} languages={chrome.languages} />
+          <SiteHeader brandHref={home} brandLabel="Lalibela Wonders" links={links} labels={{ ...chrome.labels, cta: { href: `/${locale}/plan`, label: t("plan") } }} languages={chrome.languages} />
           <main id="main">{children}</main>
           <SiteFooter columns={columns} note={chrome.footer.note} tagline={s?.tagline ?? chrome.footer.tagline} />
         </NextIntlClientProvider>

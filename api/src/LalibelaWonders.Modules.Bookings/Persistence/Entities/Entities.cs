@@ -22,6 +22,11 @@ public sealed class Booking
     public int Children { get; set; }
     public string? Message { get; set; }
     public List<string> Interests { get; set; } = [];
+    /// <summary>From the trip builder: the destinations chosen (catalog ids), how many days, budget per person and comfort.</summary>
+    public List<Guid> Destinations { get; set; } = [];
+    public int? Days { get; set; }
+    public string? Budget { get; set; }
+    public string? Comfort { get; set; }
     public Guid? AssignedTo { get; set; }
     public int TotalCents { get; set; }
     public int DepositCents { get; set; }
