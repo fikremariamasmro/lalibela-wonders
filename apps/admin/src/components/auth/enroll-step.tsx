@@ -123,7 +123,7 @@ export function EnrollStep({ endpoints, methods, onDone, onExpired, heading = tr
           ) : null}
         </div>
       ) : null}
-      <Field label={t("code")} name="code" value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" error={error} required autoFocus />
+      <Field label={t("code")} name="code" value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" error={error} required autoFocus />
       <Button type="submit" size="md" disabled={busy || code.length < 6} style={full}>{busy ? t("checking") : t("enrollConfirm")}</Button>
       <div className="flex flex-wrap justify-between gap-3">
         {setup.method === "email" ? <TextAction disabled={busy} onClick={() => start("email")}>{t("sendAgain")}</TextAction> : null}

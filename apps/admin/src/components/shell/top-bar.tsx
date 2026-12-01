@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Bell, ChevronDown, LogOut, PanelLeft, UserCog } from "lucide-react";
+import { Bell, BellRing, ChevronDown, LogOut, PanelLeft, UserCog } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@lalibela/ui";
 import { sendJson } from "../post-json";
 import { pageFor } from "./navigation";
@@ -29,13 +30,15 @@ function UserMenu({ locale, fullName, email }: { locale: string; fullName: strin
           <ChevronDown className="size-3.5" style={{ color: "var(--muted-foreground)" }} />
         </button>
       } />
-      <DropdownMenuContent align="end" className="min-w-56">
+      <DropdownMenuContent align="end" className="min-w-60">
         <DropdownMenuLabel>
           <div style={{ fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>{fullName}</div>
           <div style={{ fontSize: 12, color: "var(--muted-foreground)", fontWeight: 400 }}>{email}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push(`/${locale}/account`)}><UserCog className="size-4" />{t("account")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push(`/${locale}/notifications/settings`)}><BellRing className="size-4" />{t("notificationSettings")}</DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut} disabled={busy} variant="destructive"><LogOut className="size-4" />{t("signOut")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -57,11 +60,11 @@ export function TopBar({ locale, fullName, email, unread, onToggleSidebar, menuB
         <PanelLeft className="size-4" />
       </button>
       <div className="flex min-w-0 flex-col">
-        <span className="lw-display" style={{ fontSize: 18, color: "var(--foreground)", lineHeight: 1.2 }}>{page ? t(page.label) : t("label")}</span>
+        <span className="lw-display truncate" style={{ fontSize: 18, color: "var(--foreground)", lineHeight: 1.2 }}>{page ? t(page.label) : t("label")}</span>
         {page && <span className="truncate" style={{ fontSize: 11, color: "var(--muted-foreground)", lineHeight: 1.3 }}>{t(`subtitle.${page.subtitle}`)}</span>}
       </div>
       <div className="flex-1" />
-      <a href={`/${locale}/notifications`} className="relative flex items-center justify-center rounded-full transition-colors hover:bg-muted"
+      <Link href={`/${locale}/notifications`} className="relative flex items-center justify-center rounded-full transition-colors hover:bg-muted"
         style={{ width: 36, height: 36, color: "var(--muted-foreground)" }} aria-label={unread > 0 ? t("notificationsUnread", { count: unread }) : t("notifications")}>
         <Bell className="size-[18px]" />
         {unread > 0 && (
@@ -70,7 +73,7 @@ export function TopBar({ locale, fullName, email, unread, onToggleSidebar, menuB
             {unread > 99 ? "99+" : unread}
           </span>
         )}
-      </a>
+      </Link>
       <UserMenu locale={locale} fullName={fullName} email={email} />
     </header>
   );

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-01: Admin audit log redone as BranaPay's: a table with an outcome edge and badge, filters in a drawer with removable chips (still in the address bar), the entry opening in a side panel (entry and details tabs, copyable ids, record history, same request, by this person), Export CSV beside Filters. Under Settings in the menu.
 - 2026-11-29: Full module documentation (domain, data, API, permissions, workflows).
 - 2026-11-29: Module built (Phase 1.1).
   - Shared: `IAuditActionCatalog` with `AuditActionDefinition` and `AuditOutcome`, `[NotAudited]`, `AuditEntries.Details(...)`

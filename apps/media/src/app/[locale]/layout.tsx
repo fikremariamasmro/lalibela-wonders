@@ -8,7 +8,7 @@ import "@fontsource-variable/noto-sans-ethiopic";
 import "../globals.css";
 import { EnvironmentBadge, SiteFooter, SiteHeader } from "@lalibela/ui";
 import { deploymentBadge, indexable } from "@lalibela/web-security";
-import { appUrl, DEFAULT_LOCALE, isLocale, LOCALE_TAGS, LOCALES, publicUrl, type Locale } from "@lalibela/site-config";
+import { appUrl, DEFAULT_LOCALE, publicChrome, isLocale, LOCALE_TAGS, LOCALES, publicUrl, type Locale } from "@lalibela/site-config";
 import { RegisterServiceWorker } from "@/components/register-service-worker";
 
 const APP = "media" as const;
@@ -48,19 +48,15 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("chrome");
-  const links = [
-    { href: appUrl("web", locale), label: t("tours"), current: false },
-    { href: appUrl("shop", locale), label: t("shop"), current: false },
-    { href: appUrl("media", locale), label: t("stories"), current: true },
-  ];
+  const chrome = publicChrome(APP, locale, t);
   return (
     <html lang={locale}>
       <body>
         <EnvironmentBadge badge={deploymentBadge()} />
         <NextIntlClientProvider>
-          <SiteHeader brandHref={appUrl(APP, locale)} brandLabel="Lalibela Wonders" links={links} skipLabel={t("skip")} />
+          <SiteHeader brandHref={appUrl(APP, locale)} brandLabel="Lalibela Wonders" links={chrome.links} labels={chrome.labels} languages={chrome.languages} />
           <main id="main">{children}</main>
-          <SiteFooter links={links} note={t("footerNote")} tagline={t("tagline")} />
+          <SiteFooter columns={chrome.footer.columns} note={chrome.footer.note} tagline={chrome.footer.tagline} />
         </NextIntlClientProvider>
         <RegisterServiceWorker />
       </body>

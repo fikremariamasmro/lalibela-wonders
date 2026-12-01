@@ -33,5 +33,5 @@ export function DepartureList({ locale, items }: { locale: string; items: Depart
     },
   ];
   return <DataTable<Row> columns={columns} data={items as Row[]} pageSize={25} storageKey="departures" emptyMessage={t("departure.noneUpcoming")}
-    searchPlaceholder={t("departure.search")} onRowClick={(d) => router.push(`/${locale}/catalog/tours/${d.tourId}`)} />;
+    searchPlaceholder={t("departure.search")} onRowClick={(d) => router.push(`/${locale}/travel/tours/${d.tourId}`)} />;
 }

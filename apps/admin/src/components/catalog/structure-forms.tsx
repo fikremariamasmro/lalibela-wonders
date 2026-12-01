@@ -82,7 +82,7 @@ export function TourStructureForm({ id, version, structure, images, places, fest
         <Section title={t("structure.basics")} description={t(`modeHint.${s.mode as (typeof MODES)[number]}`)}>
           <Grid min={170}>
             <Labelled label={t("structure.code")} error={save.error("code")}>
-              <Input value={s.code} maxLength={20} onChange={(e) => set("code", e.target.value.toUpperCase())} invalid={Boolean(save.error("code"))} className="mono" />
+              <Input value={s.code} maxLength={20} placeholder="LAL-07" onChange={(e) => set("code", e.target.value.toUpperCase())} invalid={Boolean(save.error("code"))} className="mono" />
             </Labelled>
             <SelectField label={t("structure.mode")} value={s.mode} onChange={(v) => set("mode", v)} options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`) }))} />
             <NumberField label={t("structure.days")} min={1} max={30} value={s.days} error={save.error("days")}
@@ -225,7 +225,7 @@ export function DestinationStructureForm({ id, version, structure, images, canEd
       <fieldset disabled={!canEdit} className="flex flex-col gap-5" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
         <Section title={t("structure.basics")}>
           <Grid min={170}>
-            <Labelled label={t("structure.region")}><Input value={s.region ?? ""} maxLength={60} onChange={(e) => setS((x) => ({ ...x, region: e.target.value }))} /></Labelled>
+            <Labelled label={t("structure.region")}><Input value={s.region ?? ""} maxLength={60} placeholder={t("placeholder.region")} onChange={(e) => setS((x) => ({ ...x, region: e.target.value }))} /></Labelled>
             <Labelled label={t("structure.latitude")} error={save.error("latitude")}><Input inputMode="decimal" value={s.lat} placeholder="12.0317" onChange={(e) => setS((x) => ({ ...x, lat: e.target.value }))} invalid={Boolean(save.error("latitude"))} /></Labelled>
             <Labelled label={t("structure.longitude")}><Input inputMode="decimal" value={s.lng} placeholder="39.0476" onChange={(e) => setS((x) => ({ ...x, lng: e.target.value }))} /></Labelled>
             <NumberField label={t("structure.sortOrder")} value={s.sortOrder} onChange={(v) => setS((x) => ({ ...x, sortOrder: Number(v) }))} />
@@ -262,8 +262,8 @@ export function DestinationStructureForm({ id, version, structure, images, canEd
                   </div>
                   <Grid min={170}>
                     <SelectField label={t("structure.kind")} value={r.kind} onChange={(v) => update({ kind: v })} options={ATTRACTION_KINDS.map((k) => ({ value: k, label: t(`kind.${k}`) }))} />
-                    <Labelled label={t("structure.latitude")}><Input inputMode="decimal" defaultValue={r.latitude ?? ""} onBlur={(e) => update({ latitude: num(e.target.value) })} /></Labelled>
-                    <Labelled label={t("structure.longitude")}><Input inputMode="decimal" defaultValue={r.longitude ?? ""} onBlur={(e) => update({ longitude: num(e.target.value) })} /></Labelled>
+                    <Labelled label={t("structure.latitude")}><Input inputMode="decimal" placeholder="12.0317" defaultValue={r.latitude ?? ""} onBlur={(e) => update({ latitude: num(e.target.value) })} /></Labelled>
+                    <Labelled label={t("structure.longitude")}><Input inputMode="decimal" placeholder="39.0476" defaultValue={r.longitude ?? ""} onBlur={(e) => update({ longitude: num(e.target.value) })} /></Labelled>
                   </Grid>
                   <Check label={t("structure.unesco")} checked={r.unesco} onChange={(v) => update({ unesco: v })} />
                   <ImagePicker label={t("structure.attractionImage")} value={r.imageId} images={images} onChange={(v) => update({ imageId: v })} disabled={!canEdit} />
@@ -307,7 +307,7 @@ export function FestivalStructureForm({ id, version, structure, images, places, 
       <fieldset disabled={!canEdit} className="flex flex-col gap-5" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
         <Section title={t("festival.rule")} description={t("festival.ruleHint")}>
           <Grid min={180}>
-            <Labelled label={t("structure.code")} error={save.error("code")}><Input value={s.code} maxLength={40} className="mono" onChange={(e) => set("code", e.target.value.toLowerCase())} /></Labelled>
+            <Labelled label={t("structure.code")} error={save.error("code")}><Input value={s.code} maxLength={40} placeholder="timket" className="mono" onChange={(e) => set("code", e.target.value.toLowerCase())} /></Labelled>
             <SelectField label={t("festival.ruleKind")} value={s.rule} onChange={(v) => set("rule", v as "ethiopian" | "easter")}
               options={[{ value: "ethiopian", label: t("festival.ethiopian") }, { value: "easter", label: t("festival.easter") }]} />
             {s.rule === "ethiopian" ? (

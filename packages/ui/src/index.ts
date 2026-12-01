@@ -5,7 +5,7 @@
 export { brand } from "./brand/tokens";
 export { BrandMark, BrandLockup } from "./brand/brand-mark";
 export { EnvironmentBadge, type Badge as EnvironmentBadgeValue } from "./environment-badge";
-export { SiteHeader, SiteFooter, HomePlaceholder, type ChromeLink, type PlaceholderHome } from "./site-chrome";
+export { SiteHeader, SiteFooter, HomePlaceholder, type ChromeLabels, type ChromeLanguage, type ChromeLink, type FooterColumn, type PlaceholderHome } from "./site-chrome";
 
 export * from "./admin/badge";
 export * from "./admin/button";

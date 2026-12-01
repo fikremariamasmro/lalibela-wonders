@@ -1,4 +1,4 @@
-import { BookOpen, Camera, Church, Film, Gem, Hand, Mountain, Shirt, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Camera, Check, ChevronDown, Church, Film, Gem, Globe, Hand, Menu, Mountain, Shirt, Sparkles, Users, X, type LucideIcon } from "lucide-react";
 import { BrandMark } from "./brand/brand-mark";
 
 export interface ChromeLink {
@@ -7,14 +7,54 @@ export interface ChromeLink {
   current?: boolean;
 }
 
+export interface ChromeLanguage {
+  code: string;
+  /** The language's own name: "Deutsch", not "German". */
+  label: string;
+  href: string;
+  current: boolean;
+}
+
+export interface ChromeLabels {
+  skip: string;
+  menu: string;
+  language: string;
+  /** The header's call to action, such as "Plan your trip on WhatsApp". */
+  cta?: { href: string; label: string };
+}
+
+function Languages({ languages, label, variant }: { languages: ChromeLanguage[]; label: string; variant: "menu" | "list" }) {
+  const current = languages.find((l) => l.current);
+  if (variant === "list") {
+    return (
+      <ul className="lw-lang-list" aria-label={label}>
+        {languages.map((l) => <li key={l.code}><a href={l.href} hrefLang={l.code} lang={l.code} aria-current={l.current ? "true" : undefined}>{l.label}</a></li>)}
+      </ul>
+    );
+  }
+  return (
+    <details className="lw-lang">
+      <summary aria-label={`${label}: ${current?.label ?? ""}`}><Globe size={16} aria-hidden="true" /><span>{current?.code.toUpperCase()}</span><ChevronDown size={14} aria-hidden="true" /></summary>
+      <ul>
+        {languages.map((l) => (
+          <li key={l.code}><a href={l.href} hrefLang={l.code} lang={l.code} aria-current={l.current ? "true" : undefined}>{l.label}{l.current ? <Check size={14} aria-hidden="true" /> : null}</a></li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /**
- * The header every public app shares: the logo and the three divisions, so tours, shop and stories
- * read as one site (ADR 0003). Links are plain anchors: cross-app links are absolute.
+ * The header every public app shares: the logo, the three divisions, the language and a way to get in
+ * touch, so tours, shop and stories read as one site (ADR 0003). On a phone the links fold into a menu that
+ * works without JavaScript. Links are plain anchors: cross-app links are absolute.
  */
-export function SiteHeader({ brandHref, brandLabel, links, skipLabel }: { brandHref: string; brandLabel: string; links: ChromeLink[]; skipLabel: string }) {
+export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [] }: {
+  brandHref: string; brandLabel: string; links: ChromeLink[]; labels: ChromeLabels; languages?: ChromeLanguage[];
+}) {
   return (
     <header className="lw-site-header">
-      <a className="lw-skip" href="#main">{skipLabel}</a>
+      <a className="lw-skip" href="#main">{labels.skip}</a>
       <div className="lw-container lw-site-header-inner">
         <a className="lw-site-brand" href={brandHref} aria-label={brandLabel}>
           <BrandMark size={44} title="" />
@@ -27,23 +67,45 @@ export function SiteHeader({ brandHref, brandLabel, links, skipLabel }: { brandH
             ))}
           </ul>
         </nav>
+        <div className="lw-site-actions">
+          {languages.length > 1 ? <Languages languages={languages} label={labels.language} variant="menu" /> : null}
+          {labels.cta ? <a className="lw-cta lw-cta-gold lw-cta-small" href={labels.cta.href} rel="noopener">{labels.cta.label}</a> : null}
+        </div>
+        <details className="lw-site-menu">
+          <summary aria-label={labels.menu}><Menu size={22} aria-hidden="true" className="lw-icon-open" /><X size={22} aria-hidden="true" className="lw-icon-close" /></summary>
+          <div className="lw-site-menu-panel">
+            <nav aria-label={brandLabel}>
+              <ul>{links.map((link) => <li key={link.href}><a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a></li>)}</ul>
+            </nav>
+            {languages.length > 1 ? <div><p className="lw-site-menu-label">{labels.language}</p><Languages languages={languages} label={labels.language} variant="list" /></div> : null}
+            {labels.cta ? <a className="lw-cta lw-cta-gold" href={labels.cta.href} rel="noopener">{labels.cta.label}</a> : null}
+          </div>
+        </details>
       </div>
     </header>
   );
 }
 
-export function SiteFooter({ links, note, tagline }: { links: ChromeLink[]; note: string; tagline?: string }) {
+export interface FooterColumn {
+  title: string;
+  links: { href: string; label: string; lang?: string }[];
+}
+
+export function SiteFooter({ columns, note, tagline }: { columns: FooterColumn[]; note: string; tagline?: string }) {
   return (
     <footer className="lw-site-footer">
       <div className="lw-container">
         <div className="lw-site-footer-top">
-          <div>
-            <span className="lw-site-brand"><BrandMark size={48} title="" /><span className="lw-site-brand-name">Lalibela <span>Wonders</span></span></span>
+          <div className="lw-site-footer-brand">
+            <span className="lw-site-brand"><BrandMark size={52} title="" /><span className="lw-site-brand-name">Lalibela <span>Wonders</span></span></span>
             {tagline ? <p>{tagline}</p> : null}
           </div>
-          <nav aria-label="Lalibela Wonders">
-            <ul>{links.map((link) => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul>
-          </nav>
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title} className="lw-site-footer-col">
+              <h2>{column.title}</h2>
+              <ul>{column.links.map((link) => <li key={link.href}><a href={link.href} lang={link.lang} hrefLang={link.lang}>{link.label}</a></li>)}</ul>
+            </nav>
+          ))}
         </div>
         <p className="lw-site-footer-bottom">© {new Date().getFullYear()} {note}</p>
       </div>
@@ -65,6 +127,8 @@ export interface PlaceholderHome {
   featuresLead: string;
   features: { icon: keyof typeof ICONS | string; title: string; text: string }[];
   strip?: { title: string; text: string; href: string; label: string };
+  /** Short facts under the hero's buttons: a number or word in gold and what it means. */
+  facts?: { value: string; label: string }[];
 }
 
 /** A division's home until its real pages land (implementation plan, Phase 1.3 onwards): hero, what is coming, and a way on. */
@@ -83,6 +147,11 @@ export function HomePlaceholder({ home }: { home: PlaceholderHome }) {
               <a className="lw-cta lw-cta-gold" href={home.primary.href}>{home.primary.label}</a>
               {home.secondary ? <a className="lw-cta lw-cta-outline" href={home.secondary.href}>{home.secondary.label}</a> : null}
             </div>
+            {home.facts?.length ? (
+              <dl className="lw-hero-facts">
+                {home.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+              </dl>
+            ) : null}
           </div>
           <div className="lw-hero-art" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- the brand roundel, a fixed local asset */}
@@ -94,10 +163,11 @@ export function HomePlaceholder({ home }: { home: PlaceholderHome }) {
         <div className="lw-container">
           <div className="lw-band-head"><h2>{home.featuresTitle}</h2><p>{home.featuresLead}</p></div>
           <div className="lw-cards">
-            {home.features.map((f) => {
+            {home.features.map((f, i) => {
               const Icon = ICONS[f.icon] ?? Sparkles;
               return (
                 <article key={f.title} className="lw-card-feature">
+                  <span className="lw-card-number" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                   <span className="lw-card-icon"><Icon size={24} aria-hidden="true" /></span>
                   <h3>{f.title}</h3>
                   <p>{f.text}</p>

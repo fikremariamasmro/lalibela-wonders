@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Section } from "@/components/kit";
 import { PreferencesForm, PushToggle } from "@/components/notifications/notification-actions";
+import { PageHeader } from "@/components/shell/page-header";
 import { apiFetch } from "@/lib/api";
 import { accessToken, requireMe } from "@/lib/session";
 
@@ -20,14 +22,14 @@ export default async function NotificationSettingsPage({ params }: { params: Pro
     apiFetch<{ publicKey: string | null }>("/api/v1/notifications/push-key", { token }),
   ]);
   return (
-    <div className="lw-stack">
-      <h1>{t("settingsTitle")}</h1>
-      <section className="lw-card"><PushToggle publicKey={key.body.data?.publicKey ?? null} /></section>
-      <section className="lw-card lw-stack">
-        <h2>{t("channelsTitle")}</h2>
-        <p className="lw-hint">{t("channelsLead")}</p>
-        <PreferencesForm events={preferences.body.data ?? []} channels={["in_app", "email", "push"]} />
-      </section>
+    <div className="flex flex-col">
+      <PageHeader title={t("settingsTitle")} description={t("settingsLead")} />
+      <div className="flex flex-col gap-5">
+        <Section><PushToggle publicKey={key.body.data?.publicKey ?? null} /></Section>
+        <Section title={t("channelsTitle")} description={t("channelsLead")}>
+          <PreferencesForm events={preferences.body.data ?? []} channels={["in_app", "email", "push"]} />
+        </Section>
+      </div>
     </div>
   );
 }

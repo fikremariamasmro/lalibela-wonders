@@ -20,14 +20,14 @@ export function RecordList({ type, locale, items, canCreate }: { type: RecordTyp
   const [heading, setHeading] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const open = (row: RecordSummary) => router.push(`/${locale}/catalog/${type}s/${row.id}`);
+  const open = (row: RecordSummary) => router.push(`/${locale}/travel/${type}s/${row.id}`);
 
   async function create() {
     setBusy(true);
     setError("");
     const result = await sendJson<{ id: string }>(`/api/catalog/${type}s`, { heading });
     setBusy(false);
-    if (result.success && result.data) router.push(`/${locale}/catalog/${type}s/${result.data.id}`);
+    if (result.success && result.data) router.push(`/${locale}/travel/${type}s/${result.data.id}`);
     else setError(result.errors?.heading?.[0] ?? result.errors?.code?.[0] ?? result.message);
   }
 
@@ -89,7 +89,7 @@ export function RecordList({ type, locale, items, canCreate }: { type: RecordTyp
       <FormDrawer open={creating} onClose={() => setCreating(false)} title={t(`new.${type}`)} subtitle={t(`new.${type}Lead`)}
         onSubmit={create} submitLabel={busy ? t("saving") : t("new.create")} cancelLabel={t("cancel")} pending={busy} submitDisabled={!heading.trim()}>
         <FormField label={t(type === "tour" ? "new.title" : "new.name")} htmlFor="new-heading" error={error || undefined} hint={t("new.hint")}>
-          <Input id="new-heading" value={heading} maxLength={120} onChange={(e) => setHeading(e.target.value)} invalid={Boolean(error)} autoFocus />
+          <Input id="new-heading" value={heading} maxLength={120} placeholder={t(`placeholder.new.${type}`)} onChange={(e) => setHeading(e.target.value)} invalid={Boolean(error)} autoFocus />
         </FormField>
       </FormDrawer>
     </>

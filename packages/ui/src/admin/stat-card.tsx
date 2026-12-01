@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 
 function Sparkline({ data, color, fill }: { data: number[]; color: string; fill?: string }) {
@@ -174,7 +175,7 @@ export function StatCard({
   );
 
   if (href) {
-    return renderLink ? <>{renderLink({ href, className, style, children: body })}</> : <a href={href} className={className} style={style}>{body}</a>;
+    return renderLink ? <>{renderLink({ href, className, style, children: body })}</> : <Link href={href} className={className} style={style}>{body}</Link>;
   }
   if (onSelect) {
     return <button type="button" className={className} style={style} aria-pressed={selected ?? false} onClick={onSelect}>{body}</button>;

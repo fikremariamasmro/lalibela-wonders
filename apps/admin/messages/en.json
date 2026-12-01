@@ -27,7 +27,11 @@
       "catalog": "Catalog",
       "content": "Content",
       "people": "People",
-      "system": "System"
+      "system": "System",
+      "sales": "Sales",
+      "library": "Library",
+      "settings": "Settings",
+      "store": "Store"
     },
     "subtitle": {
       "dashboard": "What needs your attention today",
@@ -40,7 +44,43 @@
       "audit": "Who changed what, and when",
       "deliveries": "Every email and push message the system sent",
       "account": "Your profile, sign-in and devices",
-      "notifications": "Messages for you from the system"
+      "notifications": "Messages for you from the system",
+      "travel": "Tours, departures and what needs attention",
+      "news": "Stories, guides and films",
+      "shop": "Products, orders and shipping",
+      "enquiries": "Requests from the tours site",
+      "bookings": "Confirmed trips",
+      "stories": "News and stories",
+      "guides": "Travel guides",
+      "films": "Films",
+      "products": "Handmade products",
+      "orders": "Orders",
+      "customers": "Customers",
+      "notificationSettings": "How you're told about things"
+    },
+    "overview": "Overview",
+    "enquiries": "Enquiries",
+    "bookings": "Bookings",
+    "stories": "Stories",
+    "guides": "Travel guides",
+    "films": "Films",
+    "products": "Products",
+    "orders": "Orders",
+    "customers": "Customers",
+    "soon": "Soon",
+    "workspace": "Workspace",
+    "workspaces": "Workspaces",
+    "switchWorkspace": "Switch workspace",
+    "notificationSettings": "Notification settings",
+    "workspaceName": {
+      "travel": "Tours & Travel",
+      "news": "News & Stories",
+      "shop": "Shop"
+    },
+    "workspaceHint": {
+      "travel": "lalibelawonderstours.com",
+      "news": "media.lalibelawonderstours.com",
+      "shop": "shop.lalibelawonderstours.com"
     }
   },
   "auth": {
@@ -110,7 +150,11 @@
       "footer": "Staff only. Every sign-in and change is recorded."
     },
     "signInLead": "Sign in with your staff account.",
-    "methodEmailHint": "A 6-digit code arrives by email each time you sign in."
+    "methodEmailHint": "A 6-digit code arrives by email each time you sign in.",
+    "emailPlaceholder": "name@example.com",
+    "passwordPlaceholder": "Your password",
+    "newPasswordPlaceholder": "At least 12 characters",
+    "repeatPlaceholder": "Type the same password again"
   },
   "dashboard": {
     "greeting": "Welcome, {name}",
@@ -159,7 +203,23 @@
     },
     "twoFactorTurnOn": "Turn on two-factor sign-in",
     "twoFactorTurnOff": "Turn off two-factor sign-in",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "lead": "Your profile, how you sign in, and the devices you're signed in on.",
+    "on": "On",
+    "off": "Off",
+    "viaEmail": "On · email codes",
+    "viaApp": "On · authenticator app",
+    "recoveryTitle": "Recovery codes",
+    "deviceCount": "{count, plural, one {# device} other {# devices}}",
+    "securityTitle": "Sign-in security",
+    "securityLead": "A second step after your password keeps your account safe if the password leaks.",
+    "passwordLead": "Changing it signs you out everywhere else.",
+    "sessionsLead": "Sign out a device you don't recognise or no longer use.",
+    "since": "signed in {when}",
+    "deviceSignedOut": "That device is signed out.",
+    "currentPasswordPlaceholder": "Your current password",
+    "newPasswordPlaceholder": "At least 12 characters",
+    "confirmTurnOff": "Enter your password to turn it off."
   },
   "team": {
     "title": "Team",
@@ -213,14 +273,16 @@
       "BookingsManager": "Prices, departures and, later, bookings.",
       "ShopManager": "The shop's products and orders (Phase 2).",
       "Guide": "Reads itineraries."
-    }
+    },
+    "namePlaceholder": "First and last name",
+    "emailPlaceholder": "name@example.com"
   },
   "notifications": {
     "title": "Notifications",
     "empty": "Nothing new. Notifications about your account, bookings and orders appear here.",
     "markAllRead": "Mark all as read",
     "settings": "Settings",
-    "log": "Delivery log",
+    "log": "Email and push log",
     "settingsTitle": "Notification settings",
     "channelsTitle": "What reaches you where",
     "channelsLead": "Security messages always reach you by email and here in the admin.",
@@ -259,13 +321,35 @@
       "sent": "Sent",
       "failed": "Failed",
       "skipped": "Skipped"
-    }
+    },
+    "lead": "Messages about your account, enquiries, bookings and orders.",
+    "all": "All",
+    "unread": "Unread",
+    "emptyTitle": "You're all caught up",
+    "noUnread": "No unread notifications",
+    "kept": "Read notifications are removed after 90 days.",
+    "settingsLead": "Choose how you hear about things: here in the admin, by email, or on this device.",
+    "discard": "Discard changes",
+    "pushState": {
+      "checking": "Checking",
+      "unsupported": "Not available",
+      "denied": "Blocked",
+      "off": "Off",
+      "on": "On"
+    },
+    "testSent": "A test email is on its way.",
+    "retried": "Sent again.",
+    "logLead": "Every email, push and in-admin message the system sent or tried to send.",
+    "searchDeliveries": "Search by event, recipient or result…",
+    "noDeliveries": "Nothing was sent with this status.",
+    "channelLabel": "Channel",
+    "attempts": "Attempts",
+    "sentAt": "Sent"
   },
   "audit": {
     "title": "Audit log",
     "lead": "Every change to staff accounts, settings, tours, bookings, payments and orders: who made it, when, and from which request. Entries can't be edited or deleted.",
-    "caption": "Audit entries, newest first",
-    "filters": "Search the audit log",
+    "filters": "Filter the audit log",
     "from": "From",
     "to": "To",
     "what": "What happened",
@@ -286,17 +370,15 @@
     "recordType": "Record type",
     "recordId": "Record id",
     "requestId": "Request id",
-    "search": "Search",
+    "search": "Show entries",
     "clear": "Clear filters",
     "utc": "Times are in UTC.",
     "empty": "No entries match this search.",
     "when": "When",
     "record": "Record",
-    "more": "More",
     "details": "Details",
     "noDetails": "No further details.",
     "ip": "IP address",
-    "historyOf": "Everything that happened to this {type}",
     "pages": "Pages",
     "newest": "Newest",
     "older": "Older entries",
@@ -306,7 +388,33 @@
       "identity": "Staff and sign-in",
       "notifications": "Notifications",
       "audit": "Audit log"
-    }
+    },
+    "filtersLead": "Narrow the log by period, what happened, who did it or the record.",
+    "filtersButton": "Filters",
+    "cancel": "Cancel",
+    "reset": "Reset",
+    "period": "Period",
+    "whatAndWho": "What and who",
+    "recordSection": "Record",
+    "recordLead": "Every change to one record, or everything done in one request.",
+    "recordTypePlaceholder": "e.g. tour, user, media_asset",
+    "idPlaceholder": "Paste an id",
+    "requestHint": "Shown on an error page and in every entry made by the same request.",
+    "removeFilter": "Remove the {name} filter",
+    "searchPage": "Search these entries…",
+    "outcomeHints": {
+      "success": "a step completed",
+      "change": "a record was changed",
+      "warning": "something was undone or removed",
+      "critical": "look at this"
+    },
+    "recordHistory": "Record history",
+    "sameRequest": "Same request",
+    "byPerson": "By this person",
+    "entry": "Entry",
+    "copy": "Copy",
+    "copied": "Copied",
+    "action": "Action"
   },
   "media": {
     "title": "Media library",
@@ -347,7 +455,7 @@
     "pages": "Pages",
     "newest": "Newest",
     "older": "Older images",
-    "back": "← Media library",
+    "back": "Media library",
     "processing": "Its sizes are being made. This page updates by itself.",
     "archivedNote": "Archived: hidden from the library and the picker. Pages that already use it keep showing it.",
     "size": "Size",
@@ -371,7 +479,11 @@
     "archive": "Archive",
     "restore": "Restore",
     "history": "History of this image",
-    "details": "Credit and tags"
+    "details": "Credit and tags",
+    "searchPlaceholder": "Search file name, alt text or caption…",
+    "emptyTitle": "No images here",
+    "done": "Done",
+    "creditPlaceholder": "Photographer or source"
   },
   "catalog": {
     "sections": "Catalog sections",
@@ -684,6 +796,53 @@
       "archivedHint": "Archived. Its address redirects to the closest live page."
     },
     "searchPlaceholder": "Search by name or code",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "placeholder": {
+      "title": "e.g. Lalibela and the Simien Mountains in 8 days",
+      "name": "e.g. Lalibela",
+      "slug": "lalibela-and-simien-mountains",
+      "summary": "One or two sentences for cards and search results.",
+      "body": "The full story of the trip: what travellers see, feel and do.",
+      "meetingPoint": "e.g. Lalibela airport, arrivals hall",
+      "region": "e.g. Amhara",
+      "note": "Shown to travellers, e.g. Timket special",
+      "reason": "Why the departure is cancelled",
+      "datesNote": "e.g. Dates confirmed by the church",
+      "new": {
+        "tour": "e.g. Lalibela and the Simien Mountains in 8 days",
+        "destination": "e.g. Lalibela",
+        "festival": "e.g. Timket"
+      }
+    }
+  },
+  "workspace": {
+    "site": "Public website",
+    "siteSoon": "Coming-soon page live",
+    "planned": "Planned in this workspace",
+    "phase": "Phase {n}",
+    "news": {
+      "title": "News & Stories",
+      "description": "Stories, films and galleries for media.lalibelawonderstours.com, and travel guides for the tours site, written once and shown in every language.",
+      "stories": "Stories",
+      "storiesText": "News and stories from Lalibela, with photos from the library and a review step per language.",
+      "guides": "Travel guides",
+      "guidesText": "When to go, what to wear, how to get there: pages that answer travellers' questions and bring visitors from search.",
+      "films": "Films",
+      "filmsText": "Videos on YouTube, embedded with a privacy-friendly player and a still image.",
+      "galleries": "Galleries",
+      "galleriesText": "Photo series by season and festival, from the media library."
+    },
+    "shop": {
+      "title": "Shop",
+      "description": "Handmade crosses, icons and textiles for shop.lalibelawonderstours.com, shipped worldwide.",
+      "products": "Products",
+      "productsText": "Each piece with its maker, materials, size and price, and photos from the library.",
+      "orders": "Orders",
+      "ordersText": "Orders from checkout to delivery, with payment status and receipts.",
+      "shipping": "Shipping",
+      "shippingText": "Zones, rates and export paperwork, and the tracking number sent to the customer.",
+      "customers": "Customers",
+      "customersText": "Who bought what, their addresses and messages."
+    }
   }
 }

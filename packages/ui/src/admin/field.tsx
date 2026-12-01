@@ -1,6 +1,6 @@
 "use client";
 
-import { type InputHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { cloneElement, isValidElement, useId, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes } from "react";
 
 // The Figma reference mockup didn't need form controls of its own (no create/edit forms shown),
 // so these are new — styled to the same tokens (var(--border), 8px radius, Inter) as everything
@@ -75,10 +75,9 @@ export function Select({ className, style, children, invalid, ...props }: Select
 }
 
 /**
- * Label + control + inline feedback, one shape for every form in the app: an error (red,
- * always wins) or a plain hint, never both, never a validation failure that's silently
- * invisible. Compose it around Input/Select — it doesn't render a control itself, since some
- * fields (checkbox groups, credential lists) don't fit Input/Select at all.
+ * A label, its control, and the hint or error under it. The label always names the control: give `htmlFor`,
+ * or pass one element (Input, Select, DateField, AffixInput...) and it gets an id here. Anything else is
+ * named as a group. The hint or error describes the control for screen readers.
  */
 export function FormField({
   label,
@@ -93,17 +92,40 @@ export function FormField({
   hint?: string;
   children: ReactNode;
 }) {
-  return (
-    <div>
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
+  const auto = `field${useId().replace(/:/g, "")}`;
+  // One control (a component, or a bare input, select or textarea) can be labelled; a layout element can't.
+  const child = isValidElement(children) && (typeof children.type !== "string" || ["input", "select", "textarea"].includes(children.type))
+    ? (children as ReactElement<{ id?: string; "aria-describedby"?: string }>) : null;
+  const id = htmlFor ?? child?.props.id ?? (child ? auto : undefined);
+  const note = error || hint ? `${id ?? auto}-note` : undefined;
+  const control = child && !htmlFor
+    ? cloneElement(child, { id, "aria-describedby": [child.props["aria-describedby"], note].filter(Boolean).join(" ") || undefined })
+    : children;
+  const body = (
+    <>
       {error ? (
-        <p role="alert" style={{ fontSize: 11, color: "#dc2626", marginTop: 6, fontWeight: 500 }}>
+        <p id={note} role="alert" style={{ fontSize: 11, color: "#dc2626", marginTop: 6, fontWeight: 500 }}>
           {error}
         </p>
       ) : hint ? (
-        <p style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 6 }}>{hint}</p>
+        <p id={note} style={{ fontSize: 11, color: "var(--muted-foreground)", marginTop: 6 }}>{hint}</p>
       ) : null}
+    </>
+  );
+  if (!id) {
+    return (
+      <div role="group" aria-labelledby={`${auto}-label`} aria-describedby={note}>
+        <span id={`${auto}-label`} style={{ fontSize: 12, fontWeight: 600, color: "var(--foreground)", fontFamily: "var(--font-heading)", display: "block", marginBottom: 6 }}>{label}</span>
+        {children}
+        {body}
+      </div>
+    );
+  }
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      {control}
+      {body}
     </div>
   );
 }

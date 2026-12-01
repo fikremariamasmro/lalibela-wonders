@@ -191,8 +191,8 @@ export function LinesField({ label, value, onChange, hint, error, lang, disabled
 }
 
 /** A text box with a live character count against the API's limit. */
-export function TextField({ label, value, onChange, max, rows, hint, error, lang, disabled, required }: {
-  label: string; value: string; onChange: (value: string) => void; max: number; rows?: number; hint?: string; error?: string; lang?: string; disabled?: boolean; required?: boolean;
+export function TextField({ label, value, onChange, max, rows, hint, error, lang, disabled, required, placeholder }: {
+  label: string; value: string; onChange: (value: string) => void; max: number; rows?: number; hint?: string; error?: string; lang?: string; disabled?: boolean; required?: boolean; placeholder?: string;
 }) {
   const id = useId();
   const over = value.length > max;
@@ -205,10 +205,10 @@ export function TextField({ label, value, onChange, max, rows, hint, error, lang
         <span id={`${id}-count`} style={{ fontSize: 11, color: over ? "var(--destructive)" : "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{value.length.toLocaleString()} / {max.toLocaleString()}</span>
       </div>
       {rows ? (
-        <textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} lang={lang} disabled={disabled}
+        <textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} lang={lang} disabled={disabled} placeholder={placeholder}
           aria-invalid={error || over ? true : undefined} aria-describedby={`${id}-count`} className={control} style={{ ...style, resize: "vertical" }} />
       ) : (
-        <input id={id} value={value} onChange={(e) => onChange(e.target.value)} lang={lang} disabled={disabled}
+        <input id={id} value={value} onChange={(e) => onChange(e.target.value)} lang={lang} disabled={disabled} placeholder={placeholder}
           aria-invalid={error || over ? true : undefined} aria-describedby={`${id}-count`} className={control} style={style} />
       )}
       {hint ? <p style={{ margin: 0, fontSize: 12, color: "var(--muted-foreground)", lineHeight: 1.5 }}>{hint}</p> : null}

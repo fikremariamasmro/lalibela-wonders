@@ -39,8 +39,8 @@ export function InvitationFlow({ locale, token }: { locale: string; token: strin
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       <AuthHeading title={t("invitationTitle")} lead={t("invitationLead")} />
       <Alert kind="error">{error}</Alert>
-      <Field label={t("newPassword")} name="password" type="password" autoComplete="new-password" value={password} onChange={setPassword} hint={t("passwordRules")} required autoFocus />
-      <Field label={t("repeatPassword")} name="repeat" type="password" autoComplete="new-password" value={repeat} onChange={setRepeat} required />
+      <Field label={t("newPassword")} name="password" type="password" autoComplete="new-password" value={password} onChange={setPassword} placeholder={t("newPasswordPlaceholder")} hint={t("passwordRules")} required autoFocus />
+      <Field label={t("repeatPassword")} name="repeat" type="password" autoComplete="new-password" value={repeat} onChange={setRepeat} placeholder={t("repeatPlaceholder")} required />
       <Button type="submit" size="md" disabled={busy || !password} style={{ width: "100%", justifyContent: "center", minHeight: 42 }}>{busy ? t("checking") : t("continue")}</Button>
     </form>
   );

@@ -18,6 +18,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       { icon: "festival", title: t("f2Title"), text: t("f2Text") },
       { icon: "guide", title: t("f3Title"), text: t("f3Text") },
     ],
+    facts: [
+      { value: t("fact1Value"), label: t("fact1Label") },
+      { value: t("fact2Value"), label: t("fact2Label") },
+      { value: t("fact3Value"), label: t("fact3Label") },
+    ],
     strip: { title: t("stripTitle"), text: t("stripText"), href: appUrl("shop", l), label: t("stripCta") },
   }} />;
 }

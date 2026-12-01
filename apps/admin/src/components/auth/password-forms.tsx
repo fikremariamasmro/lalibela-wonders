@@ -29,7 +29,7 @@ export function ForgotPasswordForm({ locale }: { locale: string }) {
       <AuthHeading title={t("forgotTitle")} lead={sent ? undefined : t("forgotLead")} />
       {sent ? <Alert kind="success">{t("resetSent")}</Alert> : (
         <>
-          <Field label={t("email")} name="email" type="email" inputMode="email" autoComplete="username" value={email} onChange={setEmail} required autoFocus />
+          <Field label={t("email")} name="email" type="email" inputMode="email" autoComplete="username" value={email} onChange={setEmail} placeholder={t("emailPlaceholder")} required autoFocus />
           <Button type="submit" size="md" disabled={busy || !email} style={full}>{busy ? t("checking") : t("sendLink")}</Button>
         </>
       )}
@@ -71,8 +71,8 @@ export function ResetPasswordForm({ locale, token }: { locale: string; token: st
     <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       <AuthHeading title={t("resetTitle")} />
       <Alert kind="error">{error}</Alert>
-      <Field label={t("newPassword")} name="password" type="password" autoComplete="new-password" value={password} onChange={setPassword} hint={t("passwordRules")} required autoFocus />
-      <Field label={t("repeatPassword")} name="repeat" type="password" autoComplete="new-password" value={repeat} onChange={setRepeat} required />
+      <Field label={t("newPassword")} name="password" type="password" autoComplete="new-password" value={password} onChange={setPassword} placeholder={t("newPasswordPlaceholder")} hint={t("passwordRules")} required autoFocus />
+      <Field label={t("repeatPassword")} name="repeat" type="password" autoComplete="new-password" value={repeat} onChange={setRepeat} placeholder={t("repeatPlaceholder")} required />
       <Button type="submit" size="md" disabled={busy || !password} style={full}>{busy ? t("checking") : t("savePassword")}</Button>
     </form>
   );

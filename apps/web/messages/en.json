@@ -4,10 +4,15 @@
     "tours": "Tours",
     "shop": "Shop",
     "stories": "Stories",
-    "contact": "Contact",
+    "contact": "Get in touch",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Ethiopia",
     "language": "Language",
-    "tagline": "Private tours, handmade crafts and stories from Lalibela, Ethiopia."
+    "tagline": "Private tours, handmade crafts and stories from Lalibela, Ethiopia.",
+    "menu": "Menu",
+    "explore": "Explore",
+    "whatsapp": "WhatsApp +251 92 196 3678",
+    "plan": "Plan your trip",
+    "languages": "Languages"
   },
   "meta": {
     "title": "Lalibela Wonders Tours | Local guides in Lalibela, Ethiopia",
@@ -30,6 +35,12 @@
     "f3Text": "Small groups and private tours with licensed guides who were born in Lalibela.",
     "stripTitle": "Handmade in Lalibela",
     "stripText": "Crosses, icons and textiles from the makers we work with.",
-    "stripCta": "Visit the shop"
+    "stripCta": "Visit the shop",
+    "fact1Value": "11",
+    "fact1Label": "rock-hewn churches",
+    "fact2Value": "1978",
+    "fact2Label": "UNESCO World Heritage",
+    "fact3Value": "3",
+    "fact3Label": "languages: English, Deutsch, Français"
   }
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { FormDrawer } from "@lalibela/ui";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CloudUpload } from "lucide-react";
 import { Button, StatusBadge } from "@lalibela/ui";
 
@@ -31,8 +33,9 @@ function send(file: File, onProgress: (fraction: number) => void): Promise<{ sta
 }
 
 /** Drop or choose photos; they upload one after another, each with its own progress and result. */
-export function Uploader() {
+export function Uploader({ bare = false }: { bare?: boolean }) {
   const t = useTranslations("media");
+  const locale = useLocale();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -59,8 +62,8 @@ export function Uploader() {
   }
 
   return (
-    <section aria-labelledby="upload-title" className="flex flex-col gap-4 rounded-2xl border p-5" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
-      <h2 id="upload-title" style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t("upload")}</h2>
+    <section aria-label={t("upload")} className={bare ? "flex flex-col gap-4" : "flex flex-col gap-4 rounded-2xl border p-5"} style={bare ? undefined : { background: "var(--card)", borderColor: "var(--border)" }}>
+      {bare ? null : <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t("upload")}</h2>}
       <div
         className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors"
         style={{ borderColor: dragging ? "var(--primary)" : "var(--border)", background: dragging ? "var(--secondary)" : "var(--background)" }}
@@ -89,7 +92,7 @@ export function Uploader() {
                   </span>
                 ) : null}
                 {i.status === "done" || i.status === "duplicate"
-                  ? <a href={`media/${i.id}`} className="hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>{t(`status.${i.status}`)}</a>
+                  ? <Link href={`/${locale}/media/${i.id}`} className="hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>{t(`status.${i.status}`)}</Link>
                   : <StatusBadge status={i.status === "failed" ? "failed" : "pending"} label={t(`status.${i.status}`)} />}
               </span>
             </li>
@@ -97,5 +100,20 @@ export function Uploader() {
         </ul>
       ) : null}
     </section>
+  );
+}
+
+/** The library's main action: a button in the header that opens the drop zone in a drawer. */
+export function UploadButton() {
+  const t = useTranslations("media");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button icon={<CloudUpload className="size-4" />} onClick={() => setOpen(true)}>{t("upload")}</Button>
+      <FormDrawer open={open} onClose={() => setOpen(false)} title={t("upload")} subtitle={t("uploadHint")} icon={<CloudUpload className="size-4" />}
+        onSubmit={(e) => { e.preventDefault(); setOpen(false); }} cancelLabel={t("done")} width={560}>
+        <Uploader bare />
+      </FormDrawer>
+    </>
   );
 }

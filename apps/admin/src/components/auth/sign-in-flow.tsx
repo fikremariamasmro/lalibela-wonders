@@ -83,7 +83,7 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
         <AuthHeading title={t("twoFactorTitle")} lead={useRecovery ? t("recoveryPrompt") : step.method === "email" ? t("twoFactorEmailLead") : t("twoFactorLead")} />
         <Alert kind="info">{notice}</Alert>
         <Field label={useRecovery ? t("recoveryCode") : t("code")} name="code" value={code} onChange={setCode}
-          inputMode={useRecovery ? "text" : "numeric"} autoComplete="one-time-code" error={error} required autoFocus />
+          inputMode={useRecovery ? "text" : "numeric"} autoComplete="one-time-code" placeholder={useRecovery ? undefined : "123456"} error={error} required autoFocus />
         <Button type="submit" size="md" disabled={busy || code.length < 6} style={{ width: "100%", justifyContent: "center", minHeight: 42 }}>
           {busy ? t("checking") : t("verify")}
         </Button>
@@ -101,8 +101,8 @@ export function SignInFlow({ locale, next }: { locale: string; next: string }) {
     <form className="flex flex-col gap-4" onSubmit={submitPassword} noValidate>
       <AuthHeading title={t("signInTitle")} lead={t("signInLead")} />
       <Alert kind="error">{error}</Alert>
-      <Field label={t("email")} name="email" type="email" inputMode="email" autoComplete="username" value={email} onChange={setEmail} required autoFocus />
-      <Field label={t("password")} name="password" type="password" autoComplete="current-password" value={password} onChange={setPassword} required />
+      <Field label={t("email")} name="email" type="email" inputMode="email" autoComplete="username" value={email} onChange={setEmail} placeholder={t("emailPlaceholder")} required autoFocus />
+      <Field label={t("password")} name="password" type="password" autoComplete="current-password" value={password} onChange={setPassword} placeholder={t("passwordPlaceholder")} required />
       <Button type="submit" size="md" disabled={busy || !email || !password} style={{ width: "100%", justifyContent: "center", minHeight: 42 }}>
         {busy ? t("checking") : t("signIn")}
       </Button>

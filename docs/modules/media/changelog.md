@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-01: Admin: Upload photos moved to the page header (a drawer holds the drop zone); filters are one toolbar that applies at once (search, tag, status, needs-alt and archived toggles); empty state.
 - 2026-11-29: Full module documentation (domain, data, API, permissions, workflows); ADR 0014 (libvips, S3-compatible storage, RustFS locally).
 - 2026-11-30: Module built (Phase 1.2).
   - Shared: `IObjectStorage`, `IMediaLookup` with `MediaImage` and `MediaSource`, `Locales`, 413 and 415 results.

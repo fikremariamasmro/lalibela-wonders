@@ -36,7 +36,7 @@ export function AppShell({ locale, me, unread, children }: {
             </Sheet>
           } />
         <main id="main" className="relative flex-1 overflow-y-auto p-4 sm:p-6" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}>
-          <div className="mx-auto w-full max-w-7xl">{children}</div>
+          <div className="w-full">{children}</div>
         </main>
       </div>
       <Toaster position="top-right" richColors />

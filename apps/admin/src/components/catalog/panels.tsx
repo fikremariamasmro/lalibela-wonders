@@ -90,7 +90,7 @@ export function PricesForm({ id, version, prices, canEdit }: { id: string; versi
         <Section title={t("prices.extras")}>
           <Grid min={220}>
             <FormField label={t("prices.supplement")} error={save.error("singleSupplementCents")}>
-              <AffixInput prefix="$" inputMode="decimal" value={supplement} onChange={(e) => setSupplement(e.target.value)} />
+              <AffixInput prefix="$" inputMode="decimal" placeholder="0.00" value={supplement} onChange={(e) => setSupplement(e.target.value)} />
             </FormField>
             <FormField label={t("prices.deposit")} hint={t("prices.depositHint")} error={save.error("depositPercent")}>
               <AffixInput suffix="%" type="number" min={10} max={100} value={deposit} placeholder="30" onChange={(e) => setDeposit(e.target.value)} />
@@ -148,8 +148,8 @@ function DepartureRow({ d, festivals, canManage }: { d: Departure; festivals: { 
         {save.feedback}
         <fieldset disabled={!canManage || cancelled} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
           <Grid min={160}>
-            <FormField label={t("departure.seats")} error={save.error("seats")}><Input type="number" min={Math.max(1, d.seatsHeld)} max={60} value={seats} onChange={(e) => setSeats(e.target.value)} /></FormField>
-            <FormField label={t("departure.price")} error={save.error("priceCents")}><AffixInput prefix="$" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></FormField>
+            <FormField label={t("departure.seats")} error={save.error("seats")}><Input type="number" min={Math.max(1, d.seatsHeld)} max={60} placeholder="12" value={seats} onChange={(e) => setSeats(e.target.value)} /></FormField>
+            <FormField label={t("departure.price")} error={save.error("priceCents")}><AffixInput prefix="$" inputMode="decimal" placeholder="0.00" value={price} onChange={(e) => setPrice(e.target.value)} /></FormField>
             <FormField label={t("departure.statusLabel")}>
               <Select value={status} onChange={(e) => setStatus(e.target.value)}>
                 {DEPARTURE_STATUSES.map((s) => <option key={s} value={s}>{t(`departure.status.${s}`)}</option>)}
@@ -163,9 +163,9 @@ function DepartureRow({ d, festivals, canManage }: { d: Departure; festivals: { 
                 </Select>
               </FormField>
             ) : null}
-            <FormField label={t("departure.note")}><Input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} /></FormField>
+            <FormField label={t("departure.note")}><Input value={note} maxLength={300} placeholder={t("placeholder.note")} onChange={(e) => setNote(e.target.value)} /></FormField>
             {status === "cancelled" ? (
-              <FormField label={`${t("departure.reason")} *`} error={save.error("cancelReason")}><Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></FormField>
+              <FormField label={`${t("departure.reason")} *`} error={save.error("cancelReason")}><Input value={reason} maxLength={300} placeholder={t("placeholder.reason")} onChange={(e) => setReason(e.target.value)} /></FormField>
             ) : null}
           </Grid>
         </fieldset>
@@ -202,7 +202,7 @@ export function DeparturesPanel({ tourId, mode, departures, festivals, canManage
             {save.feedback}
             <Grid min={170}>
               <FormField label={t("departure.start")} error={save.error("startDate")}><Input type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></FormField>
-              <FormField label={t("departure.seats")} error={save.error("seats")}><Input type="number" min={1} max={60} value={form.seats} onChange={(e) => setForm({ ...form, seats: e.target.value })} /></FormField>
+              <FormField label={t("departure.seats")} error={save.error("seats")}><Input type="number" min={1} max={60} placeholder="12" value={form.seats} onChange={(e) => setForm({ ...form, seats: e.target.value })} /></FormField>
               <FormField label={t("departure.price")} error={save.error("priceCents")}><AffixInput prefix="$" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></FormField>
               {festivals.length > 0 ? (
                 <FormField label={t("departure.festival")} error={save.error("festivalId")}>
@@ -212,7 +212,7 @@ export function DeparturesPanel({ tourId, mode, departures, festivals, canManage
                   </Select>
                 </FormField>
               ) : null}
-              <FormField label={t("departure.note")}><Input value={form.note} maxLength={300} onChange={(e) => setForm({ ...form, note: e.target.value })} /></FormField>
+              <FormField label={t("departure.note")}><Input value={form.note} maxLength={300} placeholder={t("placeholder.note")} onChange={(e) => setForm({ ...form, note: e.target.value })} /></FormField>
             </Grid>
             <div className="flex justify-end"><Button type="submit" icon={<CalendarPlus className="size-4" />} disabled={save.busy}>{t("departure.add")}</Button></div>
           </form>
@@ -251,7 +251,7 @@ function YearRow({ festivalId, year, canEdit }: { festivalId: string; year: Fest
           <Grid min={160}>
             <FormField label={t("dates.first")}><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></FormField>
             <FormField label={t("dates.last")}><Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></FormField>
-            <FormField label={t("dates.note")}><Input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} /></FormField>
+            <FormField label={t("dates.note")}><Input value={note} maxLength={200} placeholder={t("placeholder.datesNote")} onChange={(e) => setNote(e.target.value)} /></FormField>
           </Grid>
           <div className="flex flex-wrap justify-end gap-2">
             {year.override ? <Button variant="ghost" disabled={save.busy} onClick={() => save.run(`/api/catalog/festivals/${festivalId}/dates/${year.year}`, undefined, "DELETE")}>{t("dates.useComputed")}</Button> : null}

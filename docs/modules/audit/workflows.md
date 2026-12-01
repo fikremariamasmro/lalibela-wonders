@@ -7,9 +7,9 @@
 4. The module declares the code in its `IAuditActionCatalog`, with a description and an outcome. A code that is written but not declared fails the architecture tests.
 
 ## Investigating
-1. An Admin opens **Audit log** in the admin.
-2. They narrow the log by period, module or action, outcome, person, record or request. Each row says in words what happened, who did it, and to which record.
-3. A row opens to show its details, request id, IP address, and links to "this record's history" and "everything from this request".
+1. An Admin opens **Settings → Audit log** in the admin.
+2. **Filters** opens a drawer to narrow the log by period, module or action, outcome, person, record or request; the filters in use show as chips above the table, each removable. Each row says in words what happened, who did it, and to which record, with a coloured edge and badge for the outcome.
+3. A row opens a side panel with the entry (action code, person, record and request ids to copy, IP address) and its details JSON, and buttons for "Record history", "Same request" and "By this person".
 4. "Older" loads the next page. The filters stay in the address bar, so a search can be bookmarked or sent to a colleague.
 
 ## Entity history

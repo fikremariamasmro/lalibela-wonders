@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -62,7 +63,7 @@ export default async function CatalogRecordPage({ params }: { params: Promise<{ 
   return (
     <div>
       <PageHeader title={title} description={code ? `${code} · ${t(`status.${record.status}`)}` : t(`status.${record.status}`)}
-        back={<a href={`/${locale}/catalog/${type}`} className="inline-flex w-fit items-center gap-1.5 hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}><ArrowLeft className="size-3.5" />{t(`list.${type}`)}</a>} />
+        back={<Link href={`/${locale}/travel/${type}`} className="inline-flex w-fit items-center gap-1.5 hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}><ArrowLeft className="size-3.5" />{t(`list.${type}`)}</Link>} />
       <RecordEditor type={kind} record={record as never} places={places} festivals={festivals} departures={departures} siteUrl={publicUrl("web")}
         can={{
           edit: can(me, "catalog.edit"), publish: can(me, "catalog.publish"),

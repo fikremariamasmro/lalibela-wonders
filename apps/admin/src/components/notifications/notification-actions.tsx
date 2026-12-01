@@ -1,23 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { BellRing, CheckCheck, Lock, Send } from "lucide-react";
+import { Badge, Button, Switch } from "@lalibela/ui";
 import { Alert } from "../form-bits";
 import { sendJson } from "../post-json";
 
-/** Opens a notification: marks it read, then follows its link if it has one on this admin. */
-export function OpenNotification({ id, link, read, children }: { id: string; link: string | null; read: boolean; children: React.ReactNode }) {
+/** One inbox row, like BranaPay's messages: unread dot and weight, title, preview and time; opening it marks it read and follows its link. */
+export function OpenNotification({ id, link, read, icon, time, children }: { id: string; link: string | null; read: boolean; icon: ReactNode; time: ReactNode; children: ReactNode }) {
   const router = useRouter();
   return (
-    <button type="button" data-unread={read ? undefined : true} className="notification-row flex w-full items-start gap-3 text-left"
+    <button type="button" data-unread={read ? undefined : true}
+      className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[var(--muted)]"
+      style={{ border: 0, background: read ? "transparent" : "color-mix(in srgb, var(--lw-accent) 7%, transparent)", cursor: "pointer" }}
       onClick={async () => {
         if (!read) await sendJson(`/api/notifications/inbox/${id}/read`);
-        if (link && new URL(link, window.location.href).origin === window.location.origin) window.location.assign(link);
+        if (link && new URL(link, window.location.href).origin === window.location.origin) router.push(new URL(link, window.location.href).pathname);
         else router.refresh();
       }}>
-      <span aria-hidden className="mt-1.5 shrink-0 rounded-full" style={{ width: 8, height: 8, background: read ? "transparent" : "var(--lw-accent)" }} />
-      <span className="flex min-w-0 flex-col gap-0.5">{children}</span>
+      <span className="relative flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--secondary)", color: "var(--primary)" }}>
+        {icon}
+        {!read ? <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full" style={{ background: "var(--lw-accent)", boxShadow: "0 0 0 2px var(--card)" }} /> : null}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</span>
+      <span className="shrink-0" style={{ fontSize: 11.5, color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>{time}</span>
     </button>
   );
 }
@@ -25,46 +34,53 @@ export function OpenNotification({ id, link, read, children }: { id: string; lin
 export function MarkAllRead() {
   const t = useTranslations("notifications");
   const router = useRouter();
-  return <button type="button" className="lw-button lw-button-quiet lw-button-small" onClick={async () => { await sendJson("/api/notifications/read-all"); router.refresh(); }}>{t("markAllRead")}</button>;
+  return <Button variant="secondary" icon={<CheckCheck className="size-4" />} onClick={async () => { await sendJson("/api/notifications/read-all"); router.refresh(); }}>{t("markAllRead")}</Button>;
 }
 
 interface Channel { channel: string; enabled: boolean; default: boolean; locked: boolean }
 interface EventPreference { event: string; description: string; channels: Channel[] }
 
-/** One switch per event and channel; locked ones (in-app, security email) are shown on and can't change. */
+/** Rows of notifications, a column of switches per channel; locked ones (in-app, security email) stay on. */
 export function PreferencesForm({ events, channels }: { events: EventPreference[]; channels: string[] }) {
   const t = useTranslations("notifications");
-  const [state, setState] = useState(() => Object.fromEntries(events.flatMap((e) => e.channels.map((c) => [`${e.event}|${c.channel}`, c.enabled]))));
-  const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const initial = () => Object.fromEntries(events.flatMap((e) => e.channels.map((c) => [`${e.event}|${c.channel}`, c.enabled])));
+  const [saved, setSaved] = useState(initial);
+  const [state, setState] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const dirty = Object.keys(state).some((k) => state[k] !== saved[k]);
 
   async function save() {
     setBusy(true);
     const changes = events.flatMap((e) => e.channels.filter((c) => !c.locked).map((c) => ({ event: e.event, channel: c.channel, enabled: state[`${e.event}|${c.channel}`] })));
     const result = changes.length ? await sendJson("/api/notifications/preferences", { changes }, "PUT") : { success: true, message: "" };
     setBusy(false);
-    setMessage(result.success ? { kind: "success", text: t("saved") } : { kind: "error", text: result.message });
+    if (result.success) { setSaved(state); toast.success(t("saved")); } else toast.error(result.message);
   }
 
   return (
-    <div className="lw-stack">
-      {message ? <Alert kind={message.kind}>{message.text}</Alert> : null}
-      <div className="lw-table-wrap">
-        <table className="lw-table">
-          <thead><tr><th scope="col">{t("event")}</th>{channels.map((c) => <th scope="col" key={c}>{t(`channel.${c}`)}</th>)}</tr></thead>
+    <div className="flex flex-col gap-4">
+      <div className="overflow-x-auto rounded-xl border" style={{ borderColor: "var(--border)" }}>
+        <table className="w-full" style={{ borderCollapse: "collapse", fontSize: 13 }}>
+          <thead>
+            <tr style={{ background: "var(--muted)" }}>
+              <th scope="col" className="px-4 py-2.5 text-left" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>{t("event")}</th>
+              {channels.map((c) => <th scope="col" key={c} className="px-4 py-2.5 text-center" style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--muted-foreground)", width: 150 }}>{t(`channel.${c}`)}</th>)}
+            </tr>
+          </thead>
           <tbody>
             {events.map((e) => (
-              <tr key={e.event}>
-                <th scope="row">{e.description}</th>
+              <tr key={e.event} style={{ borderTop: "1px solid var(--border)" }}>
+                <th scope="row" className="px-4 py-3 text-left" style={{ fontWeight: 500 }}>{e.description}</th>
                 {channels.map((channel) => {
                   const c = e.channels.find((x) => x.channel === channel);
-                  if (!c) return <td key={channel} aria-label={t("notOffered")}>—</td>;
                   const key = `${e.event}|${channel}`;
                   return (
-                    <td key={channel}>
-                      <input type="checkbox" aria-label={`${e.description}: ${t(`channel.${channel}`)}`} checked={state[key]} disabled={c.locked}
-                        onChange={(ev) => setState({ ...state, [key]: ev.target.checked })} />
-                      {c.locked ? <span className="lw-hint"> {t("always")}</span> : null}
+                    <td key={channel} className="px-4 py-3 text-center">
+                      {!c ? <span title={t("notOffered")} style={{ color: "var(--muted-foreground)" }}>—</span> : c.locked ? (
+                        <span className="inline-flex items-center gap-1" style={{ fontSize: 11.5, color: "var(--muted-foreground)" }} title={t("always")}><Lock className="size-3" aria-hidden />{t("always")}</span>
+                      ) : (
+                        <Switch aria-label={`${e.description}: ${t(`channel.${channel}`)}`} checked={state[key]} onCheckedChange={(v) => setState({ ...state, [key]: v })} />
+                      )}
                     </td>
                   );
                 })}
@@ -73,7 +89,10 @@ export function PreferencesForm({ events, channels }: { events: EventPreference[
           </tbody>
         </table>
       </div>
-      <button type="button" className="lw-button" disabled={busy} onClick={save}>{busy ? t("saving") : t("save")}</button>
+      <div className="flex justify-end gap-2">
+        {dirty ? <Button variant="ghost" onClick={() => setState(saved)}>{t("discard")}</Button> : null}
+        <Button disabled={busy || !dirty} onClick={() => void save()}>{busy ? t("saving") : t("save")}</Button>
+      </div>
     </div>
   );
 }
@@ -131,31 +150,32 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
     setStatus("off");
   }
 
+  const tone = { on: "success", off: "neutral", denied: "danger", unsupported: "warning", checking: "neutral" } as const;
   return (
-    <div className="lw-stack">
-      <h2>{t("pushTitle")}</h2>
-      <p>{t(`pushStatus.${status}`)}</p>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--secondary)", color: "var(--primary)" }}><BellRing className="size-5" aria-hidden /></span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex items-center gap-2"><strong style={{ fontSize: 14 }}>{t("pushTitle")}</strong><Badge label={t(`pushState.${status}`)} variant={tone[status]} dot /></span>
+          <span style={{ fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5 }}>{t(`pushStatus.${status}`)}</span>
+        </div>
+        {status === "off" ? <Button onClick={() => void turnOn()}>{t("pushOn")}</Button> : null}
+        {status === "on" ? <Button variant="secondary" onClick={() => void turnOff()}>{t("pushOff")}</Button> : null}
+      </div>
       {error ? <Alert kind="error">{error}</Alert> : null}
-      {status === "off" ? <button type="button" className="lw-button" onClick={turnOn}>{t("pushOn")}</button> : null}
-      {status === "on" ? <button type="button" className="lw-button lw-button-quiet" onClick={turnOff}>{t("pushOff")}</button> : null}
     </div>
   );
 }
 
-export function RetryDelivery({ id }: { id: string }) {
-  const t = useTranslations("notifications");
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  return <button type="button" className="lw-button lw-button-quiet lw-button-small" disabled={busy} onClick={async () => { setBusy(true); await sendJson(`/api/notifications/deliveries/${id}/retry`); router.refresh(); }}>{t("retry")}</button>;
-}
-
 export function SendTestEmail() {
   const t = useTranslations("notifications");
-  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
-    <div className="lw-stack">
-      <button type="button" className="lw-button lw-button-quiet" onClick={async () => setMessage((await sendJson("/api/notifications/test-email")).message)}>{t("testEmail")}</button>
-      {message ? <Alert kind="info">{message}</Alert> : null}
-    </div>
+    <Button variant="secondary" icon={<Send className="size-4" />} disabled={busy} onClick={async () => {
+      setBusy(true);
+      const result = await sendJson("/api/notifications/test-email");
+      setBusy(false);
+      if (result.success) toast.success(result.message || t("testSent")); else toast.error(result.message);
+    }}>{t("testEmail")}</Button>
   );
 }

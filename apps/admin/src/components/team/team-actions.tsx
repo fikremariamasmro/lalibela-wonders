@@ -117,8 +117,8 @@ function InviteDrawer({ open, onClose, roles }: { open: boolean; onClose: () => 
     <FormDrawer open={open} onClose={onClose} title={t("inviteTitle")} subtitle={t("inviteLead")} onSubmit={submit}
       submitLabel={busy ? t("sending") : t("invite")} cancelLabel={t("cancel")} pending={busy} submitDisabled={!email || !fullName || chosen.length === 0}>
       <FormSection title={t("person")}>
-        <FormField label={t("fullName")} htmlFor="invite-name" error={errors.fullName?.[0]}><Input id="invite-name" value={fullName} autoComplete="off" onChange={(e) => setFullName(e.target.value)} /></FormField>
-        <FormField label={t("email")} htmlFor="invite-email" error={errors.email?.[0]}><Input id="invite-email" type="email" inputMode="email" value={email} autoComplete="off" onChange={(e) => setEmail(e.target.value)} /></FormField>
+        <FormField label={t("fullName")} htmlFor="invite-name" error={errors.fullName?.[0]}><Input id="invite-name" value={fullName} autoComplete="off" placeholder={t("namePlaceholder")} onChange={(e) => setFullName(e.target.value)} /></FormField>
+        <FormField label={t("email")} htmlFor="invite-email" error={errors.email?.[0]}><Input id="invite-email" type="email" inputMode="email" value={email} autoComplete="off" placeholder={t("emailPlaceholder")} onChange={(e) => setEmail(e.target.value)} /></FormField>
       </FormSection>
       <FormSection title={t("roles")} description={t("rolesLead")}>
         {roles.map((role) => (

@@ -76,8 +76,8 @@ export function AssetEditor({ asset, locales, canManage }: { asset: EditableAsse
         </Section>
         <Section title={t("details")}>
           <fieldset disabled={!canManage} className="grid gap-4 sm:grid-cols-2" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-            <FormField label={t("credit")} htmlFor="credit"><Input id="credit" value={credit} maxLength={200} onChange={(e) => setCredit(e.target.value)} /></FormField>
-            <FormField label={t("tags")} htmlFor="tags" hint={t("tagsHint")} error={errors.tags?.[0]}><Input id="tags" value={tags} onChange={(e) => setTags(e.target.value)} invalid={Boolean(errors.tags)} /></FormField>
+            <FormField label={t("credit")} htmlFor="credit"><Input id="credit" value={credit} maxLength={200} placeholder={t("creditPlaceholder")} onChange={(e) => setCredit(e.target.value)} /></FormField>
+            <FormField label={t("tags")} htmlFor="tags" hint={t("tagsHint")} error={errors.tags?.[0]}><Input id="tags" value={tags} placeholder="lalibela, timket, rock-churches" onChange={(e) => setTags(e.target.value)} invalid={Boolean(errors.tags)} /></FormField>
           </fieldset>
         </Section>
         {canManage ? (
