@@ -258,7 +258,10 @@
       "message": "Höchstens 2.000 Zeichen.",
       "interests": "Bitte aus der Liste wählen.",
       "consent": "Bitte stimmen Sie zu, damit wir Ihnen antworten können."
-    }
+    },
+    "searchCountry": "Land suchen…",
+    "noCountry": "Kein passendes Land",
+    "clearChoice": "Auswahl löschen"
   },
   "builder": {
     "metaTitle": "Planen Sie Ihre Reise nach Äthiopien",

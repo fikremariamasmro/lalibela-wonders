@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DateField } from "./date-field";
+import { SearchSelect } from "../components/search-select";
+
+/** A click or scroll inside an open SearchSelect list (it renders in its own layer) isn't outside the menu. */
+const inChoiceList = (node: Node | null) => node instanceof Element && Boolean(node.closest(".lw-ss-positioner"));
 
 export interface Column<T> {
   key: string;
@@ -226,13 +230,14 @@ function Dropdown({ trigger, children, align = "right", label, closeOnPick = fal
     if (!open) return;
     const outside = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target) || inChoiceList(target)) return;
       setOpen(false);
     };
-    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    // Escape inside an open choice list closes that list first.
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape" && !inChoiceList(e.target as Node)) setOpen(false); };
     const close = () => setOpen(false);
     // The page moving away from the trigger closes the menu; scrolling inside the menu doesn't.
-    const scrolled = (e: Event) => { if (!menuRef.current?.contains(e.target as Node)) setOpen(false); };
+    const scrolled = (e: Event) => { if (!menuRef.current?.contains(e.target as Node) && !inChoiceList(e.target as Node)) setOpen(false); };
     document.addEventListener("mousedown", outside);
     document.addEventListener("keydown", escape);
     window.addEventListener("scroll", scrolled, true);
@@ -395,10 +400,8 @@ function FilterPopover<T extends Record<string, unknown>>({ columns, filters, on
             <div key={col.key} className="flex flex-col gap-1">
               <label htmlFor={id} style={small}>{col.header}</label>
               {col.filterOptions ? (
-                <select id={id} value={filters[col.key] ?? ""} onChange={(e) => onChange(col.key, e.target.value)} style={field}>
-                  <option value="">{labels.all}</option>
-                  {col.filterOptions.map((opt) => <option key={optionValue(opt)} value={optionValue(opt)}>{optionLabel(opt)}</option>)}
-                </select>
+                <SearchSelect id={id} value={filters[col.key] ?? ""} onChange={(v) => onChange(col.key, v)} clearable clearLabel={labels.clearFilters}
+                  options={[{ value: "", label: labels.all }, ...col.filterOptions.map((opt) => ({ value: optionValue(opt), label: optionLabel(opt) }))]} />
               ) : (
                 <TextFilter id={id} value={filters[col.key] ?? ""} onChange={(v) => onChange(col.key, v)} />
               )}
@@ -468,11 +471,10 @@ function Pagination({ page, total, pageSize, onPage, onPageSize, labels }: { pag
         <span style={{ fontSize: 12, color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{labels.showing(from, to, total)}</span>
         <label className="flex items-center gap-1.5" style={{ fontSize: 11, color: "var(--muted-foreground)" }}>
           {labels.perPage}
-          <select value={pageSize} onChange={(e) => { onPageSize(Number(e.target.value)); onPage(1); }}
-            style={{ padding: "3px 6px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--card)", fontSize: 11, color: "var(--foreground)" }}>
-            {/* The size in use is always offered, so the choice shown is the rows shown. */}
-            {[...new Set([10, 20, 50, 100, pageSize])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
+          {/* The size in use is always offered, so the choice shown is the rows shown. */}
+          <SearchSelect className="lw-ss-mini" aria-label={labels.perPage} value={String(pageSize)} searchable={false}
+            onChange={(v) => { onPageSize(Number(v)); onPage(1); }}
+            options={[...new Set([10, 20, 50, 100, pageSize])].sort((a, b) => a - b).map((n) => ({ value: String(n), label: String(n) }))} />
         </label>
       </div>
       <div className="flex items-center gap-1">

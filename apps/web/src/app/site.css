@@ -203,7 +203,7 @@
 .lw-enquiry-alert { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #fdecea; color: #8f1d14; border: 1px solid #f5c2bd; }
 .lw-enquiry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem 1.25rem; align-items: start; }
 .lw-field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.95rem; }
-.lw-field > span { font-weight: 600; }
+.lw-field > span, .lw-field > label { font-weight: 600; }
 .lw-field input, .lw-field select, .lw-field textarea { font: inherit; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1.5px solid var(--lw-border); background: #fff; color: var(--lw-ink); min-height: 46px; }
 .lw-field textarea { resize: vertical; }
 .lw-field input:focus, .lw-field select:focus, .lw-field textarea:focus { outline: none; border-color: var(--lw-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lw-primary) 18%, transparent); }

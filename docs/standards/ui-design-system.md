@@ -63,6 +63,13 @@ Every form field in every app has a placeholder: an example value for names, ema
 (the shared `NumberField` shows `min–max` by default). On the public sites placeholders are translated like the rest of
 the text. Date and time pickers are the exception: the browser shows the format.
 
+Every choice from a list uses the shared `SearchSelect` (`packages/ui/src/components/search-select.tsx`, on Base UI's
+combobox, the same base as BranaPay's select): a styled trigger, a list in its own layer with a search box from 8
+options (accent-insensitive), group headings, a second line per option where it helps, a check on the chosen one,
+and "Clear" where no choice is allowed. In the portal, `Select` (written like a native select) and `SelectField`
+render it, as do the table's filters and rows-per-page. On the sites, `CountrySelect` lists countries by name in the
+visitor's language with flags and the usual ones first. Native `<select>` isn't used.
+
 The top bar carries the page's name and line, the notification bell (a popover with All and Unread, "Mark all
 as read", settings, and "View all notifications") and the account menu. Pages don't repeat the name as a large
 heading: they open with the breadcrumb, and a page outside a module (Audit log, Team) adds a short title.

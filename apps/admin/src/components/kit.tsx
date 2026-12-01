@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { FormField, Select as BaseSelect, Textarea } from "@lalibela/ui";
+import { useTranslations } from "next-intl";
+import { FormField, SearchSelect, Textarea, type SearchSelectOption } from "@lalibela/ui";
 
 /** A titled card: one part of a screen or form, with an optional line and actions on the right. */
 export function Section({ title, description, actions, children, id }: { title?: string; description?: ReactNode; actions?: ReactNode; children: ReactNode; id?: string }) {
@@ -34,16 +35,17 @@ export function ErrorText({ text }: { text?: string }) {
   return text ? <p role="alert" style={{ margin: 0, fontSize: 12, fontWeight: 500, color: "var(--destructive)" }}>{text}</p> : null;
 }
 
-/** A labelled select. */
-export function SelectField({ label, value, onChange, options, error, hint, disabled }: {
-  label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[]; error?: string; hint?: string; disabled?: boolean;
+/** A labelled choice from a list: the shared searchable select (search shows from 8 options; `group`/`hint` per option). */
+export function SelectField({ label, value, onChange, options, error, hint, disabled, placeholder, searchable, clearable }: {
+  label: string; value: string; onChange: (value: string) => void; options: SearchSelectOption[]; error?: string; hint?: string; disabled?: boolean;
+  placeholder?: string; searchable?: boolean; clearable?: boolean;
 }) {
   const id = useId();
+  const t = useTranslations("common");
   return (
     <FormField label={label} htmlFor={id} error={error} hint={hint}>
-      <BaseSelect id={id} value={value} onChange={(e) => onChange(e.target.value)} invalid={Boolean(error)} disabled={disabled}>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </BaseSelect>
+      <SearchSelect id={id} value={value} onChange={onChange} options={options} invalid={Boolean(error)} disabled={disabled} placeholder={placeholder}
+        searchable={searchable} clearable={clearable} searchPlaceholder={t("search")} emptyText={t("noMatches")} clearLabel={t("clear")} />
     </FormField>
   );
 }

@@ -2,4 +2,5 @@
 @import "tailwindcss";
 @import "@lalibela/ui/tokens.css";
 @import "@lalibela/ui/public.css";
+@import "@lalibela/ui/search-select.css";
 @source "../../../../packages/ui/src";

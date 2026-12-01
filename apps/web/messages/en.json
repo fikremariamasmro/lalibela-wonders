@@ -258,7 +258,10 @@
       "message": "At most 2,000 characters.",
       "interests": "Please choose from the list.",
       "consent": "Please agree so that we can answer you."
-    }
+    },
+    "searchCountry": "Search countries…",
+    "noCountry": "No country matches",
+    "clearChoice": "Clear"
   },
   "builder": {
     "metaTitle": "Plan your trip to Ethiopia",

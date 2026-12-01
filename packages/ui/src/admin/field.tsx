@@ -1,6 +1,7 @@
 "use client";
 
-import { cloneElement, isValidElement, useId, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes } from "react";
+import { Children, cloneElement, Fragment, isValidElement, useId, type ChangeEvent, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes } from "react";
+import { SearchSelect, type SearchSelectOption } from "../components/search-select";
 
 // The Figma reference mockup didn't need form controls of its own (no create/edit forms shown),
 // so these are new — styled to the same tokens (var(--border), 8px radius, Inter) as everything
@@ -48,31 +49,33 @@ export function Input({ className, style, invalid, ...props }: InputHTMLAttribut
   );
 }
 
-export function Select({ className, style, children, invalid, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+/**
+ * A choice from a list, written like a native select (`<option>` and `<optgroup>` children, `onChange(e)` with
+ * `e.target.value`) and shown as the searchable SearchSelect, so every select in the portal looks and works the same.
+ */
+export function Select({ className, style, children, invalid, value, onChange, id, name, disabled, required, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
+  const options: SearchSelectOption[] = [];
+  const read = (nodes: ReactNode, group?: string) => Children.forEach(nodes, (child) => {
+    if (!isValidElement(child)) return;
+    const props = child.props as { value?: string | number; children?: ReactNode; label?: string; disabled?: boolean };
+    if (child.type === "optgroup") read(props.children, props.label);
+    else if (child.type === "option") options.push({ value: String(props.value ?? ""), label: textOf(props.children), group, disabled: props.disabled });
+    else if (child.type === Fragment) read(props.children, group);
+  });
+  read(children);
   return (
-    <select
-      className={className}
-      aria-invalid={invalid || undefined}
-      style={{
-        width: "100%",
-        padding: "8px 12px",
-        borderRadius: 8,
-        border: `1px solid ${invalid ? "#dc2626" : "var(--border)"}`,
-        background: "var(--card)",
-        fontSize: 13,
-        color: "var(--foreground)",
-        outline: "none",
-        fontFamily: "var(--font-sans)",
-        cursor: "pointer",
-        boxSizing: "border-box",
-        ...style,
-      }}
-      {...props}
-    >
-      {children}
-    </select>
+    <div className={className} style={style}>
+      <SearchSelect id={id} name={name} value={value == null ? "" : String(value)} options={options} invalid={invalid} disabled={disabled} required={required}
+        aria-label={rest["aria-label"]} aria-describedby={rest["aria-describedby"]}
+        onChange={(v) => onChange?.({ target: { value: v, name }, currentTarget: { value: v, name } } as unknown as ChangeEvent<HTMLSelectElement>)} />
+    </div>
   );
 }
+
+const textOf = (node: ReactNode): string =>
+  typeof node === "string" || typeof node === "number" ? String(node)
+    : Array.isArray(node) ? node.map(textOf).join("")
+      : isValidElement(node) ? textOf((node.props as { children?: ReactNode }).children) : "";
 
 /**
  * A label, its control, and the hint or error under it. The label always names the control: give `htmlFor`,

@@ -1438,5 +1438,10 @@
       }
     },
     "customTrip": "Custom trip (trip builder)"
+  },
+  "common": {
+    "search": "Search…",
+    "noMatches": "No matches",
+    "clear": "Clear"
   }
 }

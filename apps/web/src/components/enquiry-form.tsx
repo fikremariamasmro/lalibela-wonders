@@ -1,13 +1,11 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { CountrySelect } from "./country-select";
 import { CheckCircle2, Minus, MessageCircle, Plus, Send } from "lucide-react";
 
 const INTERESTS = ["history", "culture", "faith", "festivals", "trekking", "nature", "wildlife", "photography", "adventure", "people"] as const;
-/** Where most travellers come from first, then every other country, named in the visitor's language. */
-const COMMON = ["DE", "FR", "US", "GB", "CH", "AT", "NL", "BE", "IT", "ES", "CA", "AU"];
-const ALL = "AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KN KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PT PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW".split(" ");
 
 type Errors = Record<string, string[]>;
 
@@ -26,11 +24,6 @@ export function EnquiryForm({ locale, tourSlug, tourTitle, whatsapp }: { locale:
   const [done, setDone] = useState<string | null>(null);
   const today = new Date().toISOString().slice(0, 10);
 
-  const countries = useMemo(() => {
-    const names = new Intl.DisplayNames([locale], { type: "region" });
-    const named = (c: string) => ({ code: c, name: names.of(c) ?? c });
-    return { common: COMMON.map(named), rest: ALL.filter((c) => !COMMON.includes(c)).map(named).sort((a, b) => a.name.localeCompare(b.name, locale)) };
-  }, [locale]);
 
   const field = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
   const FIELDS = ["name", "email", "phone", "country", "startDate", "adults", "children", "message", "interests", "consent"];
@@ -102,14 +95,10 @@ export function EnquiryForm({ locale, tourSlug, tourTitle, whatsapp }: { locale:
           <input name="phone" type="tel" autoComplete="tel" maxLength={20} placeholder={t("phonePlaceholder")} value={v.phone} onChange={field("phone")} aria-invalid={Boolean(err("phone"))} aria-describedby={describedBy("phone")} />
           {err("phone") ? <small id="enq-phone-error">{err("phone")}</small> : <small>{t("phoneHint")}</small>}
         </label>
-        <label className="lw-field">
-          <span>{t("country")}</span>
-          <select name="country" autoComplete="country" value={v.country} onChange={field("country")}>
-            <option value="">{t("choose")}</option>
-            <optgroup label={t("commonCountries")}>{countries.common.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</optgroup>
-            <optgroup label={t("allCountries")}>{countries.rest.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</optgroup>
-          </select>
-        </label>
+        <div className="lw-field">
+          <label htmlFor="enq-country">{t("country")}</label>
+          <CountrySelect id="enq-country" locale={locale} value={v.country} onChange={(c) => setV((x) => ({ ...x, country: c }))} />
+        </div>
         <label className="lw-field">
           <span>{t("startDate")}</span>
           <input name="startDate" type="date" min={today} value={v.startDate} onChange={field("startDate")} aria-invalid={Boolean(err("startDate"))} aria-describedby={describedBy("startDate")} />

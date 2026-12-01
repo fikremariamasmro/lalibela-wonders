@@ -5,6 +5,7 @@
 @import "@lalibela/ui/shadcn-base.css";
 @import "@lalibela/ui/tokens.css";
 @import "@lalibela/ui/admin.css";
+@import "@lalibela/ui/search-select.css";
 
 /* Tailwind scans only this app by default; the shared components' classes live in packages/ui. */
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";

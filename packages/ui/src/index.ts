@@ -23,6 +23,7 @@ export * from "./admin/form-drawer";
 export * from "./admin/date-field";
 
 export * from "./components/alert";
+export * from "./components/search-select";
 export * from "./components/avatar";
 export * from "./components/checkbox";
 export * from "./components/dialog";
