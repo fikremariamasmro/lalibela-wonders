@@ -38,7 +38,8 @@ public sealed record SettingsRequest(
     string? Street, string? Town, string? Region, string? Country, string? PostalCode, decimal? Latitude, decimal? Longitude,
     Dictionary<string, DayHours>? OpeningHours, Dictionary<string, string>? Social, Dictionary<string, SettingsTextsInput>? Texts);
 
-public sealed record RedirectRequest(string? Site, string? From, string? To, int? StatusCode, string? Note, string? Version);
+/// <summary><paramref name="Source"/>: <c>v1</c> marks a redirect made by the v1 import (on create only); anything else is <c>manual</c>.</summary>
+public sealed record RedirectRequest(string? Site, string? From, string? To, int? StatusCode, string? Note, string? Version, string? Source = null);
 
 // ---- Admin responses ----------------------------------------------------------------------------
 

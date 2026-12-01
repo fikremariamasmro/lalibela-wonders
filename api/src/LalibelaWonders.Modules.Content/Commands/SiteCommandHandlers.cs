@@ -169,7 +169,7 @@ internal sealed class SiteCommandHandlers(ContentStore store, ICatalogLookup cat
             return ApiResults.Validation($"{to} redirects itself: point straight to where that one goes.", new Dictionary<string, string[]> { ["to"] = ["That address redirects too. No chains."] });
 
         var now = store.Now;
-        var redirect = existing ?? new Redirect { Id = Guid.CreateVersion7(), Site = site!, FromPath = from!, Source = RedirectSources.Manual, CreatedAtUtc = now };
+        var redirect = existing ?? new Redirect { Id = Guid.CreateVersion7(), Site = site!, FromPath = from!, Source = request.Source == RedirectSources.V1 ? RedirectSources.V1 : RedirectSources.Manual, CreatedAtUtc = now };
         redirect.To = to!;
         redirect.StatusCode = status;
         redirect.Note = note;

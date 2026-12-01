@@ -18,11 +18,11 @@ In a module's **Settings** tab, an Admin changes the business name, phone, Whats
 - A site that doesn't know a path asks `redirects/resolve` before its 404; a hit answers 301 (or 302) to the target.
 
 ## Seeding from v1
-`scripts/import-content` (run once per environment, re-runnable):
+`scripts/import-content` (run once per environment, re-runnable; an Admin signs in):
 1. Reads `website/src/content/{en,de,fr}` (read-only).
-2. Creates the travel site's About page from `about.json` in all three locales (English reviewed, German and French draft for a read-through), and the settings from `common.json` (phone, WhatsApp).
+2. Creates and publishes the travel site's About page from `about.json` (key `about`): English reviewed, German and French draft for a read-through. Fills in the travel site's settings where they are still empty: business name, phone and WhatsApp from `common.json`, Lalibela, Amhara, ET, the footer line as tagline, and the business email when given with `--public-email`.
 3. Registers the v1 addresses as redirects with `source: v1`: `/about` → `/en/about-us`, `/contact` → `/en/contact`, `/book` → `/en/contact`, `/tours` → `/en/tours`, `/destinations` → `/en/destinations`, and `/tours/<slug>`, `/destinations/<slug>` → the matching catalog record's English address, where one exists, else to its list.
-4. Writes a manifest so a second run changes nothing.
+4. A second run changes nothing it made: an existing About page and filled settings are left alone; a v1 redirect is re-pointed when the tour or destination it should lead to has since been added to the catalog.
 
 ## Notifications raised
 None.

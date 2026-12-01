@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
+  FileText, SlidersHorizontal, CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
   ShoppingCart, UserRound, type LucideIcon,
 } from "lucide-react";
 
@@ -77,11 +77,15 @@ export const MODULES: ModuleDef[] = [
       { href: "/travel/destinations", label: "destinations", icon: MapPin, permission: "catalog.view" },
       { href: "/travel/festivals", label: "festivals", icon: Sparkles, permission: "catalog.view" },
       { href: "/travel/departures", label: "departures", icon: CalendarDays, permission: "catalog.view" },
+      { href: "/travel/pages", label: "pages", icon: FileText, permission: "content.view" },
       { href: "/travel/photos", label: "photos", icon: Images, permission: "media.asset.view" },
+      { href: "/travel/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" },
     ],
   },
-  { key: "shop", href: "/shop", tabs: [{ href: "/shop", label: "overview", icon: House }, { href: "/shop/photos", label: "photos", icon: Images, permission: "media.asset.view" }] },
-  { key: "news", href: "/news", tabs: [{ href: "/news", label: "overview", icon: House }, { href: "/news/photos", label: "photos", icon: Images, permission: "media.asset.view" }] },
+  { key: "shop", href: "/shop", tabs: [{ href: "/shop", label: "overview", icon: House }, { href: "/shop/pages", label: "pages", icon: FileText, permission: "content.view" },
+    { href: "/shop/photos", label: "photos", icon: Images, permission: "media.asset.view" }, { href: "/shop/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" }] },
+  { key: "news", href: "/news", tabs: [{ href: "/news", label: "overview", icon: House }, { href: "/news/pages", label: "pages", icon: FileText, permission: "content.view" },
+    { href: "/news/photos", label: "photos", icon: Images, permission: "media.asset.view" }, { href: "/news/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" }] },
 ];
 
 /** What is planned in each module, shown on its overview until the screens exist (implementation plan). */

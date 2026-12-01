@@ -17,7 +17,7 @@ export interface Child { id: string; label: string; translations: Translations }
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
 
 /** How the page may look in search results, from what is typed now. */
-function SearchPreview({ url, title, description }: { url: string; title: string; description: string }) {
+export function SearchPreview({ url, title, description }: { url: string; title: string; description: string }) {
   const t = useTranslations("catalog");
   return (
     <figure aria-label={t("translation.preview")} className="m-0 flex flex-col gap-1 rounded-xl border p-4" style={{ background: "#fff", borderColor: "var(--border)", fontFamily: "Arial, sans-serif", maxWidth: 640 }}>

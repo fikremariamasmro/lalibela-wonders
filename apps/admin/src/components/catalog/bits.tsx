@@ -63,13 +63,13 @@ export function Thumb({ image, size = 96 }: { image: ThumbSource | undefined; si
 
 interface LibraryItem { id: string; preview: string | null; alt: string | null; color: string | null; originalName: string; needsAlt: boolean }
 
-function Library({ open, onOpenChange, value, onPick }: { open: boolean; onOpenChange: (open: boolean) => void; value: string | null; onPick: (item: LibraryItem) => void }) {
+function Library({ open, onOpenChange, value, onPick, scope = "travel" }: { open: boolean; onOpenChange: (open: boolean) => void; value: string | null; onPick: (item: LibraryItem) => void; scope?: string }) {
   const t = useTranslations("catalog");
   const id = useId();
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   async function load(query: string) {
-    const result = await sendJson<{ items: LibraryItem[] }>(`/api/media/assets?scope=travel&search=${encodeURIComponent(query)}`, undefined, "GET");
+    const result = await sendJson<{ items: LibraryItem[] }>(`/api/media/assets?scope=${scope}&search=${encodeURIComponent(query)}`, undefined, "GET");
     setItems(result.data?.items ?? []);
   }
   return (
@@ -107,8 +107,10 @@ function Library({ open, onOpenChange, value, onPick }: { open: boolean; onOpenC
 }
 
 /** Choose one image from the library. */
-export function ImagePicker({ label, value, images, onChange, disabled, error }: {
+export function ImagePicker({ label, value, images, onChange, disabled, error, scope }: {
   label: string; value: string | null; images: Record<string, MediaImage>; onChange: (id: string | null, picked?: LibraryItem) => void; disabled?: boolean; error?: string;
+  /** Whose photos the picker offers: the catalog's are travel. */
+  scope?: string;
 }) {
   const t = useTranslations("catalog");
   const [open, setOpen] = useState(false);
@@ -128,7 +130,7 @@ export function ImagePicker({ label, value, images, onChange, disabled, error }:
         {shown && "hasAlt" in shown && !shown.hasAlt ? <span style={{ fontSize: 12, color: "var(--lw-warning)" }}>{t("image.needsAlt")}</span> : null}
       </div>
       <ErrorText text={error} />
-      <Library open={open} onOpenChange={setOpen} value={value} onPick={(item) => { setPicked(item); onChange(item.id, item); }} />
+      <Library open={open} onOpenChange={setOpen} value={value} scope={scope} onPick={(item) => { setPicked(item); onChange(item.id, item); }} />
     </div>
   );
 }

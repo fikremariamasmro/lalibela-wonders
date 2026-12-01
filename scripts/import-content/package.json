@@ -1,0 +1,13 @@
+{
+  "name": "@lalibela/import-content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One-time seeding of Content from v1 (docs/modules/content/workflows.md#seeding-from-v1).",
+  "scripts": {
+    "import": "node import.mjs",
+    "test": "node --test lib.test.mjs",
+    "lint": "node --check import.mjs && node --check lib.mjs",
+    "typecheck": "node --check import.mjs"
+  }
+}

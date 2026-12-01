@@ -17,7 +17,7 @@ Every admin call names its site with `site` (`travel`, `shop`, `news`); a record
 | GET | `/settings/{site}` | `content.view` | A site's settings |
 | PUT | `/settings/{site}` | `content.settings.manage` | Change them, with `version` |
 | GET | `/redirects?site=&search=&page=&pageSize=` | `content.view` | A site's redirects, numbered pages with `total` |
-| POST | `/redirects` | `content.redirects.manage` | `{ site, from, to, statusCode?, note? }` |
+| POST | `/redirects` | `content.redirects.manage` | `{ site, from, to, statusCode?, note?, source? }` (`source: "v1"` marks the v1 import's) |
 | PUT | `/redirects/{id}` | `content.redirects.manage` | Change `to`, `statusCode`, `note`, with `version` |
 | DELETE | `/redirects/{id}` | `content.redirects.manage` | Remove |
 

@@ -44,9 +44,9 @@ notifications are reached from the top bar. There is no workspace switcher.
 
 | Module | Address | Public site | Tabs today | Planned (shown on its overview) |
 |---|---|---|---|---|
-| Tours & Travel | `/travel` | lalibelawonderstours.com | Overview, Tours, Destinations, Festivals, Departures, Photos | Enquiries, Bookings (Phase 1.4) |
-| Shop | `/shop` | shop.lalibelawonderstours.com | Overview, Photos | Products, Orders, Shipping, Customers (Phase 2) |
-| News & Stories | `/news` | media.lalibelawonderstours.com | Overview, Photos | Stories, Films, Galleries (Phase 3); Travel guides (Phase 1) |
+| Tours & Travel | `/travel` | lalibelawonderstours.com | Overview, Tours, Destinations, Festivals, Departures, Pages, Photos, Site settings | Enquiries, Bookings (Phase 1.4) |
+| Shop | `/shop` | shop.lalibelawonderstours.com | Overview, Pages, Photos, Site settings | Products, Orders, Shipping, Customers (Phase 2) |
+| News & Stories | `/news` | media.lalibelawonderstours.com | Overview, Pages, Photos, Site settings | Stories, Films, Galleries (Phase 3); Travel guides (Phase 1) |
 
 A module page is BranaPay's Membership: breadcrumb (Admin › Tours & Travel), then underline tabs; each tab is
 its own address (`/travel/tours`), so links, reloads and Back land on it. Each module's **Photos** tab is the

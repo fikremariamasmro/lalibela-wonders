@@ -31,7 +31,7 @@ questions and lead to tours).
 
 ## Ownership
 - Module code: `content` · API: `api/src/LalibelaWonders.Modules.Content` · Admin: each module's **Pages** and **Settings** tabs (`apps/admin/src/components/content`) · Public: `apps/web`, `apps/shop`, `apps/media` · Schema: `content`
-- Phase: 1.2 (pages, guides, settings, redirects), 3 (stories, media kit, newsletter) · Status: documented, to build
+- Phase: 1.2 (pages, guides, settings, redirects), 3 (stories, media kit, newsletter) · Status: part 1 built (2026-12-01); the public sites show it from Phase 1.3
 
 ## Module Rules
 - Texts per locale with a review status, as in Catalog ([ADR 0005](../../architecture/decisions/0005-i18n.md)): a locale shows on the site only when reviewed.
