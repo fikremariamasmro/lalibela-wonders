@@ -11,7 +11,7 @@ missing any item in the checklist.
 - [ ] JSON-LD from `packages/seo` built from the same data as the page
 - [ ] Open Graph and Twitter card with a real 1200×630 photo, not the logo
 - [ ] Listed in the right sitemap; images in the image sitemap
-- [ ] Internal and cross-app links: tour ↔ destinations ↔ festivals ↔ products ↔ stories; every page leads to Book, Buy, Contact or WhatsApp
+- [ ] Internal links: tour ↔ destinations ↔ festivals ↔ guides, and to the other sites only in content; every page leads to Book, Buy, Contact or WhatsApp
 - [ ] FAQ block (3–5 questions) where it answers real questions; `FAQPage` markup
 - [ ] Passes Rich Results Test and the schema.org validator; Lighthouse SEO 100
 
@@ -43,7 +43,7 @@ Business Profile exactly (from site settings, one source).
 ## Subdomains ([ADR 0006](../architecture/decisions/0006-subdomain-apps.md))
 - One Search Console **Domain** property (DNS-verified) plus each host's sitemap submitted.
 - Same `Organization` JSON-LD with `@id` `https://lalibelawonderstours.com/#organization` on every host; shop and media pages reference it.
-- Crawlable cross-links in the shared header and footer and in content (tour ↔ products ↔ stories).
+- Cross-links only in content (a tour page mentioning a product, a story leading to a tour); the header and footer link only to their own site, because the three are separate businesses.
 - Each host has its own `robots.txt`, `sitemap.xml` and `llms.txt`; the apex `llms.txt` also lists the key shop and media pages.
 
 ## Index control

@@ -338,6 +338,8 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(jiti@2.7.0))
 
+  scripts/import-catalog: {}
+
   scripts/import-content: {}
 
   scripts/import-resources:

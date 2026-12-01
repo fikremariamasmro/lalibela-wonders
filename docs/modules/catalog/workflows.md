@@ -63,3 +63,11 @@ never published (archiving a draft) stages nothing: no page shows it.
 - Editors can't change prices or departures; bookings managers can't change texts or publish (403, tested).
 - Public responses contain no drafts, unpublished links, held-seat details or internal codes.
 - Every command writes its audit row; every public-facing change stages `catalog.changed`.
+
+## Seeding from v1
+`scripts/import-catalog` (once per environment, after `import-resources`, re-runnable; an Admin signs in):
+1. Writes English alt text on v1's cover photos that have none (text written from looking at each photo, listed in `lib.mjs` for Dave to read through).
+2. Creates v1's six destinations: name, summary, highlights, best months (from "October to March"), region and map point (facts v1 didn't hold, in `lib.mjs`), cover and gallery from v1's photos. English reviewed and published; German and French as drafts.
+3. Creates v1's ten tours as private tours, **price on request** (v1 had no prices): days and nights from the duration, themes and difficulty from what the tour is (to adjust), its destination (v1's `gondar`, `aksum`, `danakil-depression` are Gonder, Axum, Afar & Danakil), cover and gallery, the itinerary days v1 described. English reviewed, German and French drafts.
+4. Publishes a tour only when every day of its duration is described and it has a cover and a destination; the others stay drafts and the run says what each lacks. On 2026-12-01: two published (4-Day Lalibela, 3-Day Simien trek), eight drafts (incomplete itineraries; Arba Minch and Addis Ababa without a destination page; Addis Ababa's v1 photo is too small to use).
+5. A record whose English address already exists is left alone. Run `import-content` afterwards to point v1's addresses at the published records.

@@ -123,8 +123,9 @@ if (unchanged) {
 
 // ---- Redirects ------------------------------------------------------------------------------------------
 
+/** English addresses of the published records: a draft's address isn't on the site yet, so its v1 redirect leads to the list. */
 async function englishSlugs(type) {
-  const rows = await must("GET", `/api/v1/catalog/${type}`, null, token);
+  const rows = (await must("GET", `/api/v1/catalog/${type}`, null, token)).filter((r) => r.status === "published");
   const details = await Promise.all(rows.map((r) => must("GET", `/api/v1/catalog/${type}/${r.id}`, null, token)));
   return details.map((d) => d.locales?.en?.slug).filter(Boolean);
 }

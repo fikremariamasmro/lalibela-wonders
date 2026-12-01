@@ -24,8 +24,9 @@ apps/web/messages/ en.json · de.json · fr.json   (am.json, it.json in Phase 3)
 `apps/shop` and `apps/media` have the same shape with their own routes:
 `shop`: `[locale]/` home · `c/<category>` · `p/<slug>` · `cart` · `checkout` · `orders/<ref>` · `(legal)/shipping-returns`;
 `media`: `[locale]/` home · `stories/<slug>` · `videos/<slug>` · `galleries/<slug>` · `media-kit` · `partner`.
-Shared chrome (header with cross-app navigation, footer, language switcher, consent banner) comes
-from `packages/ui`; every cross-app link is built from `packages/site-config`.
+Shared chrome (header with the site's own navigation, footer, language switcher, consent banner) comes
+from `packages/ui`. Tours, shop and stories are separate businesses: a site's header and footer link
+only to itself; a link to another site appears only in content, built from `packages/site-config`.
 
 `apps/admin` follows the BranaPay portal shape: `app/[locale]/(auth)`, `app/[locale]/(app)`,
 `features/<module-code>/`, `components/app-shell.tsx`, `sidebar.tsx`, `top-bar.tsx`, `notification-bell.tsx`, `install-app.tsx`.
