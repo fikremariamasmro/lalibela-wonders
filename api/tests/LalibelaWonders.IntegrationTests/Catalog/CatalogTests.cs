@@ -47,6 +47,7 @@ public sealed class CatalogTests(ApiFixture api)
         var file = new ByteArrayContent(TestImages.Jpeg(500 + Interlocked.Increment(ref imageCount), 300, seed: 200));
         file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
         form.Add(file, "file", "photo.jpg");
+        form.Add(new StringContent("travel"), "scope");
         if (alt is not null) form.Add(new StringContent(alt), "alt");
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/media/assets") { Content = form };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -401,6 +402,7 @@ public sealed class RevalidationTests(ApiFixture api)
         var file = new ByteArrayContent(LalibelaWonders.TestSupport.TestImages.Jpeg(777, 333, seed: 201));
         file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
         form.Add(file, "file", "x.jpg");
+        form.Add(new StringContent("travel"), "scope");
         using var upload = new HttpRequestMessage(HttpMethod.Post, "/api/v1/media/assets") { Content = form };
         upload.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", editor);
         var asset = Data(JsonDocument.Parse(await (await identity.Http.SendAsync(upload)).Content.ReadAsStringAsync()).RootElement);

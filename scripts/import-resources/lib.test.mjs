@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isDone, loadManifest, plan, saveManifest, totp, v1Tags } from "./lib.mjs";
+import { isDone, loadManifest, plan, saveManifest, scopeFor, totp, v1Tags } from "./lib.mjs";
 
 test("v1 file names name the place better than their folder", () => {
   assert.deepEqual(v1Tags("Omo", "ErtaAle.jpg"), ["destination", "afar-region", "v1", "import"]);
@@ -49,4 +49,10 @@ test("the manifest belongs to one API and says what is done", () => {
 test("one-time codes match RFC 6238", async () => {
   // RFC 6238 appendix B, SHA-1 seed "12345678901234567890" (base32 below), 59 s → 94287082 (last 6 digits).
   assert.equal(await totp("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 59_000), "287082");
+});
+
+test("product photos go to the Shop, the rest to Tours & Travel", () => {
+  assert.equal(scopeFor(["product", "v1", "import"]), "shop");
+  assert.equal(scopeFor(["destination", "lalibela", "import"]), "travel");
+  assert.equal(scopeFor(["festival", "timket", "import"]), "travel");
 });

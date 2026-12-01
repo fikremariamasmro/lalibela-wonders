@@ -69,7 +69,7 @@ function Library({ open, onOpenChange, value, onPick }: { open: boolean; onOpenC
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   async function load(query: string) {
-    const result = await sendJson<{ items: LibraryItem[] }>(`/api/media/assets?search=${encodeURIComponent(query)}`, undefined, "GET");
+    const result = await sendJson<{ items: LibraryItem[] }>(`/api/media/assets?scope=travel&search=${encodeURIComponent(query)}`, undefined, "GET");
     setItems(result.data?.items ?? []);
   }
   return (

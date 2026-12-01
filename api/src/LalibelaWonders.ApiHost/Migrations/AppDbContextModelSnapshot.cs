@@ -1161,6 +1161,12 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("revision");
 
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("scope");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1193,10 +1199,6 @@ namespace LalibelaWonders.ApiHost.Migrations
                     b.HasKey("Id")
                         .HasName("pk_assets");
 
-                    b.HasIndex("ContentHash")
-                        .IsUnique()
-                        .HasDatabaseName("ix_assets_content_hash");
-
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_assets_status");
 
@@ -1204,6 +1206,10 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasDatabaseName("ix_assets_tags");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Tags"), "gin");
+
+                    b.HasIndex("Scope", "ContentHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_assets_scope_content_hash");
 
                     b.ToTable("assets", "media");
                 });

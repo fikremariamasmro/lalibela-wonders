@@ -4,6 +4,8 @@ namespace LalibelaWonders.Modules.Media.Persistence.Entities;
 public sealed class MediaAsset
 {
     public Guid Id { get; set; }
+    /// <summary>The business the image belongs to (<see cref="MediaScope"/>); set at upload.</summary>
+    public string Scope { get; set; } = MediaScope.Travel;
     public string Status { get; set; } = MediaStatus.Processing;
     public string OriginalName { get; set; } = string.Empty;
 

@@ -6,13 +6,14 @@ Tables live in the Postgres schema `media`. Files live in object storage ([ADR 0
 
 | Table | Purpose | Key Constraints |
 |---|---|---|
-| `media.assets` | One image | PK `id` (uuid v7). `status` (`processing`, `ready`, `failed`). `content_hash` (sha256 of the uploaded bytes, hex) unique. `original_name` ≤ 255, `content_type`, `width`, `height`, `has_alpha`, `color` (`#rrggbb`), `placeholder` (data URI ≤ 2000), `credit` ≤ 200, `tags` (text[]), `revision` (int), `failure` ≤ 500, `archived_at_utc`, `uploaded_by`, standard columns |
+| `media.assets` | One image | PK `id` (uuid v7). `status` (`processing`, `ready`, `failed`). `scope` (`travel`, `shop`, `news`). `content_hash` (sha256 of the uploaded bytes, hex), unique per `scope`. `original_name` ≤ 255, `content_type`, `width`, `height`, `has_alpha`, `color` (`#rrggbb`), `placeholder` (data URI ≤ 2000), `credit` ≤ 200, `tags` (text[]), `revision` (int), `failure` ≤ 500, `archived_at_utc`, `uploaded_by`, standard columns |
 | `media.variants` | Stored sizes and formats | PK `id`. FK `asset_id` (cascade). `revision`, `format`, `width`, `height`, `bytes`, `storage_key` ≤ 300. Unique `(asset_id, revision, format, width)`. |
 | `media.texts` | Alt text and caption per locale | PK `(asset_id, locale)`. `alt` ≤ 250, `caption` ≤ 500. |
 
 Standard columns: `created_at_utc`, `updated_at_utc`, `row_version` (Postgres `xmin` as the concurrency token).
 
 ## Indexing
+- `assets(scope, content_hash)` unique: duplicates per business
 - `assets(created_at_utc desc)` through the uuid v7 key, for the library's newest-first list
 - `assets(status)` for "processing" and "failed" filters
 - GIN on `assets(tags)` for tag filters

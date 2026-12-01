@@ -30,7 +30,6 @@ const SECTIONS: NavSection[] = [
   {
     items: [
       { href: "", label: "home", icon: House, subtitle: "home" },
-      { href: "/media", label: "media", icon: Images, permission: "media.asset.view", subtitle: "media" },
     ],
   },
   {
@@ -78,10 +77,11 @@ export const MODULES: ModuleDef[] = [
       { href: "/travel/destinations", label: "destinations", icon: MapPin, permission: "catalog.view" },
       { href: "/travel/festivals", label: "festivals", icon: Sparkles, permission: "catalog.view" },
       { href: "/travel/departures", label: "departures", icon: CalendarDays, permission: "catalog.view" },
+      { href: "/travel/photos", label: "photos", icon: Images, permission: "media.asset.view" },
     ],
   },
-  { key: "shop", href: "/shop", tabs: [{ href: "/shop", label: "overview", icon: House }] },
-  { key: "news", href: "/news", tabs: [{ href: "/news", label: "overview", icon: House }] },
+  { key: "shop", href: "/shop", tabs: [{ href: "/shop", label: "overview", icon: House }, { href: "/shop/photos", label: "photos", icon: Images, permission: "media.asset.view" }] },
+  { key: "news", href: "/news", tabs: [{ href: "/news", label: "overview", icon: House }, { href: "/news/photos", label: "photos", icon: Images, permission: "media.asset.view" }] },
 ];
 
 /** What is planned in each module, shown on its overview until the screens exist (implementation plan). */

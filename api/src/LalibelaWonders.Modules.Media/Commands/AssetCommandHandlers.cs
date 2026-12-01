@@ -20,9 +20,10 @@ internal sealed class AssetCommandHandlers(MediaDbContext db, IObjectStorage sto
 {
     private const string Entity = "media_asset";
 
-    public async Task<IResult> UploadAsync(Caller caller, IFormFile? file, string? credit, string? tags, string? alt, CancellationToken ct)
+    public async Task<IResult> UploadAsync(Caller caller, IFormFile? file, string? credit, string? tags, string? alt, string? scope, CancellationToken ct)
     {
         if (!caller.HasPermission(MediaPermissionCodes.AssetManage)) return ApiResults.Forbidden();
+        if (scope is null || !MediaScope.All.Contains(scope)) return ApiResults.Validation("Say which business the image is for: travel, shop or news.");
         if (file is null || file.Length == 0) return ApiResults.Validation("Choose an image to upload.");
         if (file.Length > ImageProcessor.MaxBytes) return ApiResults.TooLarge($"That file is over {ImageProcessor.MaxBytes / 1024 / 1024} MB. Make it smaller and try again.");
 
@@ -33,7 +34,7 @@ internal sealed class AssetCommandHandlers(MediaDbContext db, IObjectStorage sto
             bytes = buffer.ToArray();
         }
         var hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
-        var existing = await Load(db.Assets.Where(a => a.ContentHash == hash)).FirstOrDefaultAsync(ct);
+        var existing = await Load(db.Assets.Where(a => a.Scope == scope && a.ContentHash == hash)).FirstOrDefaultAsync(ct);
         if (existing is not null) return ApiResults.Ok(views.Full(existing, duplicate: true), "That image is already in the library.");
 
         switch (ImageProcessor.Sniff(bytes))
@@ -62,7 +63,7 @@ internal sealed class AssetCommandHandlers(MediaDbContext db, IObjectStorage sto
         var now = clock.GetUtcNow();
         var asset = new MediaAsset
         {
-            Id = Guid.CreateVersion7(), Status = MediaStatus.Processing, OriginalName = AssetViews.SafeName(file.FileName), ContentHash = hash,
+            Id = Guid.CreateVersion7(), Scope = scope, Status = MediaStatus.Processing, OriginalName = AssetViews.SafeName(file.FileName), ContentHash = hash,
             Width = prepared.Width, Height = prepared.Height, HasAlpha = prepared.HasAlpha, Credit = Blank(credit), Tags = tagList,
             UploadedBy = caller.UserId, CreatedAtUtc = now, UpdatedAtUtc = now,
         };
@@ -71,7 +72,7 @@ internal sealed class AssetCommandHandlers(MediaDbContext db, IObjectStorage sto
         await storage.PutAsync(asset.OriginalKey, prepared.Bytes, prepared.ContentType, isPublic: false, ct);
         db.Assets.Add(asset);
         db.Audit(caller.UserId, MediaAuditActions.Uploaded, Entity, asset.Id.ToString(),
-            AuditEntries.Details(new { name = asset.OriginalName, asset.Width, asset.Height, bytes = bytes.Length }));
+            AuditEntries.Details(new { name = asset.OriginalName, asset.Scope, asset.Width, asset.Height, bytes = bytes.Length }));
         db.Stage(MediaMessages.Uploaded, VariantMaker.Serialize(asset.Id, asset.Revision));
         try
         {

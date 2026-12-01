@@ -19,7 +19,7 @@ public sealed class MediaTests(ApiFixture api)
     private static readonly HttpClient Browser = new();
 
     private async Task<(HttpResponseMessage Response, JsonElement Body)> UploadAsync(string token, byte[] bytes, string name = "photo.jpg",
-        string contentType = "image/jpeg", string? alt = null, string? tags = null)
+        string contentType = "image/jpeg", string? alt = null, string? tags = null, string? scope = "travel")
     {
         using var form = new MultipartFormDataContent();
         var file = new ByteArrayContent(bytes);
@@ -27,6 +27,7 @@ public sealed class MediaTests(ApiFixture api)
         form.Add(file, "file", name);
         if (alt is not null) form.Add(new StringContent(alt), "alt");
         if (tags is not null) form.Add(new StringContent(tags), "tags");
+        if (scope is not null) form.Add(new StringContent(scope), "scope");
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/media/assets") { Content = form };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var response = await identity.Http.SendAsync(request);
@@ -117,6 +118,29 @@ public sealed class MediaTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Each_business_keeps_its_own_images()
+    {
+        var editor = await identity.CreateStaffAsync("Editor");
+        var tag = $"s{Guid.NewGuid():N}"[..20];
+        var bytes = TestImages.Jpeg(420, 300, seed: 11);
+        var (_, travel) = await UploadAsync(editor.AccessToken, bytes, "cross.jpg", tags: tag);
+        var (shopResponse, shop) = await UploadAsync(editor.AccessToken, bytes, "cross.jpg", tags: tag, scope: "shop");
+        Assert.Equal(HttpStatusCode.Created, shopResponse.StatusCode);
+        Assert.NotEqual(Data(travel).GetProperty("id").GetGuid(), Data(shop).GetProperty("id").GetGuid());
+        Assert.Equal("shop", Data(shop).GetProperty("scope").GetString());
+
+        async Task<List<Guid>> ListAsync(string scope) =>
+            [.. Data((await identity.SendAsync(HttpMethod.Get, $"/api/v1/media/assets?tag={tag}&scope={scope}&page=1", editor.AccessToken)).Body)
+                .GetProperty("items").EnumerateArray().Select(i => i.GetProperty("id").GetGuid())];
+        Assert.Equal([Data(travel).GetProperty("id").GetGuid()], await ListAsync("travel"));
+        Assert.Equal([Data(shop).GetProperty("id").GetGuid()], await ListAsync("shop"));
+        Assert.Empty(await ListAsync("news"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await UploadAsync(editor.AccessToken, TestImages.Jpeg(420, 300, seed: 12), scope: null)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await UploadAsync(editor.AccessToken, TestImages.Jpeg(420, 300, seed: 13), scope: "blog")).Response.StatusCode);
+    }
+
+    [Fact]
     public async Task Files_that_are_not_usable_photos_are_refused_with_the_right_status()
     {
         var editor = await identity.CreateStaffAsync("Editor");
@@ -189,6 +213,14 @@ public sealed class MediaTests(ApiFixture api)
         Assert.Equal([without], await ListAsync("needsAlt=true"));
         Assert.Equal([withAlt], await ListAsync("search=GELADA"));
         Assert.Equal([withAlt], await ListAsync("search=gelada%20monkeys"));
+
+        // Numbered pages with the total, in the order asked for.
+        var (_, firstPage) = await identity.SendAsync(HttpMethod.Get, $"/api/v1/media/assets?tag={tag}&page=1&pageSize=1&sort=oldest", editor.AccessToken);
+        Assert.Equal(2, Data(firstPage).GetProperty("total").GetInt32());
+        Assert.Equal([withAlt], [.. Data(firstPage).GetProperty("items").EnumerateArray().Select(i => i.GetProperty("id").GetGuid())]);
+        Assert.Equal([without], await ListAsync("page=2&pageSize=1&sort=oldest"));
+        Assert.Equal([withAlt, without], await ListAsync("page=1&sort=name"));
+        Assert.Equal(HttpStatusCode.BadRequest, (await identity.SendAsync(HttpMethod.Get, $"/api/v1/media/assets?sort=size", editor.AccessToken)).Response.StatusCode);
 
         Assert.True((await identity.SendAsync(HttpMethod.Post, $"/api/v1/media/assets/{withAlt}/archive", editor.AccessToken, new { })).Response.IsSuccessStatusCode);
         Assert.Equal([without], await ListAsync(""));

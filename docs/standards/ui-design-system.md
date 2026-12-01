@@ -38,18 +38,20 @@ built from them, never from page-specific CSS.
 - Public-site compositions (hero, tour card, gallery) live in `apps/web/src/components` (Phase 1.3).
 
 ## Menu and modules
-The admin's menu is BranaPay's portal menu: **Home** and **Media library**; then **Business**, one module per
+The admin's menu is BranaPay's portal menu: **Home**; then **Business**, one module per
 business (each on its own public site); then **Settings**, a collapsible group at the foot. My account and
 notifications are reached from the top bar. There is no workspace switcher.
 
 | Module | Address | Public site | Tabs today | Planned (shown on its overview) |
 |---|---|---|---|---|
-| Tours & Travel | `/travel` | lalibelawonderstours.com | Overview, Tours, Destinations, Festivals, Departures | Enquiries, Bookings (Phase 1.4) |
-| Shop | `/shop` | shop.lalibelawonderstours.com | Overview | Products, Orders, Shipping, Customers (Phase 2) |
-| News & Stories | `/news` | media.lalibelawonderstours.com | Overview | Stories, Films, Galleries (Phase 3); Travel guides (Phase 1) |
+| Tours & Travel | `/travel` | lalibelawonderstours.com | Overview, Tours, Destinations, Festivals, Departures, Photos | Enquiries, Bookings (Phase 1.4) |
+| Shop | `/shop` | shop.lalibelawonderstours.com | Overview, Photos | Products, Orders, Shipping, Customers (Phase 2) |
+| News & Stories | `/news` | media.lalibelawonderstours.com | Overview, Photos | Stories, Films, Galleries (Phase 3); Travel guides (Phase 1) |
 
 A module page is BranaPay's Membership: breadcrumb (Admin › Tours & Travel), then underline tabs; each tab is
-its own address (`/travel/tours`), so links, reloads and Back land on it. A record inside a tab (a tour) has
+its own address (`/travel/tours`), so links, reloads and Back land on it. Each module's **Photos** tab is the
+shared table over that business's images only (thumbnail, tags, status, upload date, size; numbered pages);
+there is no common media page, because the businesses are separate. A record inside a tab (a tour) has
 its own breadcrumb (Admin › Tours & Travel › Tours › name) and no tabs. A new screen becomes a new tab.
 
 The top bar carries the page's name and line, the notification bell (a popover with All and Unread, "Mark all

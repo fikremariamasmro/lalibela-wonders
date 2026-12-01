@@ -13,7 +13,9 @@ internal sealed class MediaAssetConfiguration : IEntityTypeConfiguration<MediaAs
         builder.Property(x => x.Status).HasMaxLength(20).IsRequired();
         builder.Property(x => x.OriginalName).HasMaxLength(255).IsRequired();
         builder.Property(x => x.ContentHash).HasMaxLength(64).IsRequired();
-        builder.HasIndex(x => x.ContentHash).IsUnique();
+        builder.Property(x => x.Scope).HasMaxLength(20).IsRequired();
+        // The same file is one asset within a business; another business may keep its own copy.
+        builder.HasIndex(x => new { x.Scope, x.ContentHash }).IsUnique();
         builder.Property(x => x.Color).HasMaxLength(7);
         builder.Property(x => x.Placeholder).HasMaxLength(2000);
         builder.Property(x => x.Credit).HasMaxLength(200);

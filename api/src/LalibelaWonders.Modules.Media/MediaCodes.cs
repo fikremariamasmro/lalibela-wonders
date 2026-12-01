@@ -54,6 +54,19 @@ public static class MediaMessages
     public const string Changed = "media.asset.changed";
 }
 
+/// <summary>
+/// Which business an image belongs to. Tours, shop and stories are separate businesses: each keeps and shows only its own
+/// photos (docs/modules/media/domain-model.md). The engine (sizes, storage, alt text) is shared.
+/// </summary>
+public static class MediaScope
+{
+    public const string Travel = "travel";
+    public const string Shop = "shop";
+    public const string News = "news";
+
+    public static readonly IReadOnlyList<string> All = [Travel, Shop, News];
+}
+
 public static class MediaStatus
 {
     public const string Processing = "processing";

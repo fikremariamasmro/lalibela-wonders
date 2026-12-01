@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import { MAX_UPLOAD_BYTES, isDone, loadManifest, plan, saveManifest, sha256, totp } from "./lib.mjs";
+import { MAX_UPLOAD_BYTES, isDone, loadManifest, plan, saveManifest, scopeFor, sha256, totp } from "./lib.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -129,6 +129,7 @@ async function upload(bytes, name, type, tags) {
   const form = new FormData();
   form.append("file", new Blob([bytes], { type }), name);
   form.append("tags", tags.join(","));
+  form.append("scope", scopeFor(tags));
   const response = await fetch(`${api}/api/v1/media/assets`, { method: "POST", headers: { Authorization: `Bearer ${await accessToken()}` }, body: form });
   const json = await response.json().catch(() => ({}));
   return { status: response.status, json };

@@ -16,10 +16,11 @@ type Status = "waiting" | "uploading" | "done" | "duplicate" | "failed";
 interface Item { key: string; file: File; status: Status; progress: number; message?: string; id?: string }
 
 /** Sends one file to the admin's upload route, reporting progress (phones on slow data need to see it move). */
-function send(file: File, onProgress: (fraction: number) => void): Promise<{ status: number; body: { success: boolean; message: string; data?: { id: string; duplicate?: boolean } } }> {
+function send(file: File, scope: string, onProgress: (fraction: number) => void): Promise<{ status: number; body: { success: boolean; message: string; data?: { id: string; duplicate?: boolean } } }> {
   return new Promise((resolve) => {
     const form = new FormData();
     form.append("file", file, file.name);
+    form.append("scope", scope);
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/media/assets");
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
@@ -33,7 +34,7 @@ function send(file: File, onProgress: (fraction: number) => void): Promise<{ sta
 }
 
 /** Drop or choose photos; they upload one after another, each with its own progress and result. */
-export function Uploader({ bare = false }: { bare?: boolean }) {
+export function Uploader({ scope, bare = false }: { scope: string; bare?: boolean }) {
   const t = useTranslations("media");
   const locale = useLocale();
   const router = useRouter();
@@ -53,7 +54,7 @@ export function Uploader({ bare = false }: { bare?: boolean }) {
       if (item.file.size > MAX_BYTES) { update(item.key, { status: "failed", message: t("tooLarge") }); continue; }
       if (/\.(heic|heif)$/i.test(item.file.name)) { update(item.key, { status: "failed", message: t("heic") }); continue; }
       update(item.key, { status: "uploading" });
-      const { status, body } = await send(item.file, (progress) => update(item.key, { progress }));
+      const { status, body } = await send(item.file, scope, (progress) => update(item.key, { progress }));
       if (body.success && body.data) update(item.key, { status: body.data.duplicate ? "duplicate" : "done", progress: 1, id: body.data.id });
       else update(item.key, { status: "failed", message: body.message || (status === 413 ? t("tooLarge") : t("uploadFailed")) });
     }
@@ -92,7 +93,7 @@ export function Uploader({ bare = false }: { bare?: boolean }) {
                   </span>
                 ) : null}
                 {i.status === "done" || i.status === "duplicate"
-                  ? <Link href={`/${locale}/media/${i.id}`} className="hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>{t(`status.${i.status}`)}</Link>
+                  ? <Link href={`/${locale}/${scope}/photos/${i.id}`} className="hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>{t(`status.${i.status}`)}</Link>
                   : <StatusBadge status={i.status === "failed" ? "failed" : "pending"} label={t(`status.${i.status}`)} />}
               </span>
             </li>
@@ -104,7 +105,7 @@ export function Uploader({ bare = false }: { bare?: boolean }) {
 }
 
 /** The library's main action: a button in the header that opens the drop zone in a drawer. */
-export function UploadButton() {
+export function UploadButton({ scope }: { scope: string }) {
   const t = useTranslations("media");
   const askedUpload = useSearchParams().get("upload") === "1";
   const [open, setOpen] = useState(askedUpload);
@@ -113,7 +114,7 @@ export function UploadButton() {
       <Button icon={<CloudUpload className="size-4" />} onClick={() => setOpen(true)}>{t("upload")}</Button>
       <FormDrawer open={open} onClose={() => setOpen(false)} title={t("upload")} subtitle={t("uploadHint")} icon={<CloudUpload className="size-4" />}
         onSubmit={(e) => { e.preventDefault(); setOpen(false); }} cancelLabel={t("done")} width={560}>
-        <Uploader bare />
+        <Uploader scope={scope} bare />
       </FormDrawer>
     </>
   );

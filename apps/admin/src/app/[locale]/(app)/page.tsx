@@ -29,20 +29,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/tours", { token }) : null,
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/destinations", { token }) : null,
     catalog ? apiFetch<Departure[]>("/api/v1/catalog/departures", { token }) : null,
-    media ? apiFetch<{ items: unknown[] }>("/api/v1/media/assets?needsAlt=true&limit=100", { token }) : null,
+    media ? apiFetch<{ total: number }>("/api/v1/media/assets?needsAlt=true&scope=travel&page=1&pageSize=1", { token }) : null,
     team ? apiFetch<{ items: unknown[] }>("/api/v1/identity/users?limit=100", { token }) : null,
     apiFetch<{ unread: number }>("/api/v1/notifications/inbox/unread-count", { token }),
   ]);
   const published = (r: typeof tours) => (r?.body.data ?? []).filter((x) => x.status === "published").length;
   const upcoming = (departures?.body.data ?? []).filter((d) => d.status !== "cancelled").length;
-  const altCount = needsAlt?.body.data?.items.length ?? 0;
+  const altCount = needsAlt?.body.data?.total ?? 0;
   const unreadCount = unread.body.data?.unread ?? 0;
 
   const steps = [
     catalog && { done: published(destinations) > 0, key: "destination", href: "/travel/destinations" },
     catalog && { done: published(tours) > 0, key: "tour", href: "/travel/tours" },
     catalog && { done: upcoming > 0, key: "departure", href: "/travel/departures" },
-    media && { done: altCount === 0, key: "alt", href: "/media?needsAlt=true" },
+    media && { done: altCount === 0, key: "alt", href: "/travel/photos?needsAlt=true" },
     team && { done: (users?.body.data?.items.length ?? 0) > 1, key: "team", href: "/team" },
     { done: me.twoFactorEnabled, key: "twoFactor", href: "/account?tab=security" },
   ].filter(Boolean) as { done: boolean; key: string; href: string }[];
@@ -56,7 +56,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   ] as const;
   const actions = [
     catalog && can(me, "catalog.edit") && { key: "newTour", href: "/travel/tours?new=1", icon: Plus },
-    media && can(me, "media.asset.manage") && { key: "upload", href: "/media?upload=1", icon: Upload },
+    media && can(me, "media.asset.manage") && { key: "upload", href: "/travel/photos?upload=1", icon: Upload },
     team && can(me, "identity.user.manage") && { key: "invite", href: "/team?invite=1", icon: UserPlus },
   ].filter(Boolean) as { key: string; href: string; icon: typeof Plus }[];
 
@@ -98,7 +98,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
         {catalog ? <StatCard label={t("stats.tours")} value={published(tours)} sublabel={t("stats.toursHint", { count: tours?.body.data?.length ?? 0 })} color="blue" icon={<Map className="size-5" />} href={`/${locale}/travel/tours`} /> : null}
         {catalog ? <StatCard label={t("stats.departures")} value={upcoming} sublabel={t("stats.departuresHint")} color="amber" icon={<CalendarDays className="size-5" />} href={`/${locale}/travel/departures`} /> : null}
-        {media ? <StatCard label={t("stats.alt")} value={altCount >= 100 ? "100+" : altCount} sublabel={t("stats.altHint")} color={altCount > 0 ? "red" : "green"} icon={<ImageIcon className="size-5" />} href={`/${locale}/media?needsAlt=true`} /> : null}
+        {media ? <StatCard label={t("stats.alt")} value={altCount} sublabel={t("stats.altHint")} color={altCount > 0 ? "red" : "green"} icon={<ImageIcon className="size-5" />} href={`/${locale}/travel/photos?needsAlt=true`} /> : null}
         <StatCard label={t("stats.unread")} value={unreadCount} sublabel={t("stats.unreadHint")} color="violet" icon={<Bell className="size-5" />} href={`/${locale}/notifications?show=unread`} />
       </div>
 

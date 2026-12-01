@@ -28,12 +28,12 @@ export default async function TravelOverview({ params }: { params: Promise<{ loc
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/destinations", { token }) : null,
     catalog ? apiFetch<RecordSummary[]>("/api/v1/catalog/festivals", { token }) : null,
     catalog ? apiFetch<Departure[]>("/api/v1/catalog/departures", { token }) : null,
-    media ? apiFetch<{ items: unknown[]; nextCursor: string | null }>("/api/v1/media/assets?needsAlt=true&limit=100", { token }) : null,
+    media ? apiFetch<{ total: number }>("/api/v1/media/assets?needsAlt=true&scope=travel&page=1&pageSize=1", { token }) : null,
   ]);
   const list = (r: typeof tours) => r?.body.data ?? [];
   const published = (r: typeof tours) => list(r).filter((x) => x.status === "published").length;
   const upcoming = (departures?.body.data ?? []).filter((d) => d.status !== "cancelled");
-  const altCount = needsAlt?.body.data?.items.length ?? 0;
+  const altCount = needsAlt?.body.data?.total ?? 0;
 
   const attention: Attention[] = [];
   for (const [kind, r] of [["tours", tours], ["destinations", destinations], ["festivals", festivals]] as const) {
@@ -44,7 +44,7 @@ export default async function TravelOverview({ params }: { params: Promise<{ loc
         attention.push({ href: `/${locale}/travel/${kind}/${x.id}`, text: t("readyToCheck", { name: x.heading ?? "" }) });
     }
   }
-  if (altCount > 0) attention.push({ href: `/${locale}/media?needsAlt=true`, text: t("imagesNeedAlt", { count: altCount }) });
+  if (altCount > 0) attention.push({ href: `/${locale}/travel/photos?needsAlt=true`, text: t("imagesNeedAlt", { count: altCount }) });
 
   const card = { background: "var(--card)", borderColor: "var(--border)" } as const;
   const tp = await getTranslations("workspace");

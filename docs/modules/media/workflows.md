@@ -3,7 +3,7 @@
 ## Upload
 1. An editor opens **Media** and drops one or more photos (the admin uploads them one by one, showing progress per file).
 2. The admin's server streams each file to `POST /api/v1/media/assets` with the editor's token.
-3. The API hashes the bytes. If an asset with that hash exists, it answers with it (`duplicate: true`), and nothing else happens.
+3. The API hashes the bytes. If an asset of the same business (`scope`) with that hash exists, it answers with it (`duplicate: true`), and nothing else happens.
 4. It checks the first bytes for JPEG, PNG, WebP or AVIF, reads the header for size and pixel limits, then decodes. It applies the orientation, converts to sRGB, drops all metadata, and re-encodes the original.
 5. It stores the original under `originals/<id>.<ext>`, adds the asset (`processing`) and its English alt text, and writes the audit row `media.asset.uploaded`. The outbox message `media.asset.uploaded` goes in the same save.
 6. The worker's handler makes every variant and the placeholder, stores them, records them, and marks the asset `ready`.

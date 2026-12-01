@@ -29,11 +29,11 @@ internal sealed partial class AssetViews(IObjectStorage storage)
         [.. a.Texts.OrderBy(t => Locales.Launch.ToList().IndexOf(t.Locale)).Select(t => new MediaTextDto(t.Locale, t.Alt, t.Caption))],
         NeedsAlt(a), a.ArchivedAtUtc is not null, a.Revision, a.Version.ToString(System.Globalization.CultureInfo.InvariantCulture), Preview(a),
         [.. Current(a).OrderBy(v => v.Format).ThenBy(v => v.Width).Select(v => new MediaVariantDto(v.Format, v.Width, v.Height, storage.PublicUrl(v.StorageKey)))],
-        a.Failure, a.CreatedAtUtc, a.UpdatedAtUtc, duplicate);
+        a.Failure, a.CreatedAtUtc, a.UpdatedAtUtc, a.Scope, duplicate);
 
     public MediaAssetSummary Summary(MediaAsset a) => new(
         a.Id, a.Status, a.OriginalName, a.Width, a.Height, a.Color, a.Placeholder, Preview(a), a.Alt(Locales.Default),
-        NeedsAlt(a), a.ArchivedAtUtc is not null, a.Tags, a.CreatedAtUtc);
+        NeedsAlt(a), a.ArchivedAtUtc is not null, a.Tags, a.CreatedAtUtc, a.Scope);
 
     /// <summary>Lower-cased, de-duplicated tags, or the problem with them.</summary>
     public static (List<string> Tags, string? Problem) Tags(IEnumerable<string>? raw)

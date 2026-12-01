@@ -14,8 +14,10 @@ export async function POST(request: Request) {
   return NextResponse.json(result.body, { status: result.status });
 }
 
-/** The library for the image picker in other screens: search only, ready images, newest first. */
+/** The image picker in a module's editors: that business's ready images, newest first (the catalog's are travel). */
 export async function GET(request: Request) {
-  const search = new URL(request.url).searchParams.get("search")?.trim().slice(0, 100) ?? "";
-  return forward(`/api/v1/media/assets?${new URLSearchParams({ limit: "48", status: "ready", ...(search ? { search } : {}) })}`, "GET");
+  const params = new URL(request.url).searchParams;
+  const search = params.get("search")?.trim().slice(0, 100) ?? "";
+  const scope = ["travel", "shop", "news"].includes(params.get("scope") ?? "") ? params.get("scope")! : "travel";
+  return forward(`/api/v1/media/assets?${new URLSearchParams({ limit: "48", status: "ready", scope, ...(search ? { search } : {}) })}`, "GET");
 }

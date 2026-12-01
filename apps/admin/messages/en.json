@@ -13,7 +13,6 @@
     "notifications": "Notifications",
     "notificationsUnread": "Notifications, {count} unread",
     "audit": "Audit log",
-    "media": "Media library",
     "catalog": "Catalog",
     "console": "Admin console",
     "toggleSidebar": "Show or hide the menu",
@@ -28,7 +27,6 @@
       "settings": "Settings"
     },
     "subtitle": {
-      "media": "Photos for every page, with alt text in each language",
       "team": "Staff, their roles and sign-in",
       "audit": "Who changed what, and when",
       "deliveries": "Every email and push message the system sent",
@@ -46,7 +44,8 @@
     "news": "News & Stories",
     "admin": "Admin",
     "breadcrumb": "Breadcrumb",
-    "notificationSettings": "Notification settings"
+    "notificationSettings": "Notification settings",
+    "photos": "Photos"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -385,7 +384,11 @@
   "media": {
     "title": "Media library",
     "image": "Image",
-    "lead": "Every photo used on the sites, in every size phones need. Location data is removed from each photo when it is uploaded.",
+    "lead": {
+      "travel": "Photos for tours, destinations and festivals on the tours site, in every size phones need. Location data is removed when a photo is uploaded.",
+      "shop": "Product photos for the shop. Location data is removed when a photo is uploaded.",
+      "news": "Photos for stories and galleries. Location data is removed when a photo is uploaded."
+    },
     "upload": "Upload photos",
     "dropHere": "Drop photos here, or",
     "choose": "Choose photos",
@@ -401,12 +404,7 @@
       "duplicate": "Already in the library",
       "failed": "Not uploaded"
     },
-    "filters": "Search the library",
-    "search": "Search",
-    "tag": "Tag",
-    "anyTag": "Any tag",
     "statusLabel": "Status",
-    "anyStatus": "Any status",
     "state": {
       "processing": "Making sizes",
       "ready": "Ready",
@@ -415,12 +413,7 @@
     "needsAlt": "Needs alt text",
     "archivedOnly": "Archived only",
     "archived": "Archived",
-    "apply": "Apply",
-    "clear": "Clear filters",
     "empty": "No images match. Upload some, or clear the filters.",
-    "pages": "Pages",
-    "newest": "Newest",
-    "older": "Older images",
     "back": "Media library",
     "processing": "Its sizes are being made. This page updates by itself.",
     "archivedNote": "Archived: hidden from the library and the picker. Pages that already use it keep showing it.",
@@ -447,9 +440,16 @@
     "history": "History of this image",
     "details": "Credit and tags",
     "searchPlaceholder": "Search file name, alt text or caption…",
-    "emptyTitle": "No images here",
     "done": "Done",
-    "creditPlaceholder": "Photographer or source"
+    "creditPlaceholder": "Photographer or source",
+    "noAlt": "No alt text yet",
+    "open": "Open",
+    "sort": "Sort",
+    "sortBy": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "name": "File name"
+    }
   },
   "catalog": {
     "sections": "Catalog sections",

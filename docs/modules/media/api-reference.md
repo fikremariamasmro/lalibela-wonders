@@ -9,14 +9,14 @@ All endpoints follow [API Standards](../../api/api-standards.md).
 
 | Method | Route | Permission | Purpose |
 |---|---|---|---|
-| POST | `/assets` | `media.asset.manage` | Upload one image (`multipart/form-data`, field `file`; optional `credit`, `tags` comma-separated, `alt` in English). 201 with the asset (`processing`), or 200 with the existing one and `duplicate: true` |
-| GET | `/assets` | `media.asset.view` | The library, newest first, cursor-paged. Filters: `search` (name, alt, caption), `tag`, `status`, `needsAlt=true`, `archived=true` |
+| POST | `/assets` | `media.asset.manage` | Upload one image (`multipart/form-data`, fields `file` and `scope`: `travel`, `shop` or `news`; optional `credit`, `tags` comma-separated, `alt` in English). 201 with the asset (`processing`), or 200 with the existing one and `duplicate: true` |
+| GET | `/assets` | `media.asset.view` | The library. Filters: `scope`, `search` (name, alt, caption), `tag`, `status`, `needsAlt=true`, `archived=true`. Numbered pages with `page`, `pageSize` (1–100, default 25) and `sort` (`newest`, `oldest`, `name`); or newest first by `cursor` and `limit` (the image picker). Always returns `total`, the number matching the filters |
 | GET | `/assets/{id}` | `media.asset.view` | One asset with its texts, variants and public URLs |
 | PUT | `/assets/{id}` | `media.asset.manage` | Set `texts` (`{ locale, alt, caption }`), `credit` and `tags`, with `version` |
 | POST | `/assets/{id}/archive` | `media.asset.manage` | Hide from the library; still served |
 | POST | `/assets/{id}/restore` | `media.asset.manage` | Back in the library |
 | POST | `/assets/{id}/reprocess` | `media.asset.manage` | Make the variants again (a failed asset, or new settings) |
-| GET | `/tags` | `media.asset.view` | Tags in use, with counts |
+| GET | `/tags` | `media.asset.view` | Tags in use, with counts; `scope` limits them to one business |
 
 ### Asset
 

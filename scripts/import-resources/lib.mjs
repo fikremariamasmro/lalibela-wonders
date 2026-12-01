@@ -131,3 +131,6 @@ export async function totp(secret, now = Date.now()) {
   const offset = mac[mac.length - 1] & 0xf;
   return String((mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
 }
+
+/** Which business an image belongs to: product photos are the Shop's, everything else Tours & Travel's. */
+export const scopeFor = (tags) => (tags.includes("product") || tags.includes("products") ? "shop" : "travel");
