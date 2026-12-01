@@ -31,6 +31,9 @@ cheap; the visitor who triggers it waits for one render.
 | `departures` | A departure, or a festival's dates |
 | `sitemap` | A record is published, unpublished, archived, restored or gets a new address |
 | `images` | An image's alt text, caption or credit, or its sizes (every public page uses it) |
+| `pages:<site>`, `page:<id>` | Content: a page of that site (`travel`, `shop`, `news`), its texts, FAQs, cover or status |
+| `settings:<site>` | Content: that site's contact details, address, hours or social links |
+| `redirects:<site>` | Content: a redirect of that site |
 
 The public apps fetch with `publicFetch(path, tags)` (`@lalibela/site-config/public-api`):
 `cache: "force-cache"` with the page's tags plus `images`. A page tags every record it shows, so a

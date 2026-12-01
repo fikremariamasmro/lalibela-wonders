@@ -1,6 +1,6 @@
 import {
   CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
-  BookOpen, ShoppingCart, UserRound, type LucideIcon,
+  ShoppingCart, UserRound, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem {
@@ -92,7 +92,7 @@ export const PLANNED: Record<ModuleDef["key"], { icon: LucideIcon; key: string; 
     { icon: Send, key: "shipping", phase: 2 }, { icon: UserRound, key: "customers", phase: 2 },
   ],
   news: [
-    { icon: Newspaper, key: "stories", phase: 3 }, { icon: BookOpen, key: "guides", phase: 1 },
+    { icon: Newspaper, key: "stories", phase: 3 },
     { icon: Film, key: "films", phase: 3 }, { icon: Images, key: "galleries", phase: 3 },
   ],
 };

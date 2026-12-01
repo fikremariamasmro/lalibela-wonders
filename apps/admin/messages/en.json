@@ -33,7 +33,7 @@
       "account": "Your profile, sign-in and devices",
       "notifications": "Messages for you from the system",
       "travel": "Tours, destinations, festivals and departures",
-      "news": "Stories, guides and films",
+      "news": "Stories, films and galleries",
       "shop": "Handmade crafts, orders and shipping",
       "home": "Your businesses at a glance"
     },
@@ -787,11 +787,9 @@
     "planned": "Planned in this module",
     "phase": "Phase {n}",
     "news": {
-      "description": "Stories, films and galleries for media.lalibelawonderstours.com, and travel guides for the tours site, written once and shown in every language.",
+      "description": "Stories, films and galleries for media.lalibelawonderstours.com, written once and shown in every language.",
       "stories": "Stories",
       "storiesText": "News and stories from Lalibela, with photos from the library and a review step per language.",
-      "guides": "Travel guides",
-      "guidesText": "When to go, what to wear, how to get there: pages that answer travellers' questions and bring visitors from search.",
       "films": "Films",
       "filmsText": "Videos on YouTube, embedded with a privacy-friendly player and a still image.",
       "galleries": "Galleries",
