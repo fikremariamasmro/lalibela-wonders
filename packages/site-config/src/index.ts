@@ -69,19 +69,22 @@ export const ORGANIZATION_ID_PATH = "/#organization";
 /** The business's public WhatsApp number (the v1 site's), in wa.me form: digits only, country code first. */
 export const WHATSAPP_NUMBER = "251921963678";
 
-type ChromeKey = "skip" | "menu" | "language" | "tours" | "shop" | "stories" | "explore" | "contact" | "whatsapp" | "plan" | "languages" | "footerNote" | "tagline";
+export const whatsappUrl = () => `https://wa.me/${WHATSAPP_NUMBER}`;
+
+type ChromeKey = "skip" | "menu" | "language" | "highlights" | "contactNav" | "explore" | "contact" | "whatsapp" | "plan" | "languages" | "footerNote" | "tagline";
 
 /**
- * Everything the shared public header and footer need for one app in one language: the three sites, the
- * language switcher (each language's own name), the WhatsApp call to action, and the footer columns.
+ * Everything the shared public header and footer need for one app in one language. Each site stands on its own
+ * (tours, shop and stories are separate businesses on their own domains), so the menu holds only this site's
+ * sections, the language switcher (each language's own name) and the WhatsApp call to action.
  */
 export function publicChrome(app: Exclude<AppName, "admin">, locale: Locale, t: (key: ChromeKey) => string) {
+  const home = appUrl(app, locale);
   const links = [
-    { href: appUrl("web", locale), label: t("tours"), current: app === "web" },
-    { href: appUrl("shop", locale), label: t("shop"), current: app === "shop" },
-    { href: appUrl("media", locale), label: t("stories"), current: app === "media" },
+    { href: `${home}#highlights`, label: t("highlights"), current: false },
+    { href: `${home}#contact`, label: t("contactNav"), current: false },
   ];
-  const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}`;
+  const whatsapp = whatsappUrl();
   const languages = LOCALES.map((l) => ({ code: l, label: LOCALE_TAGS[l].name, href: appUrl(app, l), current: l === locale }));
   return {
     links,

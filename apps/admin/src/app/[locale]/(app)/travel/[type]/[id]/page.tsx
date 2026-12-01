@@ -1,9 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { publicUrl } from "@lalibela/site-config";
-import { ArrowLeft } from "lucide-react";
 import { RecordEditor } from "@/components/catalog/record-editor";
 import { PageHeader } from "@/components/shell/page-header";
 import { Alert } from "@/components/form-bits";
@@ -27,6 +25,7 @@ export default async function CatalogRecordPage({ params }: { params: Promise<{ 
   const me = await requireMe(locale);
   if (!can(me, "catalog.view")) notFound();
   const t = await getTranslations("catalog");
+  const nav = await getTranslations("nav");
   const token = await accessToken();
   const kind = singular(type);
 
@@ -62,8 +61,8 @@ export default async function CatalogRecordPage({ params }: { params: Promise<{ 
   const code = kind === "tour" ? (record.structure as TourStructure).code : null;
   return (
     <div>
-      <PageHeader title={title} description={code ? `${code} · ${t(`status.${record.status}`)}` : t(`status.${record.status}`)}
-        back={<Link href={`/${locale}/travel/${type}`} className="inline-flex w-fit items-center gap-1.5 hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}><ArrowLeft className="size-3.5" />{t(`list.${type}`)}</Link>} />
+      <PageHeader crumbs={[{ label: nav("travel"), href: "/travel" }, { label: t(`list.${type}`), href: `/travel/${type}` }, { label: title }]}
+        title={title} description={code ? `${code} · ${t(`status.${record.status}`)}` : t(`status.${record.status}`)} />
       <RecordEditor type={kind} record={record as never} places={places} festivals={festivals} departures={departures} siteUrl={publicUrl("web")}
         can={{
           edit: can(me, "catalog.edit"), publish: can(me, "catalog.publish"),

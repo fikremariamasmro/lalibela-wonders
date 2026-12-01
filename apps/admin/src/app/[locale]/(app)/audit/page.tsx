@@ -40,7 +40,7 @@ export default async function AuditPage({ params, searchParams }: {
 
   return (
     <div className="flex flex-col">
-      <PageHeader title={t("title")} description={t("lead")} />
+      <PageHeader crumbs={[{ label: t("title") }]} title={t("title")} description={t("lead")} />
       <div className="flex flex-col gap-3">
         {one("exportError") ? <Alert kind="error">{t("exportFailed")}</Alert> : null}
         {!entries.body.success ? <Alert kind="error">{entries.body.message}</Alert> : null}

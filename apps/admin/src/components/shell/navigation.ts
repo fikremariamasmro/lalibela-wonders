@@ -1,11 +1,7 @@
 import {
-  CalendarDays, ClipboardList, Film, Images, Inbox, LayoutDashboard, Map, MapPin, Newspaper, Package, ScrollText, Send,
-  ShoppingBag, ShoppingCart, Sparkles, Ticket, UserRound, Users, BookOpen, type LucideIcon,
+  CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
+  BookOpen, ShoppingCart, UserRound, type LucideIcon,
 } from "lucide-react";
-
-/** The three businesses, each on its own public site and its own workspace here (like BranaPay's modules). */
-export const WORKSPACES = ["travel", "news", "shop"] as const;
-export type Workspace = (typeof WORKSPACES)[number];
 
 export interface NavItem {
   href: string;
@@ -16,109 +12,100 @@ export interface NavItem {
   permission?: string;
   /** The top bar's line under the page name (key in "nav.subtitle"). */
   subtitle: string;
-  /** Planned, not built yet: shown greyed with "Soon", not a link. */
-  soon?: boolean;
 }
 
 export interface NavSection {
   /** Key in "nav.section"; none for the first, unlabelled group. */
   label?: string;
   items: NavItem[];
+  /** Set up once and administered: one collapsible group at the foot of the menu, as in BranaPay. */
+  settings?: boolean;
 }
 
-export const WORKSPACE_META: Record<Workspace, { icon: LucideIcon; site: "web" | "news" | "shop"; live: boolean }> = {
-  travel: { icon: Map, site: "web", live: true },
-  news: { icon: Newspaper, site: "news", live: false },
-  shop: { icon: ShoppingBag, site: "shop", live: false },
-};
-
-/** Each workspace's own menu (docs/standards/ui-design-system.md). */
-const WORKSPACE_NAV: Record<Workspace, NavSection[]> = {
-  travel: [
-    { items: [{ href: "/travel", label: "overview", icon: LayoutDashboard, subtitle: "travel" }] },
-    {
-      label: "catalog",
-      items: [
-        { href: "/travel/tours", label: "tours", icon: Map, permission: "catalog.view", subtitle: "tours" },
-        { href: "/travel/destinations", label: "destinations", icon: MapPin, permission: "catalog.view", subtitle: "destinations" },
-        { href: "/travel/festivals", label: "festivals", icon: Sparkles, permission: "catalog.view", subtitle: "festivals" },
-        { href: "/travel/departures", label: "departures", icon: CalendarDays, permission: "catalog.view", subtitle: "departures" },
-      ],
-    },
-    {
-      label: "sales",
-      items: [
-        { href: "/travel/enquiries", label: "enquiries", icon: Inbox, subtitle: "enquiries", soon: true },
-        { href: "/travel/bookings", label: "bookings", icon: Ticket, subtitle: "bookings", soon: true },
-      ],
-    },
-  ],
-  news: [
-    { items: [{ href: "/news", label: "overview", icon: LayoutDashboard, subtitle: "news" }] },
-    {
-      label: "content",
-      items: [
-        { href: "/news/stories", label: "stories", icon: Newspaper, subtitle: "stories", soon: true },
-        { href: "/news/guides", label: "guides", icon: BookOpen, subtitle: "guides", soon: true },
-        { href: "/news/films", label: "films", icon: Film, subtitle: "films", soon: true },
-      ],
-    },
-  ],
-  shop: [
-    { items: [{ href: "/shop", label: "overview", icon: LayoutDashboard, subtitle: "shop" }] },
-    {
-      label: "store",
-      items: [
-        { href: "/shop/products", label: "products", icon: Package, subtitle: "products", soon: true },
-        { href: "/shop/orders", label: "orders", icon: ShoppingCart, subtitle: "orders", soon: true },
-        { href: "/shop/customers", label: "customers", icon: UserRound, subtitle: "customers", soon: true },
-      ],
-    },
-  ],
-};
-
-/** Shared by every workspace: the photo library. */
-const LIBRARY: NavSection = { label: "library", items: [{ href: "/media", label: "media", icon: Images, permission: "media.asset.view", subtitle: "media" }] };
-
-/** Set up once and administered: one collapsible group at the foot of the menu, as in BranaPay. */
-export const SETTINGS: NavItem[] = [
-  { href: "/team", label: "team", icon: Users, permission: "identity.user.view", subtitle: "team" },
-  { href: "/audit", label: "audit", icon: ScrollText, permission: "audit.log.view", subtitle: "audit" },
-  { href: "/notifications/log", label: "deliveries", icon: Send, permission: "notifications.delivery.view", subtitle: "deliveries" },
+/**
+ * The menu, shaped like BranaPay's portal: daily work first, then the businesses as modules (each one
+ * opens on its overview, with tabs for its screens), then Settings at the foot.
+ */
+const SECTIONS: NavSection[] = [
+  {
+    items: [
+      { href: "", label: "home", icon: House, subtitle: "home" },
+      { href: "/media", label: "media", icon: Images, permission: "media.asset.view", subtitle: "media" },
+    ],
+  },
+  {
+    label: "business",
+    items: [
+      { href: "/travel", label: "travel", icon: Map, subtitle: "travel" },
+      { href: "/shop", label: "shop", icon: ShoppingBag, subtitle: "shop" },
+      { href: "/news", label: "news", icon: Newspaper, subtitle: "news" },
+    ],
+  },
+  {
+    label: "settings",
+    settings: true,
+    items: [
+      { href: "/team", label: "team", icon: Users, permission: "identity.user.view", subtitle: "team" },
+      { href: "/audit", label: "audit", icon: ScrollText, permission: "audit.log.view", subtitle: "audit" },
+      { href: "/notifications/log", label: "deliveries", icon: Send, permission: "notifications.delivery.view", subtitle: "deliveries" },
+    ],
+  },
 ];
 
 const allowed = (permissions: string[]) => (i: NavItem) => !i.permission || permissions.includes(i.permission);
 
-export function navigationFor(workspace: Workspace, permissions: string[]): NavSection[] {
-  return [...WORKSPACE_NAV[workspace], LIBRARY]
-    .map((s) => ({ ...s, items: s.items.filter(allowed(permissions)) }))
-    .filter((s) => s.items.length > 0);
+export function navigationFor(permissions: string[]): NavSection[] {
+  return SECTIONS.map((s) => ({ ...s, items: s.items.filter(allowed(permissions)) })).filter((s) => s.items.length > 0);
 }
 
-export const settingsFor = (permissions: string[]) => SETTINGS.filter(allowed(permissions));
-
-/** Whether the item is the current page: an exact match for an overview, a prefix for the rest. */
+/** Whether the item is the current page: Home only on its own address, the rest also on the pages under them. */
 export function isActive(href: string, pathname: string, locale: string) {
   const full = `/${locale}${href}`;
-  const overview = WORKSPACES.some((w) => href === `/${w}`);
-  return overview ? pathname === full || pathname === `${full}/` : pathname === full || pathname.startsWith(`${full}/`);
+  if (href === "") return pathname === full || pathname === `${full}/`;
+  return pathname === full || pathname.startsWith(`${full}/`);
 }
 
-/** The workspace an address belongs to; shared pages (media, settings, account) belong to none. */
-export function workspaceOf(pathname: string, locale: string): Workspace | null {
-  return WORKSPACES.find((w) => pathname === `/${locale}/${w}` || pathname.startsWith(`/${locale}/${w}/`)) ?? null;
-}
+/** A business module's tabs: each is a page of its own, so a link, a reload or Back lands on it. */
+export interface ModuleTab { href: string; label: string; icon: LucideIcon; permission?: string }
+export interface ModuleDef { key: "travel" | "shop" | "news"; href: string; tabs: ModuleTab[] }
 
-const ACCOUNT: NavItem[] = [
-  { href: "/account", label: "account", icon: UserRound, subtitle: "account" },
-  { href: "/notifications/settings", label: "notificationSettings", icon: ClipboardList, subtitle: "notificationSettings" },
-  { href: "/notifications", label: "notifications", icon: Inbox, subtitle: "notifications" },
+export const MODULES: ModuleDef[] = [
+  {
+    key: "travel", href: "/travel",
+    tabs: [
+      { href: "/travel", label: "overview", icon: House },
+      { href: "/travel/tours", label: "tours", icon: Map, permission: "catalog.view" },
+      { href: "/travel/destinations", label: "destinations", icon: MapPin, permission: "catalog.view" },
+      { href: "/travel/festivals", label: "festivals", icon: Sparkles, permission: "catalog.view" },
+      { href: "/travel/departures", label: "departures", icon: CalendarDays, permission: "catalog.view" },
+    ],
+  },
+  { key: "shop", href: "/shop", tabs: [{ href: "/shop", label: "overview", icon: House }] },
+  { key: "news", href: "/news", tabs: [{ href: "/news", label: "overview", icon: House }] },
 ];
 
-/** The current page's name and line for the top bar. */
+/** What is planned in each module, shown on its overview until the screens exist (implementation plan). */
+export const PLANNED: Record<ModuleDef["key"], { icon: LucideIcon; key: string; phase: number }[]> = {
+  travel: [{ icon: CalendarDays, key: "enquiries", phase: 1 }, { icon: ShoppingCart, key: "bookings", phase: 1 }],
+  shop: [
+    { icon: Package, key: "products", phase: 2 }, { icon: ShoppingCart, key: "orders", phase: 2 },
+    { icon: Send, key: "shipping", phase: 2 }, { icon: UserRound, key: "customers", phase: 2 },
+  ],
+  news: [
+    { icon: Newspaper, key: "stories", phase: 3 }, { icon: BookOpen, key: "guides", phase: 1 },
+    { icon: Film, key: "films", phase: 3 }, { icon: Images, key: "galleries", phase: 3 },
+  ],
+};
+
+/** Pages reached from the account menu rather than the sidebar. */
+const ACCOUNT: NavItem[] = [
+  { href: "/account", label: "account", icon: UserRound, subtitle: "account" },
+  { href: "/notifications", label: "notifications", icon: Send, subtitle: "notifications" },
+];
+
+/** The current page's name and line for the top bar: the most specific item that matches. */
 export function pageFor(pathname: string, locale: string): { label: string; subtitle: string } | null {
-  const items = [...WORKSPACES.flatMap((w) => WORKSPACE_NAV[w].flatMap((s) => s.items)), ...LIBRARY.items, ...SETTINGS, ...ACCOUNT]
-    .sort((a, b) => b.href.length - a.href.length);
+  const items = [...SECTIONS.flatMap((s) => s.items), ...ACCOUNT].sort((a, b) => b.href.length - a.href.length);
   const hit = items.find((i) => isActive(i.href, pathname, locale));
   return hit ? { label: hit.label, subtitle: hit.subtitle } : null;
 }

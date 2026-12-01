@@ -3,11 +3,14 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { KeyRound, Laptop, Smartphone } from "lucide-react";
 import { Badge } from "@lalibela/ui";
 import { ChangePasswordForm, RevokeSessionButton, TwoFactorSection } from "@/components/account/account-actions";
+import { PreferencesForm, PushToggle } from "@/components/notifications/notification-actions";
+import { Tabbed } from "@/components/shell/tabbed";
 import { Section } from "@/components/kit";
 import { PageHeader } from "@/components/shell/page-header";
 import { apiFetch } from "@/lib/api";
 import { accessToken, requireMe } from "@/lib/session";
 
+interface EventPreference { event: string; description: string; channels: { channel: string; enabled: boolean; default: boolean; locked: boolean }[] }
 interface Session { familyId: string; userAgent: string | null; ipAddress: string | null; startedAtUtc: string; lastUsedAtUtc: string; current: boolean }
 
 /** "Chrome on Linux" from a user agent: enough to recognise a device, without the noise. */
@@ -30,13 +33,20 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   const me = await requireMe(locale);
   const t = await getTranslations("account");
   const format = await getFormatter();
-  const sessions = (await apiFetch<Session[]>("/api/v1/identity/me/sessions", { token: await accessToken() })).body.data ?? [];
+  const tn = await getTranslations("notifications");
+  const token = await accessToken();
+  const [sessionList, preferences, key] = await Promise.all([
+    apiFetch<Session[]>("/api/v1/identity/me/sessions", { token }),
+    apiFetch<EventPreference[]>("/api/v1/notifications/preferences", { token }),
+    apiFetch<{ publicKey: string | null }>("/api/v1/notifications/push-key", { token }),
+  ]);
+  const sessions = sessionList.body.data ?? [];
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
   const label = { fontSize: 11, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: "var(--muted-foreground)" } as const;
 
   return (
     <div className="flex flex-col">
-      <PageHeader title={t("title")} description={t("lead")} />
+      <PageHeader crumbs={[{ label: t("title") }]} />
       <div className="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="flex flex-col gap-5 rounded-2xl border p-6 lg:sticky lg:top-4" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
           <div className="flex flex-col items-center gap-3 text-center">
@@ -59,6 +69,8 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           </dl>
         </aside>
 
+        <Tabbed label={t("title")} idPrefix="account" tabs={[
+          { key: "security", label: t("tabs.security"), content: (
         <div className="flex min-w-0 flex-col gap-5">
           <Section title={t("securityTitle")} description={t("securityLead")}>
             <TwoFactorSection enabled={me.twoFactorEnabled} method={me.twoFactorMethod ?? null} policy={me.twoFactorPolicy ?? "required"} methods={me.twoFactorMethods ?? ["authenticator"]} />
@@ -83,6 +95,16 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
             </ul>
           </Section>
         </div>
+          ) },
+          { key: "notifications", label: t("tabs.notifications"), content: (
+            <div className="flex min-w-0 flex-col gap-5">
+              <Section><PushToggle publicKey={key.body.data?.publicKey ?? null} /></Section>
+              <Section title={tn("channelsTitle")} description={tn("channelsLead")}>
+                <PreferencesForm events={preferences.body.data ?? []} channels={["in_app", "email", "push"]} />
+              </Section>
+            </div>
+          ) },
+        ]} />
       </div>
     </div>
   );

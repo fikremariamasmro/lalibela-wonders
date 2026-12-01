@@ -1,9 +1,6 @@
 {
   "chrome": {
     "skip": "Skip to content",
-    "tours": "Tours",
-    "shop": "Shop",
-    "stories": "Stories",
     "contact": "Get in touch",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Ethiopia",
     "language": "Language",
@@ -11,8 +8,10 @@
     "menu": "Menu",
     "explore": "Explore",
     "whatsapp": "WhatsApp +251 92 196 3678",
-    "plan": "Plan your trip",
-    "languages": "Languages"
+    "plan": "Ask about a piece",
+    "languages": "Languages",
+    "highlights": "Crafts",
+    "contactNav": "Contact"
   },
   "meta": {
     "title": "Lalibela Wonders Shop | Handmade Ethiopian crosses, icons and textiles",
@@ -23,8 +22,8 @@
     "title": "Handmade in Lalibela",
     "highlight": "Lalibela",
     "lead": "Our shop opens soon: crosses, icons and textiles from the makers we work with, shipped worldwide.",
-    "cta": "Explore our tours",
-    "secondary": "Read our stories",
+    "cta": "Ask about a piece",
+    "secondary": "See the crafts",
     "featuresTitle": "What you'll find",
     "featuresLead": "Each piece is new, handmade and comes with the name of the person who made it.",
     "f1Title": "Hand crosses",

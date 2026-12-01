@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { DepartureList } from "@/components/catalog/departure-list";
 import { Alert } from "@/components/form-bits";
-import { PageHeader } from "@/components/shell/page-header";
 import { apiFetch } from "@/lib/api";
 import type { Departure } from "@/lib/catalog";
 import { accessToken, can, requireMe } from "@/lib/session";
@@ -21,7 +20,7 @@ export default async function DeparturesPage({ params }: { params: Promise<{ loc
   const result = await apiFetch<Departure[]>("/api/v1/catalog/departures", { token: await accessToken() });
   return (
     <div>
-      <PageHeader title={t("list.departures")} description={t("lead.departures")} />
+      <p className="mb-3" style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5 }}>{t("lead.departures")}</p>
       {!result.body.success ? <Alert kind="error">{result.body.message}</Alert> : null}
       <DepartureList locale={locale} items={result.body.data ?? []} />
     </div>

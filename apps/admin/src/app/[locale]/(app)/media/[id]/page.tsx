@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { LOCALES, LOCALE_TAGS } from "@lalibela/site-config";
-import { ArrowLeft, History } from "lucide-react";
+import { History } from "lucide-react";
 import { StatusBadge } from "@lalibela/ui";
 import { AssetEditor, RefreshWhileProcessing } from "@/components/media/asset-editor";
 import { Alert } from "@/components/form-bits";
@@ -43,8 +43,7 @@ export default async function AssetPage({ params }: { params: Promise<{ locale: 
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={en || asset.originalName} description={asset.originalName}
-        back={<Link href={`/${locale}/media`} className="inline-flex w-fit items-center gap-1.5 hover:underline" style={{ fontSize: 12, fontWeight: 600, color: "var(--muted-foreground)" }}><ArrowLeft className="size-3.5" />{t("back")}</Link>}
+      <PageHeader crumbs={[{ label: t("title"), href: "/media" }, { label: en || asset.originalName }]} title={en || asset.originalName} description={asset.originalName}
         actions={can(me, "audit.log.view") ? <Link href={`/${locale}/audit?entityType=media_asset&entityId=${asset.id}`} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 hover:bg-[var(--muted)]" style={{ fontSize: 12, fontWeight: 600, borderColor: "var(--border)" }}><History className="size-3.5" />{t("history")}</Link> : undefined} />
       <RefreshWhileProcessing processing={asset.status === "processing"} />
       {asset.status === "processing" ? <Alert kind="info">{t("processing")}</Alert> : null}

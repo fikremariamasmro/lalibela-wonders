@@ -1,9 +1,6 @@
 {
   "chrome": {
     "skip": "Zum Inhalt springen",
-    "tours": "Reisen",
-    "shop": "Shop",
-    "stories": "Geschichten",
     "contact": "Kontakt",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Äthiopien",
     "language": "Sprache",
@@ -11,8 +8,10 @@
     "menu": "Menü",
     "explore": "Entdecken",
     "whatsapp": "WhatsApp +251 92 196 3678",
-    "plan": "Reise planen",
-    "languages": "Sprachen"
+    "plan": "Nach einem Stück fragen",
+    "languages": "Sprachen",
+    "highlights": "Handwerk",
+    "contactNav": "Kontakt"
   },
   "meta": {
     "title": "Lalibela Wonders Shop | Handgemachte äthiopische Kreuze, Ikonen und Textilien",
@@ -23,8 +22,8 @@
     "title": "Handgemacht in Lalibela",
     "highlight": "Lalibela",
     "lead": "Unser Shop öffnet bald: Kreuze, Ikonen und Textilien von den Handwerkern, mit denen wir arbeiten, mit weltweitem Versand.",
-    "cta": "Unsere Touren",
-    "secondary": "Unsere Geschichten",
+    "cta": "Nach einem Stück fragen",
+    "secondary": "Das Handwerk ansehen",
     "featuresTitle": "Was Sie finden werden",
     "featuresLead": "Jedes Stück ist neu, handgemacht und trägt den Namen der Person, die es gefertigt hat.",
     "f1Title": "Handkreuze",

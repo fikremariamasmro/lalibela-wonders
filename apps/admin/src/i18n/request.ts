@@ -7,5 +7,7 @@ const isAdminLocale = (value: string | undefined): value is (typeof LOCALES)[num
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
   const locale = isAdminLocale(requested) ? requested : DEFAULT_LOCALE;
-  return { locale, messages: (await import(`../../messages/${locale}.json`)).default };
+  // The business runs in Ethiopia: dates and times show in Addis Ababa time on the server and in the browser alike
+  // (the audit log and other records that need it say UTC and pass it themselves).
+  return { locale, timeZone: "Africa/Addis_Ababa", messages: (await import(`../../messages/${locale}.json`)).default };
 });

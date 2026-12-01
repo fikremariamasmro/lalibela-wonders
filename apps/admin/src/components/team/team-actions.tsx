@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { History, KeyRound, MailPlus, RotateCcw, UserPlus, UserX } from "lucide-react";
@@ -18,7 +18,8 @@ export function TeamTable({ locale, users, roles, meId, canManage, canHistory }:
 }) {
   const t = useTranslations("team");
   const router = useRouter();
-  const [inviting, setInviting] = useState(false);
+  const askedInvite = useSearchParams().get("invite") === "1";
+  const [inviting, setInviting] = useState(askedInvite && canManage);
   const [confirm, setConfirm] = useState<{ user: StaffUser; action: string; title: string; text: string; danger?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 

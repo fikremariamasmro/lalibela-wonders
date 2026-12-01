@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { RecordList } from "@/components/catalog/record-list";
 import { Alert } from "@/components/form-bits";
-import { PageHeader } from "@/components/shell/page-header";
 import { apiFetch } from "@/lib/api";
 import { isRecordPlural, singular, type RecordSummary } from "@/lib/catalog";
 import { accessToken, can, requireMe } from "@/lib/session";
@@ -28,7 +27,7 @@ export default async function CatalogListPage({ params }: { params: Promise<{ lo
   const items = [...(current.body.data ?? []), ...(archived.body.data ?? [])];
   return (
     <div>
-      <PageHeader title={t(`list.${type}`)} description={t(`lead.${type}`)} />
+      <p className="mb-3" style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5 }}>{t(`lead.${type}`)}</p>
       {!current.body.success ? <Alert kind="error">{current.body.message}</Alert> : null}
       <RecordList type={singular(type)} locale={locale} items={items} canCreate={can(me, "catalog.edit")} />
     </div>

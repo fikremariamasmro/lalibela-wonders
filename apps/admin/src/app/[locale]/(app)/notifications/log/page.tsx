@@ -23,7 +23,7 @@ export default async function DeliveryLogPage({ params, searchParams }: { params
   const manage = can(me, "notifications.delivery.manage");
   return (
     <div className="flex flex-col">
-      <PageHeader title={t("log")} description={t("logLead")} actions={manage ? <SendTestEmail /> : undefined} />
+      <PageHeader crumbs={[{ label: t("log") }]} title={t("log")} description={t("logLead")} actions={manage ? <SendTestEmail /> : undefined} />
       <DeliveryLog locale={locale} rows={rows} status={current} manage={manage} />
     </div>
   );

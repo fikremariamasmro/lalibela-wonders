@@ -13,7 +13,7 @@
     "notifications": "Notifications",
     "notificationsUnread": "Notifications, {count} unread",
     "audit": "Audit log",
-    "media": "Media",
+    "media": "Media library",
     "catalog": "Catalog",
     "console": "Admin console",
     "toggleSidebar": "Show or hide the menu",
@@ -24,64 +24,29 @@
     "departures": "Departures",
     "deliveries": "Email and push log",
     "section": {
-      "catalog": "Catalog",
-      "content": "Content",
-      "people": "People",
-      "system": "System",
-      "sales": "Sales",
-      "library": "Library",
-      "settings": "Settings",
-      "store": "Store"
+      "business": "Business",
+      "settings": "Settings"
     },
     "subtitle": {
-      "dashboard": "What needs your attention today",
-      "tours": "Trips on the tours site, their itineraries and prices",
-      "destinations": "Places tours go to, and their sights",
-      "festivals": "Celebrations and their dates",
-      "departures": "Dated runs of every tour, with seats",
       "media": "Photos for every page, with alt text in each language",
       "team": "Staff, their roles and sign-in",
       "audit": "Who changed what, and when",
       "deliveries": "Every email and push message the system sent",
       "account": "Your profile, sign-in and devices",
       "notifications": "Messages for you from the system",
-      "travel": "Tours, departures and what needs attention",
+      "travel": "Tours, destinations, festivals and departures",
       "news": "Stories, guides and films",
-      "shop": "Products, orders and shipping",
-      "enquiries": "Requests from the tours site",
-      "bookings": "Confirmed trips",
-      "stories": "News and stories",
-      "guides": "Travel guides",
-      "films": "Films",
-      "products": "Handmade products",
-      "orders": "Orders",
-      "customers": "Customers",
-      "notificationSettings": "How you're told about things"
+      "shop": "Handmade crafts, orders and shipping",
+      "home": "Your businesses at a glance"
     },
     "overview": "Overview",
-    "enquiries": "Enquiries",
-    "bookings": "Bookings",
-    "stories": "Stories",
-    "guides": "Travel guides",
-    "films": "Films",
-    "products": "Products",
-    "orders": "Orders",
-    "customers": "Customers",
-    "soon": "Soon",
-    "workspace": "Workspace",
-    "workspaces": "Workspaces",
-    "switchWorkspace": "Switch workspace",
-    "notificationSettings": "Notification settings",
-    "workspaceName": {
-      "travel": "Tours & Travel",
-      "news": "News & Stories",
-      "shop": "Shop"
-    },
-    "workspaceHint": {
-      "travel": "lalibelawonderstours.com",
-      "news": "media.lalibelawonderstours.com",
-      "shop": "shop.lalibelawonderstours.com"
-    }
+    "home": "Home",
+    "travel": "Tours & Travel",
+    "shop": "Shop",
+    "news": "News & Stories",
+    "admin": "Admin",
+    "breadcrumb": "Breadcrumb",
+    "notificationSettings": "Notification settings"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -157,20 +122,12 @@
     "repeatPlaceholder": "Type the same password again"
   },
   "dashboard": {
-    "greeting": "Welcome, {name}",
-    "lead": "Here is where the tours, destinations and photos stand today.",
-    "fewRecoveryCodes": "You have {count} recovery codes left. Create new ones from My account.",
-    "morning": "Good morning",
-    "afternoon": "Good afternoon",
-    "evening": "Good evening",
     "tours": "Tours",
     "destinations": "Destinations",
     "festivals": "Festivals",
     "departures": "Departures",
     "upcoming": "Upcoming",
     "published": "{count} published",
-    "needAlt": "Images without alt text",
-    "needAltHint": "Needed before a page can use them",
     "attention": "Needs attention",
     "allClear": "Nothing waiting. Everything published is up to date.",
     "needsTranslation": "{name}: a translation needs updating",
@@ -219,7 +176,11 @@
     "deviceSignedOut": "That device is signed out.",
     "currentPasswordPlaceholder": "Your current password",
     "newPasswordPlaceholder": "At least 12 characters",
-    "confirmTurnOff": "Enter your password to turn it off."
+    "confirmTurnOff": "Enter your password to turn it off.",
+    "tabs": {
+      "security": "Security",
+      "notifications": "Notifications"
+    }
   },
   "team": {
     "title": "Team",
@@ -308,7 +269,7 @@
       "off": "Get an alert on this device for new enquiries, payments and security messages, even when the admin isn't open.",
       "on": "This device receives notifications."
     },
-    "filter": "Filter by status",
+    "filter": "Show",
     "when": "When",
     "recipient": "Recipient",
     "statusLabel": "Status",
@@ -344,7 +305,12 @@
     "noDeliveries": "Nothing was sent with this status.",
     "channelLabel": "Channel",
     "attempts": "Attempts",
-    "sentAt": "Sent"
+    "sentAt": "Sent",
+    "unreadCount": "{count, plural, =0 {nothing unread} one {# unread} other {# unread}}",
+    "unreadOnly": "Unread only",
+    "today": "Today",
+    "earlier": "Earlier",
+    "viewAll": "View all notifications"
   },
   "audit": {
     "title": "Audit log",
@@ -818,10 +784,9 @@
   "workspace": {
     "site": "Public website",
     "siteSoon": "Coming-soon page live",
-    "planned": "Planned in this workspace",
+    "planned": "Planned in this module",
     "phase": "Phase {n}",
     "news": {
-      "title": "News & Stories",
       "description": "Stories, films and galleries for media.lalibelawonderstours.com, and travel guides for the tours site, written once and shown in every language.",
       "stories": "Stories",
       "storiesText": "News and stories from Lalibela, with photos from the library and a review step per language.",
@@ -833,7 +798,6 @@
       "galleriesText": "Photo series by season and festival, from the media library."
     },
     "shop": {
-      "title": "Shop",
       "description": "Handmade crosses, icons and textiles for shop.lalibelawonderstours.com, shipped worldwide.",
       "products": "Products",
       "productsText": "Each piece with its maker, materials, size and price, and photos from the library.",
@@ -843,6 +807,66 @@
       "shippingText": "Zones, rates and export paperwork, and the tracking number sent to the customer.",
       "customers": "Customers",
       "customersText": "Who bought what, their addresses and messages."
+    },
+    "comingNext": "Coming next",
+    "siteHint": "The site shows a coming-soon page until this module's screens are built.",
+    "travel": {
+      "enquiries": "Enquiries",
+      "enquiriesText": "Requests from tour pages, the trip builder and WhatsApp, answered with a quote.",
+      "bookings": "Bookings",
+      "bookingsText": "Confirmed trips with travellers, deposits and balances."
     }
+  },
+  "home": {
+    "title": "Home",
+    "fewRecoveryCodes": "You have {count} recovery codes left. Create new ones from My account.",
+    "launch": {
+      "title": "Get ready to launch",
+      "progress": "{done} of {total} done",
+      "destination": "Publish a destination",
+      "destinationHint": "Lalibela first: its story, sights and photos, in English at least.",
+      "tour": "Publish your first tour",
+      "tourHint": "Itinerary, prices and photos; German and French can follow.",
+      "departure": "Add a departure",
+      "departureHint": "A dated run of a tour, with seats and a price, so travellers can book it.",
+      "alt": "Describe every photo",
+      "altHint": "Alt text in English is needed before a page can use a photo.",
+      "team": "Invite your team",
+      "teamHint": "Give each person the role they need.",
+      "twoFactor": "Turn on two-factor sign-in",
+      "twoFactorHint": "A code after your password keeps the admin safe."
+    },
+    "stats": {
+      "tours": "Published tours",
+      "toursHint": "{count, plural, one {# tour} other {# tours}} in all",
+      "departures": "Upcoming departures",
+      "departuresHint": "Not cancelled",
+      "alt": "Photos without alt text",
+      "altHint": "Needed before a page can use them",
+      "unread": "Unread notifications",
+      "unreadHint": "In your inbox"
+    },
+    "modules": "Businesses",
+    "live": "Live",
+    "planned": "Planned",
+    "module": {
+      "travel": "Tours & Travel",
+      "travelHint": "lalibelawonderstours.com: tours, destinations, festivals and departures.",
+      "shop": "Shop",
+      "shopHint": "shop.lalibelawonderstours.com: handmade crosses, icons and textiles (Phase 2).",
+      "news": "News & Stories",
+      "newsHint": "media.lalibelawonderstours.com: stories, films and galleries (Phase 3)."
+    },
+    "actions": {
+      "newTour": "Create a tour",
+      "upload": "Upload photos",
+      "invite": "Invite a teammate"
+    }
+  },
+  "errors": {
+    "title": "This page couldn't load",
+    "text": "Something went wrong on our side. Try again; if it keeps happening, tell the team what you were doing.",
+    "textWithId": "Something went wrong on our side. Try again; if it keeps happening, send the team this id: {id}",
+    "retry": "Try again"
   }
 }

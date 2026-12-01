@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { FormDrawer } from "@lalibela/ui";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { CloudUpload } from "lucide-react";
 import { Button, StatusBadge } from "@lalibela/ui";
@@ -106,7 +106,8 @@ export function Uploader({ bare = false }: { bare?: boolean }) {
 /** The library's main action: a button in the header that opens the drop zone in a drawer. */
 export function UploadButton() {
   const t = useTranslations("media");
-  const [open, setOpen] = useState(false);
+  const askedUpload = useSearchParams().get("upload") === "1";
+  const [open, setOpen] = useState(askedUpload);
   return (
     <>
       <Button icon={<CloudUpload className="size-4" />} onClick={() => setOpen(true)}>{t("upload")}</Button>

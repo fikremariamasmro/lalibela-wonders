@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { Badge, Button, DataTable, FormDrawer, FormField, Input, StatusBadge, type Column } from "@lalibela/ui";
@@ -16,7 +16,9 @@ const LOCALE_TONE = { reviewed: "success", draft: "warning", missing: "neutral" 
 export function RecordList({ type, locale, items, canCreate }: { type: RecordType; locale: string; items: RecordSummary[]; canCreate: boolean }) {
   const t = useTranslations("catalog");
   const router = useRouter();
-  const [creating, setCreating] = useState(false);
+  // Home's "Create a tour" opens the list with the new-record drawer open (?new=1).
+  const askedNew = useSearchParams().get("new") === "1";
+  const [creating, setCreating] = useState(askedNew && canCreate);
   const [heading, setHeading] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-01: Admin: the bell opens a popover (latest 12, All or Unread, mark all as read, settings, view all), as BranaPay's; notification settings moved to My account's Notifications tab (`/notifications/settings` redirects there).
 - 2026-12-01: Admin: notifications as message rows (kind icon, unread dot, All and Unread tabs); email and push log as a table with status pills, a side panel per delivery and retry from the row menu; settings as switches per channel saved once changed; test email from the page header with a toast.
 - 2026-11-29: full module documentation drafted from the template.
 - 2026-11-29: built.

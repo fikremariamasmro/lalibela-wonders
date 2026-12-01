@@ -25,7 +25,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: s
   ]);
   return (
     <div>
-      <PageHeader title={t("title")} description={t("caption")} />
+      <PageHeader crumbs={[{ label: t("title") }]} title={t("title")} description={t("caption")} />
       {!users.body.success ? <Alert kind="error">{users.body.message}</Alert> : null}
       <TeamTable locale={locale} users={users.body.data?.items ?? []} roles={(roles.body.data ?? []).map((r) => r.code)} meId={me.id}
         canManage={can(me, "identity.user.manage")} canHistory={can(me, "audit.log.view")} />

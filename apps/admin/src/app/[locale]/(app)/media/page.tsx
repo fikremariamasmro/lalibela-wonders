@@ -48,7 +48,7 @@ export default async function MediaPage({ params, searchParams }: {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={t("title")} description={t("lead")} actions={can(me, "media.asset.manage") ? <UploadButton /> : undefined} />
+      <PageHeader crumbs={[{ label: t("title") }]} title={t("title")} description={t("lead")} actions={can(me, "media.asset.manage") ? <UploadButton /> : undefined} />
 
       <MediaToolbar locale={locale} filters={filters} tags={tags.body.data ?? []} />
 

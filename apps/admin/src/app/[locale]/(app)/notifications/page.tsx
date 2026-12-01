@@ -44,11 +44,11 @@ export default async function NotificationsPage({ params, searchParams }: { para
   );
   return (
     <div className="flex flex-col">
-      <PageHeader title={t("title")} description={t("lead")}
+      <PageHeader crumbs={[{ label: t("title") }]} title={t("title")} description={t("lead")}
         actions={<>
           {unread > 0 ? <MarkAllRead /> : null}
           {can(me, "notifications.delivery.view") ? <Link href={`/${locale}/notifications/log`} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 hover:bg-[var(--muted)]" style={{ fontSize: 13, fontWeight: 600, borderColor: "var(--border)", textDecoration: "none", color: "var(--foreground)" }}>{t("log")}</Link> : null}
-          <Link href={`/${locale}/notifications/settings`} aria-label={t("settings")} title={t("settings")} className="inline-flex size-9 items-center justify-center rounded-lg border hover:bg-[var(--muted)]" style={{ borderColor: "var(--border)", color: "var(--foreground)" }}><Settings className="size-4" /></Link>
+          <Link href={`/${locale}/account?tab=notifications`} aria-label={t("settings")} title={t("settings")} className="inline-flex size-9 items-center justify-center rounded-lg border hover:bg-[var(--muted)]" style={{ borderColor: "var(--border)", color: "var(--foreground)" }}><Settings className="size-4" /></Link>
         </>} />
       <section className="overflow-hidden rounded-2xl border" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
         <nav aria-label={t("title")} className="flex items-center gap-1 border-b px-3 py-2" style={{ borderColor: "var(--border)", background: "var(--muted)" }}>

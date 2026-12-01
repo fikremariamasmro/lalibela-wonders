@@ -1,9 +1,6 @@
 {
   "chrome": {
     "skip": "Zum Inhalt springen",
-    "tours": "Reisen",
-    "shop": "Shop",
-    "stories": "Geschichten",
     "contact": "Kontakt",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Äthiopien",
     "language": "Sprache",
@@ -11,8 +8,10 @@
     "menu": "Menü",
     "explore": "Entdecken",
     "whatsapp": "WhatsApp +251 92 196 3678",
-    "plan": "Reise planen",
-    "languages": "Sprachen"
+    "plan": "Kontakt aufnehmen",
+    "languages": "Sprachen",
+    "highlights": "Themen",
+    "contactNav": "Kontakt"
   },
   "meta": {
     "title": "Lalibela Wonders Geschichten | Geschichte, Feste und Reiseführer",
@@ -23,8 +22,8 @@
     "title": "Geschichten aus Lalibela",
     "highlight": "Lalibela",
     "lead": "Filme, Reiseführer und die Geschichte hinter den Kirchen, erzählt von den Menschen, die hier leben.",
-    "cta": "Unsere Touren",
-    "secondary": "Zum Shop",
+    "cta": "Kontakt aufnehmen",
+    "secondary": "Die Themen ansehen",
     "featuresTitle": "Demnächst",
     "featuresLead": "Ein Ort, um Lalibela vor der Reise kennenzulernen und sich danach daran zu erinnern.",
     "f1Title": "Filme",

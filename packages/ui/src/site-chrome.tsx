@@ -45,8 +45,8 @@ function Languages({ languages, label, variant }: { languages: ChromeLanguage[];
 }
 
 /**
- * The header every public app shares: the logo, the three divisions, the language and a way to get in
- * touch, so tours, shop and stories read as one site (ADR 0003). On a phone the links fold into a menu that
+ * The header every public app shares: the logo, the site's own sections, the language and a way to get in
+ * touch. Each site is its own business; the header never links to the others. On a phone the links fold into a menu that
  * works without JavaScript. Links are plain anchors: cross-app links are absolute.
  */
 export function SiteHeader({ brandHref, brandLabel, links, labels, languages = [] }: {
@@ -93,7 +93,7 @@ export interface FooterColumn {
 
 export function SiteFooter({ columns, note, tagline }: { columns: FooterColumn[]; note: string; tagline?: string }) {
   return (
-    <footer className="lw-site-footer">
+    <footer className="lw-site-footer" id="contact">
       <div className="lw-container">
         <div className="lw-site-footer-top">
           <div className="lw-site-footer-brand">
@@ -159,7 +159,7 @@ export function HomePlaceholder({ home }: { home: PlaceholderHome }) {
           </div>
         </div>
       </section>
-      <section className="lw-band lw-band-sand">
+      <section className="lw-band lw-band-sand" id="highlights">
         <div className="lw-container">
           <div className="lw-band-head"><h2>{home.featuresTitle}</h2><p>{home.featuresLead}</p></div>
           <div className="lw-cards">
