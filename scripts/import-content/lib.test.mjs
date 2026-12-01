@@ -16,6 +16,7 @@ test("v1's About page becomes one Markdown page", () => {
   });
   assert.equal(page.slug, "about-us");
   assert.equal(page.summary, "Founded to share.");
+  assert.ok(!page.body.includes("Founded to share."), "the summary isn't repeated in the body");
   assert.match(page.body, /## Our Company\n\nWe arrange everything\./);
   assert.match(page.body, /- \*\*Cultural Tours\*\*: Deep dives\./);
   assert.match(page.body, /\*\*Dawit \(Dave\) Asmro\*\*: Hello! I am Dave\./);

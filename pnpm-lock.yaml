@@ -220,6 +220,9 @@ importers:
       '@lalibela/web-security':
         specifier: workspace:*
         version: link:../../packages/web-security
+      lucide-react:
+        specifier: ^1.84.0
+        version: 1.84.0(@types/react@19.3.3)(react@19.2.8)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.16)(@types/node@22.20.7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

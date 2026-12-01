@@ -11,11 +11,12 @@ export function slugFrom(text) {
   return folded.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 76) || "page";
 }
 
-/** v1's About page in one language as Content texts: the story, the company and its services, and Dave. */
+/** v1's About page in one language as Content texts: the first sentence is the summary (shown under the title), the body
+ * carries on from there with the story, the company and its services, and Dave. */
 export function aboutPage(about) {
   const services = (about.company?.services ?? []).map((s) => `- **${s.title}**: ${s.description}`).join("\n");
   const body = [
-    about.description1, about.description2,
+    about.description2,
     about.company ? `## ${about.company.title}\n\n${about.company.description}` : null,
     services || null,
     about.me ? `## ${about.me.heading}\n\n**${about.me.name}**: ${about.me.description}` : null,

@@ -11,7 +11,7 @@ const localeProxy = createLocaleProxy({ locales: ["en"], nonce: true });
 export async function proxy(request: NextRequest) {
   const outcome = request.nextUrl.pathname.startsWith("/api/session/") ? null : await refreshIfDue(request);
   applyToRequest(request, outcome);
-  const response = localeProxy(request);
+  const response = await localeProxy(request);
   applyToResponse(response, outcome);
   return response;
 }

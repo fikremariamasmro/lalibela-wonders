@@ -10,6 +10,10 @@ import { EnvironmentBadge, SiteFooter, SiteHeader } from "@lalibela/ui";
 import { deploymentBadge, indexable } from "@lalibela/web-security";
 import { appUrl, DEFAULT_LOCALE, publicChrome, isLocale, LOCALE_TAGS, LOCALES, publicUrl, type Locale } from "@lalibela/site-config";
 import { RegisterServiceWorker } from "@/components/register-service-worker";
+import { JsonLd } from "@/components/json-ld";
+import { pages, settings } from "@/lib/data";
+import { organization } from "@/lib/seo";
+import { displayPhone, whatsappHref } from "@/lib/whatsapp";
 
 const APP = "web" as const;
 
@@ -49,15 +53,40 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("chrome");
   const chrome = publicChrome(APP, locale, t);
+  const [settingsResult, pagesResult] = await Promise.all([settings(locale), pages(locale)]);
+  const s = settingsResult.data;
+  const list = pagesResult.data?.items ?? [];
+  const about = list.find((p) => p.key === "about");
+  const home = `/${locale}`;
+  const links = [
+    { href: `${home}/tours`, label: t("tours") },
+    { href: `${home}/destinations`, label: t("destinations") },
+    { href: `${home}/festivals`, label: t("festivals") },
+    ...(about ? [{ href: `${home}/${about.slug}`, label: t("about") }] : []),
+    { href: `${home}/contact`, label: t("contactNav") },
+  ];
+  const whatsapp = whatsappHref(t("whatsappHello"), s?.whatsApp);
+  const footerPages = list.filter((p) => p.placement === "footer" || p.kind === "legal");
+  const columns = [
+    { title: t("explore"), links: links.slice(0, 3).map(({ href, label }) => ({ href, label })) },
+    { title: t("company"), links: [...links.slice(3), ...footerPages.map((p) => ({ href: `${home}/${p.slug}`, label: p.title }))] },
+    { title: t("contact"), links: [
+      { href: whatsapp, label: t("whatsapp") },
+      ...(s?.phone ? [{ href: `tel:${s.phone}`, label: displayPhone(s.phone) }] : []),
+      ...(s?.email ? [{ href: `mailto:${s.email}`, label: s.email }] : []),
+    ] },
+    chrome.footer.columns[2]!,
+  ];
   return (
     <html lang={locale}>
       <body>
         <EnvironmentBadge badge={deploymentBadge()} />
         <NextIntlClientProvider>
-          <SiteHeader brandHref={appUrl(APP, locale)} brandLabel="Lalibela Wonders" links={chrome.links} labels={chrome.labels} languages={chrome.languages} />
+          <SiteHeader brandHref={home} brandLabel="Lalibela Wonders" links={links} labels={{ ...chrome.labels, cta: { href: whatsapp, label: t("plan") } }} languages={chrome.languages} />
           <main id="main">{children}</main>
-          <SiteFooter columns={chrome.footer.columns} note={chrome.footer.note} tagline={chrome.footer.tagline} />
+          <SiteFooter columns={columns} note={chrome.footer.note} tagline={s?.tagline ?? chrome.footer.tagline} />
         </NextIntlClientProvider>
+        <JsonLd data={organization(s, locale)} />
         <RegisterServiceWorker />
       </body>
     </html>
