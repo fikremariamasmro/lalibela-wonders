@@ -161,4 +161,4 @@ public sealed record PublicFestival(
 
 public sealed record PublicDepartureWithTour(PublicLink Tour, PublicDeparture Departure);
 
-public sealed record PublicSitemapEntry(string Type, string Slug, IReadOnlyDictionary<string, string> Alternates, DateTimeOffset UpdatedAtUtc, IReadOnlyList<Guid> ImageIds);
+public sealed record PublicSitemapEntry(string Type, string Slug, IReadOnlyDictionary<string, string> Alternates, DateTimeOffset UpdatedAtUtc, IReadOnlyList<Guid> ImageIds, IReadOnlyList<string> Images);

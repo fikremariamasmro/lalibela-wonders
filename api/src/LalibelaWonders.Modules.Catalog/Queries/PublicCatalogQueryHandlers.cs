@@ -96,6 +96,7 @@ internal sealed class PublicCatalogQueryHandlers(PublicCatalog site)
     {
         if (Locale(locale) is not { } l) return BadLocale();
         var s = await site.LoadAsync(drafts: false, ct);
+        await site.LoadImagesAsync(s, PublicCatalog.SitemapImages(s), ct);
         return ApiResults.Ok(site.Sitemap(s, l));
     }
 

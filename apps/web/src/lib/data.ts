@@ -75,7 +75,7 @@ export const destinations = (locale: Locale) => publicFetch<DestinationCard[]>(`
 export const destination = (locale: Locale, slug: string) => publicFetch<Destination | Moved>(`/api/v1/public/catalog/destinations/${encodeURIComponent(slug)}?locale=${locale}`, ["destinations", "tours"]);
 export const festivals = (locale: Locale) => publicFetch<FestivalCard[]>(`/api/v1/public/catalog/festivals?locale=${locale}`, ["festivals", "departures"]);
 export const festival = (locale: Locale, slug: string) => publicFetch<Festival | Moved>(`/api/v1/public/catalog/festivals/${encodeURIComponent(slug)}?locale=${locale}`, ["festivals", "tours", "departures"]);
-export const catalogSitemap = (locale: Locale) => publicFetch<{ type: string; slug: string; updatedAtUtc: string; alternates: Record<string, string> }[]>(`/api/v1/public/catalog/sitemap?locale=${locale}`, ["sitemap"]);
+export const catalogSitemap = (locale: Locale) => publicFetch<{ type: string; slug: string; updatedAtUtc: string; alternates: Record<string, string>; images?: string[] }[]>(`/api/v1/public/catalog/sitemap?locale=${locale}`, ["sitemap"]);
 
 export const settings = (locale: Locale) => publicFetch<SiteSettings>(`/api/v1/public/content/settings?site=${SITE}&locale=${locale}`, [`settings:${SITE}`]);
 export const pages = (locale: Locale) => publicFetch<{ locale: string; items: PageSummary[] }>(`/api/v1/public/content/pages?site=${SITE}&locale=${locale}`, [`pages:${SITE}`]);

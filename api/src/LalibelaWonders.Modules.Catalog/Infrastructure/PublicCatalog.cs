@@ -269,6 +269,16 @@ internal sealed class PublicCatalog(CatalogStore store, IMediaLookup media)
             .Select(x => (x.Type, x.Record, slug: s.SlugOf(x.Type, x.Record.Id, locale)))
             .Where(x => x.slug is not null)
             .Select(x => new PublicSitemapEntry(x.Type, x.slug!, s.Alternates(x.Type, x.Record), x.Record.UpdatedAtUtc,
-                [.. new[] { x.Record.CoverImageId }.OfType<Guid>().Concat(x.Record.GalleryImageIds)]))];
+                [.. new[] { x.Record.CoverImageId }.OfType<Guid>().Concat(x.Record.GalleryImageIds)],
+                [.. new[] { x.Record.CoverImageId }.OfType<Guid>().Concat(x.Record.GalleryImageIds).Select(id => SitemapUrl(s.Image(id))).OfType<string>().Take(20)]))];
     }
+
+    /// <summary>The cover and gallery of every live record: the images an image sitemap lists.</summary>
+    public static IEnumerable<Guid?> SitemapImages(Snapshot s) =>
+        s.Tours.Values.Cast<ICatalogRecord>().Concat(s.Destinations.Values).Concat(s.Festivals.Values)
+            .SelectMany(r => new[] { r.CoverImageId }.Concat(r.GalleryImageIds.Select(g => (Guid?)g)));
+
+    /// <summary>A large JPEG of the image, the version search engines index best.</summary>
+    private static string? SitemapUrl(MediaImage? image) =>
+        image?.Sources.Where(x => x.Format == "jpeg").OrderBy(x => Math.Abs(x.Width - 1600)).Select(x => x.Url).FirstOrDefault();
 }
