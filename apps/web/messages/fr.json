@@ -6,16 +6,30 @@
     "stories": "Récits",
     "contact": "Contact",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Éthiopie",
-    "language": "Langue"
+    "language": "Langue",
+    "tagline": "Circuits privés, artisanat et histoires de Lalibela, en Éthiopie."
   },
   "meta": {
     "title": "Lalibela Wonders Tours | Guides locaux à Lalibela, Éthiopie",
     "description": "Circuits privés des églises rupestres de Lalibela et du nord de l'Éthiopie avec un guide local agréé."
   },
   "home": {
+    "eyebrow": "Lalibela · Éthiopie",
     "title": "Découvrez les merveilles de Lalibela",
-    "lead": "Parcourez des églises taillées dans la roche avec un guide qui a grandi à leurs côtés.",
+    "highlight": "merveilles",
+    "lead": "Parcourez des églises taillées dans la roche vivante avec un guide qui a grandi à leurs côtés.",
     "cta": "Voir la boutique",
-    "secondary": "Lire nos récits"
+    "secondary": "Lire nos histoires",
+    "featuresTitle": "Notre nouveau site de circuits arrive bientôt",
+    "featuresLead": "Itinéraires, dates des fêtes et prix de chaque circuit, en français, anglais et allemand. D'ici là, la boutique et nos histoires sont un bon point de départ.",
+    "f1Title": "Les églises rupestres",
+    "f1Text": "Onze églises taillées dans la roche au XIIe siècle, toujours au cœur de la prière quotidienne.",
+    "f2Title": "Les fêtes",
+    "f2Text": "Timket, Genna et Meskel, aux dates calculées chaque année selon le calendrier éthiopien.",
+    "f3Title": "Des guides locaux",
+    "f3Text": "Petits groupes et circuits privés avec des guides agréés nés à Lalibela.",
+    "stripTitle": "Fait main à Lalibela",
+    "stripText": "Croix, icônes et textiles des artisans avec qui nous travaillons.",
+    "stripCta": "Voir la boutique"
   }
 }

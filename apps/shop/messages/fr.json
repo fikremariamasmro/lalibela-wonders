@@ -6,16 +6,27 @@
     "stories": "Récits",
     "contact": "Contact",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Éthiopie",
-    "language": "Langue"
+    "language": "Langue",
+    "tagline": "Circuits privés, artisanat et histoires de Lalibela, en Éthiopie."
   },
   "meta": {
     "title": "Boutique Lalibela Wonders | Croix, icônes et textiles éthiopiens faits main",
     "description": "Croix de main, icônes peintes, netela et gabi réalisés par des artisans de Lalibela, livrés dans le monde entier."
   },
   "home": {
+    "eyebrow": "Bientôt",
     "title": "Fait main à Lalibela",
-    "lead": "Notre boutique ouvre bientôt : croix, icônes et textiles des artisans avec qui nous travaillons.",
-    "cta": "Nos circuits",
-    "secondary": "Lire nos récits"
+    "highlight": "Lalibela",
+    "lead": "Notre boutique ouvre bientôt : croix, icônes et textiles des artisans avec qui nous travaillons, livrés dans le monde entier.",
+    "cta": "Découvrir nos circuits",
+    "secondary": "Lire nos histoires",
+    "featuresTitle": "Ce que vous y trouverez",
+    "featuresLead": "Chaque pièce est neuve, faite main et porte le nom de la personne qui l'a réalisée.",
+    "f1Title": "Croix de main",
+    "f1Text": "Croix en laiton et en bois aux motifs traditionnels de Lalibela.",
+    "f2Title": "Icônes",
+    "f2Text": "Peintures dans le style des fresques des églises, sur bois et peau de chèvre.",
+    "f3Title": "Textiles",
+    "f3Text": "Netela et gabi tissés à la main par les tisserands de Lalibela."
   }
 }

@@ -6,16 +6,27 @@
     "stories": "Stories",
     "contact": "Contact",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Ethiopia",
-    "language": "Language"
+    "language": "Language",
+    "tagline": "Private tours, handmade crafts and stories from Lalibela, Ethiopia."
   },
   "meta": {
     "title": "Lalibela Wonders Stories | Lalibela history, festivals and travel guides",
     "description": "Stories, films and guides about Lalibela's churches, its festivals and travelling in northern Ethiopia."
   },
   "home": {
+    "eyebrow": "Stories",
     "title": "Stories from Lalibela",
+    "highlight": "Lalibela",
     "lead": "Films, guides and the history behind the churches, told by the people who live here.",
     "cta": "Explore our tours",
-    "secondary": "Visit the shop"
+    "secondary": "Visit the shop",
+    "featuresTitle": "Coming soon",
+    "featuresLead": "A place to get to know Lalibela before you arrive, and to remember it after.",
+    "f1Title": "Films",
+    "f1Text": "Festivals, priests and pilgrims, filmed by our own team.",
+    "f2Title": "Guides",
+    "f2Text": "What to know before you travel: seasons, clothing, customs and how to get here.",
+    "f3Title": "Photographs",
+    "f3Text": "The churches, the mountains and the people, season by season."
   }
 }

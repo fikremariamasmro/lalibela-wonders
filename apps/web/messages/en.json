@@ -6,16 +6,30 @@
     "stories": "Stories",
     "contact": "Contact",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Ethiopia",
-    "language": "Language"
+    "language": "Language",
+    "tagline": "Private tours, handmade crafts and stories from Lalibela, Ethiopia."
   },
   "meta": {
     "title": "Lalibela Wonders Tours | Local guides in Lalibela, Ethiopia",
     "description": "Private tours of Lalibela's rock-hewn churches and northern Ethiopia with a licensed local guide."
   },
   "home": {
+    "eyebrow": "Lalibela · Ethiopia",
     "title": "Discover the wonders of Lalibela",
+    "highlight": "wonders",
     "lead": "Walk through churches carved from living rock with a guide who grew up beside them.",
-    "cta": "Browse the shop",
-    "secondary": "Read our stories"
+    "cta": "Visit the shop",
+    "secondary": "Read our stories",
+    "featuresTitle": "Our new tours site is on its way",
+    "featuresLead": "Itineraries, festival dates and prices for every tour, in English, German and French. Until then, the shop and our stories are a good place to start.",
+    "f1Title": "The rock-hewn churches",
+    "f1Text": "Eleven churches carved from a single rock in the 12th century, still at the heart of daily prayer.",
+    "f2Title": "Festivals",
+    "f2Text": "Timket, Genna and Meskel, with dates worked out from the Ethiopian calendar each year.",
+    "f3Title": "Local guides",
+    "f3Text": "Small groups and private tours with licensed guides who were born in Lalibela.",
+    "stripTitle": "Handmade in Lalibela",
+    "stripText": "Crosses, icons and textiles from the makers we work with.",
+    "stripCta": "Visit the shop"
   }
 }

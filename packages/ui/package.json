@@ -10,7 +10,8 @@
     "./tokens.css": "./src/brand/tokens.css",
     "./admin.css": "./src/styles/admin.css",
     "./shadcn-base.css": "./src/styles/shadcn-base.css",
-    "./assets/*": "./assets/*"
+    "./assets/*": "./assets/*",
+    "./public.css": "./src/styles/public.css"
   },
   "scripts": {
     "lint": "tsc --noEmit -p tsconfig.json",

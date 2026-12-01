@@ -1,19 +1,22 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { HomePlaceholder } from "@lalibela/ui";
 import { appUrl, type Locale } from "@lalibela/site-config";
 
-/** Placeholder home until the shop app's real pages land (implementation plan, Phase 1). */
+/** Placeholder home until this app's real pages land (implementation plan): the brand, what is coming, and the way to the other sites. */
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  return (
-    <section className="lw-hero">
-      <h1>{t("title")}</h1>
-      <p>{t("lead")}</p>
-      <p className="lw-actions">
-        <a className="lw-button" href={appUrl("web", locale as Locale)}>{t("cta")}</a>
-        <a className="lw-button lw-button-quiet" href={appUrl("media", locale as Locale)}>{t("secondary")}</a>
-      </p>
-    </section>
-  );
+  const l = locale as Locale;
+  return <HomePlaceholder home={{
+    eyebrow: t("eyebrow"), title: t("title"), highlight: t("highlight"), lead: t("lead"),
+    primary: { href: appUrl("web", l), label: t("cta") },
+    secondary: { href: appUrl("media", l), label: t("secondary") },
+    featuresTitle: t("featuresTitle"), featuresLead: t("featuresLead"),
+    features: [
+      { icon: "cross", title: t("f1Title"), text: t("f1Text") },
+      { icon: "hand", title: t("f2Title"), text: t("f2Text") },
+      { icon: "textile", title: t("f3Title"), text: t("f3Text") },
+    ],
+  }} />;
 }

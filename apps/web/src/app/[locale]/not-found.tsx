@@ -2,7 +2,14 @@
 export default function NotFound() {
   return (
     <section className="lw-hero">
-      <h1>404</h1>
+      <div className="lw-container lw-hero-inner" style={{ gridTemplateColumns: "1fr" }}>
+        <div>
+          <span className="lw-hero-eyebrow">404</span>
+          <h1>Page not found</h1>
+          <p className="lw-hero-lead">Seite nicht gefunden · Page introuvable</p>
+          <div className="lw-hero-actions"><a className="lw-cta lw-cta-gold" href="/">Lalibela Wonders</a></div>
+        </div>
+      </div>
     </section>
   );
 }

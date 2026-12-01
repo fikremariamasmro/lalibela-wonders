@@ -60,7 +60,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <NextIntlClientProvider>
           <SiteHeader brandHref={appUrl(APP, locale)} brandLabel="Lalibela Wonders" links={links} skipLabel={t("skip")} />
           <main id="main">{children}</main>
-          <SiteFooter links={links} note={t("footerNote")} />
+          <SiteFooter links={links} note={t("footerNote")} tagline={t("tagline")} />
         </NextIntlClientProvider>
         <RegisterServiceWorker />
       </body>

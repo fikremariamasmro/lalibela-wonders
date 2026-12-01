@@ -6,16 +6,27 @@
     "stories": "Geschichten",
     "contact": "Kontakt",
     "footerNote": "Lalibela Wonders Tours · Lalibela, Amhara, Äthiopien",
-    "language": "Sprache"
+    "language": "Sprache",
+    "tagline": "Private Touren, Handwerk und Geschichten aus Lalibela, Äthiopien."
   },
   "meta": {
     "title": "Lalibela Wonders Shop | Handgemachte äthiopische Kreuze, Ikonen und Textilien",
     "description": "Handkreuze, Ikonenmalerei, Netela und Gabi von Kunsthandwerkern aus Lalibela, weltweiter Versand."
   },
   "home": {
+    "eyebrow": "Demnächst",
     "title": "Handgemacht in Lalibela",
-    "lead": "Unser Shop öffnet bald: Kreuze, Ikonen und Textilien von den Handwerkern, mit denen wir arbeiten.",
-    "cta": "Unsere Reisen",
-    "secondary": "Unsere Geschichten"
+    "highlight": "Lalibela",
+    "lead": "Unser Shop öffnet bald: Kreuze, Ikonen und Textilien von den Handwerkern, mit denen wir arbeiten, mit weltweitem Versand.",
+    "cta": "Unsere Touren",
+    "secondary": "Unsere Geschichten",
+    "featuresTitle": "Was Sie finden werden",
+    "featuresLead": "Jedes Stück ist neu, handgemacht und trägt den Namen der Person, die es gefertigt hat.",
+    "f1Title": "Handkreuze",
+    "f1Text": "Kreuze aus Messing und Holz in den traditionellen Mustern Lalibelas.",
+    "f2Title": "Ikonen",
+    "f2Text": "Malereien im Stil der Kirchenfresken, auf Holz und Ziegenleder.",
+    "f3Title": "Textilien",
+    "f3Text": "Handgewebte Netela und Gabi von den Webern Lalibelas."
   }
 }

@@ -1,0 +1,79 @@
+/* The public sites' shared chrome and placeholder home (web, shop, media), from the brand tokens.
+   Warm, photography-led and light (docs/standards/ui-design-system.md). Import after tailwindcss and tokens.css. */
+
+@theme inline {
+  --font-display: var(--lw-font-heading);
+  --font-sans: var(--lw-font-body);
+}
+
+html { font-size: var(--lw-text-base); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--lw-font-body); color: var(--lw-ink); background: var(--lw-canvas); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--lw-font-heading); color: var(--lw-primary-strong); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lw-accent); outline-offset: 2px; }
+.lw-skip { position: absolute; left: -9999px; z-index: 60; }
+.lw-skip:focus { left: 1rem; top: 1rem; background: var(--lw-surface); padding: 0.5rem 1rem; border-radius: 8px; }
+.lw-container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+
+/* Header: sticky, white, the logo and the three sites. */
+.lw-site-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--lw-surface) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--lw-border); }
+.lw-site-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; }
+.lw-site-brand { display: inline-flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.lw-site-brand-name { font-family: var(--lw-font-heading); font-weight: 700; font-size: 1.25rem; color: var(--lw-primary); line-height: 1.1; }
+.lw-site-brand-name span { color: var(--lw-accent); }
+.lw-site-nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+.lw-site-nav a { display: inline-flex; align-items: center; min-height: var(--lw-touch); padding: 0 1rem; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 0.95rem; color: var(--lw-ink-muted); transition: background 150ms, color 150ms; }
+.lw-site-nav a:hover { background: var(--lw-secondary-soft); color: var(--lw-primary); }
+.lw-site-nav a[aria-current="page"] { background: var(--lw-primary); color: #fff; }
+@media (max-width: 560px) { .lw-site-brand-name { display: none; } .lw-site-nav a { padding: 0 0.75rem; } }
+
+/* Hero: deep brown with the sun's gold and the flag's red, the roundel beside the words. */
+.lw-hero {
+  position: relative; overflow: hidden; color: #fff;
+  background: radial-gradient(70% 90% at 100% 0%, rgba(224,161,6,0.28), transparent 60%),
+              radial-gradient(60% 70% at 0% 100%, rgba(214,40,40,0.20), transparent 60%),
+              linear-gradient(160deg, #3b2a1c 0%, #241811 100%);
+}
+.lw-hero-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: clamp(2rem, 5vw, 4rem); padding-block: clamp(3.5rem, 9vw, 7rem); }
+.lw-hero-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lw-secondary); }
+.lw-hero h1 { margin: 1.25rem 0 1rem; font-size: clamp(2.4rem, 6vw, 4.25rem); line-height: 1.05; color: #fff; letter-spacing: -0.01em; text-wrap: balance; }
+.lw-hero h1 em { font-style: normal; color: var(--lw-accent); }
+.lw-hero-lead { margin: 0; max-width: 36rem; font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.65; color: #eadfce; }
+.lw-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+.lw-hero-art { position: relative; justify-self: center; width: min(380px, 80%); aspect-ratio: 1; }
+.lw-hero-art::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(circle, rgba(224,161,6,0.35), transparent 65%); }
+.lw-hero-art img { position: relative; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
+@media (max-width: 820px) { .lw-hero-inner { grid-template-columns: 1fr; } .lw-hero-art { order: -1; width: 180px; } }
+
+.lw-cta { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0 1.6rem; border-radius: 999px; font-weight: 700; text-decoration: none; transition: transform 150ms, box-shadow 150ms, background 150ms; }
+.lw-cta:hover { transform: translateY(-1px); }
+.lw-cta-gold { background: var(--lw-accent); color: var(--lw-ink); box-shadow: 0 8px 24px rgba(224,161,6,0.35); }
+.lw-cta-outline { border: 1.5px solid rgba(255,255,255,0.5); color: #fff; }
+.lw-cta-outline:hover { background: rgba(255,255,255,0.08); }
+.lw-cta-brown { background: var(--lw-primary); color: #fff; }
+
+/* What's coming: three cards on sand. */
+.lw-band { padding: clamp(3.5rem, 8vw, 6rem) 0; }
+.lw-band-sand { background: var(--lw-secondary-soft); }
+.lw-band-head { max-width: 40rem; margin-bottom: 2.5rem; }
+.lw-band-head h2 { margin: 0 0 0.75rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+.lw-band-head p { margin: 0; font-size: 1.05rem; line-height: 1.65; color: var(--lw-ink-muted); }
+.lw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.lw-card-feature { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.75rem; border-radius: var(--lw-radius); background: var(--lw-surface); border: 1px solid var(--lw-border); box-shadow: var(--lw-shadow); }
+.lw-card-feature h3 { margin: 0; font-size: 1.3rem; }
+.lw-card-feature p { margin: 0; line-height: 1.6; color: var(--lw-ink-muted); }
+.lw-card-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--lw-secondary-soft); color: var(--lw-primary); }
+
+.lw-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(2rem, 5vw, 3rem); border-radius: var(--lw-radius-lg); background: var(--lw-primary); color: #fff; }
+.lw-strip h2 { margin: 0 0 0.5rem; color: #fff; font-size: clamp(1.5rem, 3vw, 2rem); }
+.lw-strip p { margin: 0; color: #eadfce; max-width: 36rem; line-height: 1.6; }
+
+/* Footer: deep brown, the brand and the three sites. */
+.lw-site-footer { background: #241811; color: #d9cbb8; padding: 3.5rem 0 2rem; }
+.lw-site-footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.lw-site-footer .lw-site-brand-name { color: #fff; display: block; }
+.lw-site-footer p { margin: 0.75rem 0 0; max-width: 26rem; line-height: 1.6; font-size: 0.95rem; }
+.lw-site-footer ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+.lw-site-footer a { display: inline-flex; align-items: center; min-height: var(--lw-touch); text-decoration: none; font-weight: 600; color: #fff; }
+.lw-site-footer a:hover { color: var(--lw-accent); }
+.lw-site-footer-bottom { padding-top: 1.5rem; font-size: 0.85rem; opacity: 0.7; }
