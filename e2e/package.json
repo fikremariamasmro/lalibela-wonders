@@ -1,0 +1,12 @@
+{
+  "name": "@lalibela/e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests of the running stack (docker compose up): the booking flow end to end.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

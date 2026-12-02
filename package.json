@@ -12,7 +12,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --filter \"./packages/*\" test",
     "check:messages": "node scripts/check-messages.mjs",
-    "audit:security": "bash scripts/security-audit.sh"
+    "audit:security": "bash scripts/security-audit.sh",
+    "e2e": "pnpm --filter @lalibela/e2e test"
   },
   "engines": {
     "node": ">=22"

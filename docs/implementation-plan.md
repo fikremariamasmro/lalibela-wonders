@@ -141,7 +141,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 
 ### 1.6 Content and launch — weeks 10–12
 - [ ] 10 full tour pages and 6 destination guides with prices; 3 guide pages (days needed, how to get there, best time)
-- [ ] Playwright: enquiry → quote → record deposit → confirmed; axe on every page type; Lighthouse CI thresholds met
+- [ ] Playwright: enquiry → quote → record deposit → confirmed; axe on every page type; Lighthouse CI thresholds met (2026-12-02: the booking flow test in `e2e/` passes against the local stack; axe and Lighthouse to come)
 - [ ] Load test of tour pages and enquiry; test-environment sign-off by Dave
 - [ ] Production hosts on BranaPay's production server; DNS cut-over from the v1 site; 301s verified; sitemaps submitted; IndexNow ping
 - [ ] Archive the v1 `website` repo

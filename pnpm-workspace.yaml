@@ -4,6 +4,7 @@ packages:
   - "scripts/import-resources"
   - "scripts/import-content"
   - "scripts/import-catalog"
+  - "e2e"
 
 # Pre-approved to run their install scripts (native binaries Next.js genuinely needs); without this
 # a non-interactive install (Docker, CI) fails rather than prompting.

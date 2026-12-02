@@ -27,3 +27,19 @@ A change is done only when it is merged, deployed to staging, checked by a perso
 - **Content:** prices and dates confirmed by Dave.
 - **Docs:** module docs and `changelog.md` updated; ADR added or revised if a system-wide decision changed.
 - **Release:** release notes written; migration tested on a copy of production data; rollback stated.
+
+## Browser tests
+`e2e/` holds Playwright tests that drive a running stack the way people do. `tests/booking-flow.spec.ts` sends an
+enquiry from a German tour page (with a validation round and the searchable country list), then signs in to the admin,
+makes sure payment instructions exist, sends a quote, records the deposit, waits for the worker to move the booking to
+"Deposit paid" and confirms it.
+
+```bash
+docker compose up -d --build          # the stack under test
+E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… pnpm e2e
+```
+
+`E2E_WEB_URL` and `E2E_ADMIN_URL` point it at another environment (the test server before a release); without an
+admin account the test is skipped. Playwright is pinned to the version whose browsers the machines already have.
+A report lands in `e2e/report/` (not committed). CI runs it once the test environment has an e2e account; until
+then it is run before each release.
