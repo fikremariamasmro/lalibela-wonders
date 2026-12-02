@@ -58,7 +58,10 @@ internal sealed class RemindersJob(BookingStore store, BookingNotifier notify, I
         foreach (var b in await db.Bookings.Where(b => b.Status == BookingStatus.Completed && b.EndDate != null && b.EndDate <= reviewDay && b.ReviewRequestedAtUtc == null
             && b.EndDate >= reviewDay.AddDays(-14)).Take(BatchSize).ToListAsync(ct))
         {
-            notify.Traveller(b, BookingsNotifications.ReviewRequest, new() { ["tour"] = BookingNotifier.TourText(b, b.Locale) });
+            var (token, hash) = ReviewTokens.New();
+            b.ReviewTokenHash = hash;
+            b.ReviewTokenExpiresAtUtc = store.Now.Add(ReviewTokens.Lifetime);
+            notify.Traveller(b, BookingsNotifications.ReviewRequest, new() { ["tour"] = BookingNotifier.TourText(b, b.Locale), ["review"] = notify.ReviewLink(b.Locale, token) });
             b.ReviewRequestedAtUtc = store.Now;
             handled++;
         }

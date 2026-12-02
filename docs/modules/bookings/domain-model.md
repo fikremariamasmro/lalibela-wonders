@@ -37,6 +37,20 @@ ids, at most 12; none means "suggest a route"), the length in days (1–60; the 
 the budget per person without international flights (`under_1500`, `1500_3000`, `3000_5000`, `over_5000` US$) and
 where they like to stay (`simple`, `comfort`, `boutique`). Staff see them on the booking's Overview and quote from them.
 
+## Reviews
+A `Review` is a traveller's word on their trip: rating 1–5, the text (≤ 2,000 characters), an optional title, the name
+shown (as the traveller wrote it, e.g. "Anna S.") and their country, the language, the tour, and its `source`:
+`guest` (written through the link in the review email, tied to the booking) or `imported` (added by staff from
+Tripadvisor, Google, an email or v1, with a note on where it came from). Status: `pending` → `published` or `hidden`;
+staff can move it between published and hidden. Only published reviews show on the site.
+
+- The review email (two days after a completed trip) carries a personal link valid for 90 days: one review per
+  booking. Only a hash of the link's token is stored.
+- Nothing is published automatically, and imported reviews need a source note, so no review appears that a real
+  traveller didn't write.
+- The site shows a tour's reviews on its page and the latest on the home page, with the average and count. No
+  review markup (stars) is sent to search engines: reviews of a business on its own site don't qualify.
+
 ## Invariants
 - A booking's reference is unique and never changes. Status changes only along the table above, each with a history row.
 - A quote, once sent, isn't changed: a new quote replaces it.

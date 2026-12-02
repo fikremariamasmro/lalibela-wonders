@@ -25,3 +25,14 @@ the [API standard](../../standards/api-standard.md).
 | POST | `/bookings/{id}/decline` | `bookings.manage` | `{ version, reason }` |
 | POST | `/bookings/{id}/complete` | `bookings.manage` | after the end date |
 | PUT | `/bookings/{id}/travellers` | `bookings.manage` | Replace the travellers: `{ version, travellers: [...] }` |
+
+## Reviews
+
+| Method | Path | Permission | What |
+|---|---|---|---|
+| GET | `/public/bookings/reviews?tour={slug}&locale=&limit=` | public | Published reviews (newest first) with `{ count, average }` |
+| GET | `/public/bookings/reviews/link/{token}` | public | The trip a review link is for, or 404 / 410 (used or expired) |
+| POST | `/public/bookings/reviews` | public, rate limited | `{ token, rating, title?, text, displayName, country?, consent }` → pending |
+| GET | `/bookings/reviews?status=&search=&page=&pageSize=` | `bookings.view` | Reviews for moderation |
+| POST | `/bookings/reviews` | `bookings.manage` | Add one from elsewhere: `{ tourId?, rating, title?, text, displayName, country?, locale, sourceNote }` |
+| PUT | `/bookings/reviews/{id}` | `bookings.manage` | `{ version, status, displayName, title?, text }` (publish, hide, correct a typo) |

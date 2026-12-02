@@ -59,11 +59,14 @@ internal sealed class BookingEvents : INotificationCatalog
         }),
         new(BookingsNotifications.TripTomorrow, "A trip starts tomorrow", new Dictionary<string, bool> { [NotificationChannels.InApp] = true, [NotificationChannels.Push] = true }, ["reference", "name", "tour", "party", "link"],
             new Dictionary<string, NotificationTexts> { ["en"] = new("Trip tomorrow: {{reference}}", "Trip tomorrow: {{tour}}", "{{name}} starts {{tour}} tomorrow, {{party}}.", "Open the booking") }, LinkField: "link"),
-        new(BookingsNotifications.ReviewRequest, "Asking the traveller for a review", Email, ["name", "tour", "whatsapp"], new Dictionary<string, NotificationTexts>
+        new(BookingsNotifications.ReviewRequest, "Asking the traveller for a review, with their personal review link", Email, ["name", "tour", "review", "whatsapp"], new Dictionary<string, NotificationTexts>
         {
-            ["en"] = new("How was your trip?", "How was your trip?", "Hello {{name}},\n\nWe hope you enjoyed {{tour}} as much as we enjoyed showing you around. Would you tell others about it? A few words on Tripadvisor or Google help travellers like you find us.\n\nThank you, and we'd love to welcome you back. WhatsApp: {{whatsapp}}"),
-            ["de"] = new("Wie war Ihre Reise?", "Wie war Ihre Reise?", "Hallo {{name}},\n\nwir hoffen, {{tour}} hat Ihnen so gut gefallen wie uns die Zeit mit Ihnen. Würden Sie anderen davon erzählen? Ein paar Worte auf Tripadvisor oder Google helfen Reisenden wie Ihnen, uns zu finden.\n\nVielen Dank, wir freuen uns auf ein Wiedersehen. WhatsApp: {{whatsapp}}"),
-            ["fr"] = new("Comment s'est passé votre voyage ?", "Comment s'est passé votre voyage ?", "Bonjour {{name}},\n\nnous espérons que {{tour}} vous a plu autant qu'à nous de vous faire découvrir l'Éthiopie. Voudriez-vous en parler ? Quelques mots sur Tripadvisor ou Google aident d'autres voyageurs à nous trouver.\n\nMerci, et au plaisir de vous revoir. WhatsApp : {{whatsapp}}"),
-        }),
+            ["en"] = new("How was your trip?", "How was your trip?", "Hello {{name}},\n\nWe hope you enjoyed {{tour}} as much as we enjoyed showing you around. Would you tell others about it? It takes two minutes, and it helps travellers like you find us: {{review}}\n\nIf you also have a moment for Tripadvisor or Google, that helps too.\n\nThank you, and we'd love to welcome you back. WhatsApp: {{whatsapp}}", "Write a review"),
+            ["de"] = new("Wie war Ihre Reise?", "Wie war Ihre Reise?", "Hallo {{name}},\n\nwir hoffen, {{tour}} hat Ihnen so gut gefallen wie uns die Zeit mit Ihnen. Würden Sie anderen davon erzählen? Es dauert zwei Minuten und hilft Reisenden wie Ihnen, uns zu finden: {{review}}\n\nWenn Sie auch auf Tripadvisor oder Google ein paar Worte schreiben, hilft das ebenfalls.\n\nVielen Dank, wir freuen uns auf ein Wiedersehen. WhatsApp: {{whatsapp}}", "Bewertung schreiben"),
+            ["fr"] = new("Comment s'est passé votre voyage ?", "Comment s'est passé votre voyage ?", "Bonjour {{name}},\n\nnous espérons que {{tour}} vous a plu autant qu'à nous de vous faire découvrir l'Éthiopie. Voudriez-vous en parler ? Cela prend deux minutes et aide d'autres voyageurs à nous trouver : {{review}}\n\nSi vous avez aussi un moment pour Tripadvisor ou Google, cela nous aide également.\n\nMerci, et au plaisir de vous revoir. WhatsApp : {{whatsapp}}", "Écrire un avis"),
+        }, Sensitive: true, LinkField: "review"),
+        new(BookingsNotifications.ReviewReceived, "A traveller wrote a review", Staff(push: true), ["name", "rating", "tour", "link"],
+            new Dictionary<string, NotificationTexts> { ["en"] = new("New review from {{name}} ({{rating}}/5)", "New review: {{rating}}/5",
+                "{{name}} reviewed {{tour}}: {{rating}} out of 5.\n\nRead it and publish or hide it.", "Open reviews") }, LinkField: "link"),
     ];
 }

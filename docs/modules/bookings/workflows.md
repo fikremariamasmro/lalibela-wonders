@@ -32,6 +32,15 @@
 - Start tomorrow: in-app to staff.
 - Ended yesterday: `completed`; two days later a review request email.
 
+## Reviews
+1. Two days after a trip ends the traveller gets `bookings.review_request` in their language, with a personal link to
+   `/{lang}/review/{token}` and, as before, a word about Tripadvisor and Google.
+2. The review page shows their trip and asks for stars, a few words, the name to show and consent to publish. Sent
+   once; the link then says thank you.
+3. Staff get `bookings.review_received` and open Tours & Travel › Reviews: read it, then Publish or Hide. Staff can
+   also add a review from elsewhere (with its source), and the v1 testimonials arrive as pending for Dave to check.
+4. Publishing or hiding revalidates the sites' `reviews` tag.
+
 ## Notifications raised
 
 | Event | To | Channels |

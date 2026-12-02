@@ -14,4 +14,5 @@ public sealed class BookingsDbContext(DbContextOptions<BookingsDbContext> option
     public DbSet<Traveller> Travellers => Set<Traveller>();
     public DbSet<StatusChange> StatusChanges => Set<StatusChange>();
     public DbSet<ReferenceCounter> ReferenceCounters => Set<ReferenceCounter>();
+    public DbSet<Review> Reviews => Set<Review>();
 }

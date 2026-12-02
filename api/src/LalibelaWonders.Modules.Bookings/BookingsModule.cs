@@ -36,13 +36,23 @@ public sealed class BookingsModule : IModule
         services.AddScoped<EnquiryCommandHandlers>();
         services.AddScoped<BookingCommandHandlers>();
         services.AddScoped<BookingQueryHandlers>();
+        services.AddScoped<ReviewCommandHandlers>();
+        services.AddScoped<ReviewQueryHandlers>();
         services.AddScoped<IOutboxHandler, PaymentRecordedHandler>();
+        services.AddScoped<IOutboxHandler, ReviewsRevalidation>();
         services.AddScoped<IRecurringJob, RemindersJob>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/v1/public/bookings/enquiries", (EnquiryRequest body, EnquiryCommandHandlers h, CancellationToken ct) => h.SubmitAsync(body, ct))
+            .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicWrite);
+
+        app.MapGet("/api/v1/public/bookings/reviews", (string? tour, string? locale, int? limit, ReviewQueryHandlers h, CancellationToken ct) => h.PublicListAsync(tour, locale, limit, ct))
+            .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicRead);
+        app.MapGet("/api/v1/public/bookings/reviews/link/{token}", (string token, ReviewQueryHandlers h, CancellationToken ct) => h.LinkAsync(token, ct))
+            .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicRead);
+        app.MapPost("/api/v1/public/bookings/reviews", (SubmitReviewRequest body, ReviewCommandHandlers h, CancellationToken ct) => h.SubmitAsync(body, ct))
             .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicWrite);
 
         var g = app.MapGroup("/api/v1/bookings").WithTags("Bookings").RequireAuthorization();
@@ -59,6 +69,10 @@ public sealed class BookingsModule : IModule
         g.MapPost("/bookings/{id:guid}/cancel", (Guid id, ReasonRequest body, HttpContext http, BookingCommandHandlers h, CancellationToken ct) => h.CancelAsync(CallerOf(http), id, body, ct));
         g.MapPost("/bookings/{id:guid}/decline", (Guid id, ReasonRequest body, HttpContext http, BookingCommandHandlers h, CancellationToken ct) => h.DeclineAsync(CallerOf(http), id, body, ct));
         g.MapPost("/bookings/{id:guid}/complete", (Guid id, VersionRequest body, HttpContext http, BookingCommandHandlers h, CancellationToken ct) => h.CompleteAsync(CallerOf(http), id, body, ct));
+        g.MapGet("/reviews", (string? status, string? search, int? page, int? pageSize, HttpContext http, ReviewQueryHandlers h, CancellationToken ct) =>
+            h.ListAsync(CallerOf(http), status, search, page, pageSize, ct));
+        g.MapPost("/reviews", (AddReviewRequest body, HttpContext http, ReviewCommandHandlers h, CancellationToken ct) => h.AddAsync(CallerOf(http), body, ct));
+        g.MapPut("/reviews/{id:guid}", (Guid id, ModerateReviewRequest body, HttpContext http, ReviewCommandHandlers h, CancellationToken ct) => h.ModerateAsync(CallerOf(http), id, body, ct));
         g.MapPut("/bookings/{id:guid}/travellers", (Guid id, TravellersRequest body, HttpContext http, BookingCommandHandlers h, CancellationToken ct) => h.SaveTravellersAsync(CallerOf(http), id, body, ct));
     }
 

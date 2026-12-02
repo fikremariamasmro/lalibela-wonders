@@ -26,6 +26,8 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(x => x.Message).HasMaxLength(2000);
         builder.Property(x => x.CancelReason).HasMaxLength(300);
         builder.Property(x => x.Version).IsRowVersion();
+        builder.Property(x => x.ReviewTokenHash).HasMaxLength(64);
+        builder.HasIndex(x => x.ReviewTokenHash).IsUnique().HasFilter("review_token_hash IS NOT NULL");
         builder.Ignore(x => x.Party);
         builder.HasIndex(x => new { x.Status, x.CreatedAtUtc });
         builder.HasIndex(x => x.StartDate);
@@ -91,5 +93,28 @@ internal sealed class ReferenceCounterConfiguration : IEntityTypeConfiguration<R
         builder.ToTable("reference_counters", BookingsDbContext.Schema);
         builder.HasKey(x => x.Month);
         builder.Property(x => x.Month).HasMaxLength(4);
+    }
+}
+
+internal sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
+{
+    public void Configure(EntityTypeBuilder<Review> builder)
+    {
+        builder.ToTable("reviews", BookingsDbContext.Schema);
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.TourTitle).HasMaxLength(200);
+        builder.Property(x => x.DisplayName).HasMaxLength(80).IsRequired();
+        builder.Property(x => x.Country).HasMaxLength(2);
+        builder.Property(x => x.Locale).HasMaxLength(5).IsRequired();
+        builder.Property(x => x.Title).HasMaxLength(120);
+        builder.Property(x => x.Text).HasMaxLength(2000).IsRequired();
+        builder.Property(x => x.Status).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.Source).HasMaxLength(20).IsRequired();
+        builder.Property(x => x.SourceNote).HasMaxLength(200);
+        builder.Property(x => x.Version).IsRowVersion();
+        builder.HasIndex(x => x.BookingId).IsUnique().HasFilter("booking_id IS NOT NULL");
+        builder.HasIndex(x => new { x.Status, x.PublishedAtUtc });
+        builder.HasIndex(x => new { x.TourId, x.Status });
+        builder.ToTable(t => t.HasCheckConstraint("ck_reviews_rating", "rating BETWEEN 1 AND 5"));
     }
 }

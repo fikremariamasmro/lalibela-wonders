@@ -45,6 +45,9 @@ internal sealed class BookingNotifier(BookingStore store, IDataProtectionProvide
             : locale switch { "de" => "Ihre Reise nach Äthiopien", "fr" => "votre voyage en Éthiopie", _ => "your trip to Ethiopia" });
 
     public string WhatsApp => configuration["Business:WhatsApp"] ?? "+251 92 196 3678";
+    /// <summary>The traveller's personal review page on the tours site.</summary>
+    public string ReviewLink(string locale, string token) => $"{configuration["Web:PublicUrl"]?.TrimEnd('/')}/{locale}/review/{token}";
+    public string AdminReviews => $"{configuration["Admin:PublicUrl"]?.TrimEnd('/')}/en/travel/reviews";
     public string AdminLink(Booking b, string? tab = null) => $"{configuration["Admin:PublicUrl"]?.TrimEnd('/')}/en/travel/bookings/{b.Id}{(tab is null ? "" : $"?tab={tab}")}";
 
     public void Traveller(Booking b, string eventCode, Dictionary<string, string> fields)

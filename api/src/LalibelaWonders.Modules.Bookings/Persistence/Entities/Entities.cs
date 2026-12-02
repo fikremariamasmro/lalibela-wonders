@@ -35,6 +35,9 @@ public sealed class Booking
     public DateTimeOffset? ConsentAtUtc { get; set; }
     public DateOnly? BalanceRemindedOn { get; set; }
     public DateTimeOffset? ReviewRequestedAtUtc { get; set; }
+    /// <summary>SHA-256 of the token in the review email's link; the link works until it expires or is used.</summary>
+    public string? ReviewTokenHash { get; set; }
+    public DateTimeOffset? ReviewTokenExpiresAtUtc { get; set; }
     public DateOnly? TomorrowNotifiedOn { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
@@ -105,4 +108,27 @@ public sealed class ReferenceCounter
 {
     public string Month { get; set; } = string.Empty;
     public int Last { get; set; }
+}
+
+/// <summary>A traveller's word on their trip (docs/modules/bookings/domain-model.md#reviews).</summary>
+public sealed class Review
+{
+    public Guid Id { get; set; }
+    public Guid? BookingId { get; set; }
+    public Guid? TourId { get; set; }
+    public string? TourTitle { get; set; }
+    public string DisplayName { get; set; } = string.Empty;
+    public string? Country { get; set; }
+    public string Locale { get; set; } = "en";
+    public int Rating { get; set; }
+    public string? Title { get; set; }
+    public string Text { get; set; } = string.Empty;
+    public string Status { get; set; } = ReviewStatus.Pending;
+    public string Source { get; set; } = ReviewSources.Guest;
+    public string? SourceNote { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+    public DateTimeOffset? PublishedAtUtc { get; set; }
+    public Guid? ModeratedBy { get; set; }
+    public uint Version { get; set; }
 }

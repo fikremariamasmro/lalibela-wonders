@@ -43,3 +43,18 @@ public sealed record BookingDetail(
 public sealed record QuoteDraft(Guid? TourId, string? TourTitle, int Days, IReadOnlyList<QuoteLineDto> Lines, int DepositPercent, bool PriceOnRequest);
 public sealed record BookingCounts(IReadOnlyDictionary<string, int> ByStatus, int NewToday, int DeparturesNext30Days, int OpenEnquiries);
 public sealed record EnquiryReceived(string Reference);
+
+// ---- Reviews ------------------------------------------------------------------------------------
+
+public sealed record SubmitReviewRequest(string? Token, int Rating, string? Title, string? Text, string? DisplayName, string? Country, bool Consent, string? Website);
+public sealed record AddReviewRequest(Guid? TourId, int Rating, string? Title, string? Text, string? DisplayName, string? Country, string? Locale, string? SourceNote);
+public sealed record ModerateReviewRequest(string? Version, string? Status, string? DisplayName, string? Title, string? Text);
+
+public sealed record ReviewLinkDto(string DisplayName, string? TourTitle, string Locale, string? Country);
+public sealed record ReviewDto(
+    Guid Id, Guid? BookingId, string? BookingReference, Guid? TourId, string? TourTitle, string DisplayName, string? Country, string Locale, int Rating,
+    string? Title, string Text, string Status, string Source, string? SourceNote, DateTimeOffset CreatedAtUtc, DateTimeOffset? PublishedAtUtc,
+    string? ModeratedByName, string Version);
+public sealed record ReviewPage(IReadOnlyList<ReviewDto> Items, int Total, IReadOnlyDictionary<string, int> Counts);
+public sealed record PublicReview(string DisplayName, string? Country, int Rating, string? Title, string Text, string Locale, DateTimeOffset PublishedAtUtc, string? TourTitle, string? TourSlug);
+public sealed record PublicReviewList(IReadOnlyList<PublicReview> Items, int Count, decimal Average);

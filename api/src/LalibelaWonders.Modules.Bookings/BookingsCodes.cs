@@ -62,6 +62,30 @@ public static class BookingsAuditActions
     public const string Declined = "bookings.booking.declined";
     public const string Completed = "bookings.booking.completed";
     public const string TravellersChanged = "bookings.travellers.changed";
+    public const string ReviewReceived = "bookings.review.received";
+    public const string ReviewAdded = "bookings.review.added";
+    public const string ReviewModerated = "bookings.review.moderated";
+}
+
+public static class ReviewStatus
+{
+    public const string Pending = "pending";
+    public const string Published = "published";
+    public const string Hidden = "hidden";
+    public static readonly IReadOnlyList<string> All = [Pending, Published, Hidden];
+}
+
+public static class ReviewSources
+{
+    public const string Guest = "guest";
+    public const string Imported = "imported";
+}
+
+/// <summary>Outbox messages Bookings handles itself.</summary>
+public static class BookingsMessages
+{
+    /// <summary>Published reviews changed: the worker asks the sites to revalidate their <c>reviews</c> tag.</summary>
+    public const string ReviewsChanged = "bookings.reviews_changed";
 }
 
 internal sealed class BookingsAuditCatalog : IAuditActionCatalog
@@ -70,6 +94,9 @@ internal sealed class BookingsAuditCatalog : IAuditActionCatalog
     [
         new(BookingsAuditActions.EnquiryReceived, "An enquiry came in from the tours site", AuditOutcome.Success),
         new(BookingsAuditActions.EnquiryAdded, "Added an enquiry by hand (WhatsApp, phone, email)", AuditOutcome.Success),
+        new(BookingsAuditActions.ReviewReceived, "A traveller wrote a review through their link", AuditOutcome.Success),
+        new(BookingsAuditActions.ReviewAdded, "Added a review from elsewhere (Tripadvisor, Google, email, v1)", AuditOutcome.Success),
+        new(BookingsAuditActions.ReviewModerated, "Published, hid or corrected a review", AuditOutcome.Success),
         new(BookingsAuditActions.Changed, "Changed a booking's details", AuditOutcome.Change),
         new(BookingsAuditActions.QuoteSent, "Sent a quote with payment instructions", AuditOutcome.Success),
         new(BookingsAuditActions.DepositPaid, "The deposit was paid", AuditOutcome.Success),
@@ -92,6 +119,7 @@ public static class BookingsNotifications
     public const string BalanceReminder = "bookings.balance_reminder";
     public const string TripTomorrow = "bookings.trip_tomorrow";
     public const string ReviewRequest = "bookings.review_request";
+    public const string ReviewReceived = "bookings.review_received";
 }
 
 /// <summary>The owner type Payments knows bookings by.</summary>
