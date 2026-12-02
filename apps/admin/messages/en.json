@@ -1438,7 +1438,18 @@
         "boutique": "Boutique lodges"
       }
     },
-    "customTrip": "Custom trip (trip builder)"
+    "customTrip": "Custom trip (trip builder)",
+    "calendar": {
+      "label": "Calendar",
+      "list": "List",
+      "view": "View",
+      "months": "Months",
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "count": "{count, plural, one {# trip} other {# trips}} in view",
+      "undated": "Trips without dates show only in the list."
+    }
   },
   "common": {
     "search": "Search…",

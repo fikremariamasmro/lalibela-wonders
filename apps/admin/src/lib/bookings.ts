@@ -15,7 +15,7 @@ export const CURRENCIES = ["USD", "EUR", "GBP", "ETB"] as const;
 export interface BookingSummary {
   id: string; reference: string; status: BookingStatus; source: string; tourTitle: string | null; name: string; email: string; country: string | null; locale: string;
   startDate: string | null; adults: number; children: number; totalCents: number; paidCents: number; assignedTo: string | null; assignedName: string | null;
-  createdAtUtc: string; updatedAtUtc: string;
+  createdAtUtc: string; updatedAtUtc: string; endDate: string | null;
 }
 export interface QuoteLine { description: string; quantity: number; unitCents: number; totalCents: number }
 export interface Quote {

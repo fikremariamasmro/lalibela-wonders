@@ -23,7 +23,8 @@ public sealed record TravellersRequest(string? Version, IReadOnlyList<TravellerI
 
 public sealed record BookingSummary(
     Guid Id, string Reference, string Status, string Source, string? TourTitle, string Name, string Email, string? Country, string Locale,
-    DateOnly? StartDate, int Adults, int Children, int TotalCents, int PaidCents, Guid? AssignedTo, string? AssignedName, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc);
+    DateOnly? StartDate, int Adults, int Children, int TotalCents, int PaidCents, Guid? AssignedTo, string? AssignedName, DateTimeOffset CreatedAtUtc, DateTimeOffset UpdatedAtUtc,
+    DateOnly? EndDate = null);
 public sealed record BookingPage(IReadOnlyList<BookingSummary> Items, int Total);
 
 public sealed record QuoteLineDto(string Description, int Quantity, int UnitCents, int TotalCents);

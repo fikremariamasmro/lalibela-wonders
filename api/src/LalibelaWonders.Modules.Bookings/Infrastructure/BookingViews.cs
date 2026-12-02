@@ -12,7 +12,7 @@ internal sealed class BookingViews(IStaffNames names)
     {
         var found = await names.FindAsync([.. rows.Select(b => b.AssignedTo).OfType<Guid>().Distinct()], ct);
         return [.. rows.Select(b => new BookingSummary(b.Id, b.Reference, b.Status, b.Source, b.TourTitle, b.Name, b.Email, b.Country, b.Locale, b.StartDate, b.Adults, b.Children,
-            b.TotalCents, b.PaidCents, b.AssignedTo, b.AssignedTo is { } a ? found.GetValueOrDefault(a)?.Name : null, b.CreatedAtUtc, b.UpdatedAtUtc))];
+            b.TotalCents, b.PaidCents, b.AssignedTo, b.AssignedTo is { } a ? found.GetValueOrDefault(a)?.Name : null, b.CreatedAtUtc, b.UpdatedAtUtc, b.EndDate))];
     }
 
     public async Task<BookingDetail> DetailAsync(Caller caller, Booking b, CancellationToken ct)

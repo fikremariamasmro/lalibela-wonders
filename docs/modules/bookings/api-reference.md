@@ -36,3 +36,5 @@ the [API standard](../../standards/api-standard.md).
 | GET | `/bookings/reviews?status=&search=&page=&pageSize=` | `bookings.view` | Reviews for moderation |
 | POST | `/bookings/reviews` | `bookings.manage` | Add one from elsewhere: `{ tourId?, rating, title?, text, displayName, country?, locale, sourceNote }` |
 | PUT | `/bookings/reviews/{id}` | `bookings.manage` | `{ version, status, displayName, title?, text }` (publish, hide, correct a typo) |
+
+The staff list also takes `from` and `to` (dates, at most 62 days apart): trips overlapping that range, up to 300, for the calendar.

@@ -8,10 +8,17 @@ import { KIND_STATUSES, money, PAYMENT_STATUSES, REVIEW_STATUSES, type Review, t
 import { accessToken, can, requireMe } from "@/lib/session";
 import { BookingList, type ListState, type TourOption } from "./booking-list";
 import { BookingView } from "./booking-detail";
+import { BookingCalendar } from "./booking-calendar";
+import { ViewSwitch } from "./view-switch";
 import { PaymentsList, type PaymentListState } from "./payments-list";
 import { ReviewsList, type ReviewListState } from "./reviews-list";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
+/** Today's date in Lalibela (UTC+3), as yyyy-mm-dd. */
+function lalibelaToday() {
+  return new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
+}
+
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function tourOptions(token: string | null, allowed: boolean): Promise<TourOption[]> {
@@ -40,15 +47,29 @@ export async function BookingListScreen({ kind, params, searchParams }: { kind: 
     ...(state.search ? { search: state.search } : {}), ...(state.sort ? { sort: state.sort } : {}),
   });
   const canAdd = can(me, "bookings.manage");
+  // Calendar: a month (Lalibela time), with the trips overlapping the six weeks it shows.
+  const calendar = one("view") === "calendar";
+  const today = lalibelaToday();
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(one("month")) ? one("month") : today.slice(0, 7);
+  const first = new Date(`${month}-01T00:00:00Z`);
+  const gridStart = new Date(first.getTime() - ((first.getUTCDay() + 6) % 7) * 864e5);
+  const gridEnd = new Date(gridStart.getTime() + 41 * 864e5);
+  const range = new URLSearchParams({ status: status || (kind === "enquiries" ? "open" : "booked"), page: "1", pageSize: "300",
+    from: gridStart.toISOString().slice(0, 10), to: gridEnd.toISOString().slice(0, 10) });
   const [result, tours] = await Promise.all([
-    apiFetch<{ items: BookingSummary[]; total: number }>(`/api/v1/bookings/bookings?${api}`, { token }),
+    apiFetch<{ items: BookingSummary[]; total: number }>(`/api/v1/bookings/bookings?${calendar ? range : api}`, { token }),
     tourOptions(token, canAdd && kind === "enquiries" && can(me, "catalog.view")),
   ]);
   return (
     <div className="flex flex-col">
-      <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5, maxWidth: 760 }}>{t(`lead.${kind}`)}</p>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p style={{ margin: 0, fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5, maxWidth: 760 }}>{t(`lead.${kind}`)}</p>
+        <ViewSwitch locale={locale} kind={kind} calendar={calendar} labels={{ list: t("calendar.list"), calendar: t("calendar.label"), view: t("calendar.view") }} />
+      </div>
       {!result.body.success ? <div className="mb-3"><Alert kind="error">{result.body.message}</Alert></div> : null}
-      <BookingList locale={locale} kind={kind} rows={result.body.data?.items ?? []} total={result.body.data?.total ?? 0} state={state} canAdd={canAdd} tours={tours} />
+      {calendar
+        ? <BookingCalendar locale={locale} kind={kind} month={month} rows={result.body.data?.items ?? []} today={today} />
+        : <BookingList locale={locale} kind={kind} rows={result.body.data?.items ?? []} total={result.body.data?.total ?? 0} state={state} canAdd={canAdd} tours={tours} />}
     </div>
   );
 }

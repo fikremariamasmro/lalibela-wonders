@@ -12,7 +12,7 @@ namespace LalibelaWonders.Modules.Bookings.Queries;
 /// <summary>Enquiries and bookings for the admin. Need <see cref="BookingsPermissionCodes.View"/>.</summary>
 internal sealed class BookingQueryHandlers(BookingStore store, BookingViews views, ICatalogLookup catalog)
 {
-    public async Task<IResult> ListAsync(Caller caller, string? status, string? search, int? page, int? pageSize, string? sort, CancellationToken ct)
+    public async Task<IResult> ListAsync(Caller caller, string? status, string? search, int? page, int? pageSize, string? sort, DateOnly? from, DateOnly? to, CancellationToken ct)
     {
         if (!caller.HasPermission(BookingsPermissionCodes.View)) return ApiResults.Forbidden();
         if (search?.Length > 100) return ApiResults.Validation("Search is limited to 100 characters.");
@@ -30,8 +30,14 @@ internal sealed class BookingQueryHandlers(BookingStore store, BookingViews view
             q = q.Where(b => EF.Functions.Like(b.Reference.ToLower(), s, "\\") || EF.Functions.Like(b.Name.ToLower(), s, "\\") || EF.Functions.Like(b.Email.ToLower(), s, "\\")
                 || EF.Functions.Like((b.TourTitle ?? "").ToLower(), s, "\\"));
         }
+        // A calendar's range: trips that overlap it (a trip without an end date counts on its first day).
+        if (from is { } f && to is { } t)
+        {
+            if (t < f || t.DayNumber - f.DayNumber > 62) return ApiResults.Validation("A range of up to two months, from before to.");
+            q = q.Where(b => b.StartDate != null && b.StartDate <= t && (b.EndDate ?? b.StartDate) >= f);
+        }
         var total = await q.CountAsync(ct);
-        var size = Math.Clamp(pageSize ?? 25, 1, 100);
+        var size = Math.Clamp(pageSize ?? 25, 1, from is null ? 100 : 300);
         q = sort switch { "start" => q.OrderBy(b => b.StartDate == null).ThenBy(b => b.StartDate), "oldest" => q.OrderBy(b => b.CreatedAtUtc), _ => q.OrderByDescending(b => b.CreatedAtUtc) };
         var rows = await q.Skip((Math.Max(1, page ?? 1) - 1) * size).Take(size).ToListAsync(ct);
         return ApiResults.Ok(new BookingPage(await views.SummariesAsync(rows, ct), total));

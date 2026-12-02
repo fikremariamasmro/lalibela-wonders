@@ -56,8 +56,8 @@ public sealed class BookingsModule : IModule
             .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicWrite);
 
         var g = app.MapGroup("/api/v1/bookings").WithTags("Bookings").RequireAuthorization();
-        g.MapGet("/bookings", (string? status, string? search, int? page, int? pageSize, string? sort, HttpContext http, BookingQueryHandlers h, CancellationToken ct) =>
-            h.ListAsync(CallerOf(http), status, search, page, pageSize, sort, ct));
+        g.MapGet("/bookings", (string? status, string? search, int? page, int? pageSize, string? sort, DateOnly? from, DateOnly? to, HttpContext http, BookingQueryHandlers h, CancellationToken ct) =>
+            h.ListAsync(CallerOf(http), status, search, page, pageSize, sort, from, to, ct));
         g.MapGet("/bookings/summary", (HttpContext http, BookingQueryHandlers h, CancellationToken ct) => h.CountsAsync(CallerOf(http), ct));
         g.MapPost("/bookings", (EnquiryRequest body, HttpContext http, EnquiryCommandHandlers h, CancellationToken ct) => h.AddAsync(CallerOf(http), body, ct));
         g.MapGet("/bookings/{id:guid}", (Guid id, HttpContext http, BookingQueryHandlers h, CancellationToken ct) => h.GetAsync(CallerOf(http), id, ct));

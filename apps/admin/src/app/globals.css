@@ -9,3 +9,18 @@
 
 /* Tailwind scans only this app by default; the shared components' classes live in packages/ui. */
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
+
+/* Bookings calendar (components/bookings/booking-calendar.tsx). */
+.lw-cal { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.lw-cal-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--secondary); }
+.lw-cal-head span { padding: 6px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground); }
+.lw-cal-week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; min-height: 96px; border-top: 1px solid var(--border); }
+.lw-cal-day { padding: 4px 8px; font-size: 12px; font-weight: 600; color: var(--foreground); border-left: 1px solid var(--border); }
+.lw-cal-day:first-child { border-left: 0; }
+.lw-cal-day.is-out { color: var(--muted-foreground); background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.lw-cal-day.is-today { box-shadow: inset 0 3px 0 var(--primary); color: var(--primary); }
+.lw-cal-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 3px; padding: 0 8px; font-size: 11.5px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.lw-cal-bar span { opacity: 0.8; overflow: hidden; text-overflow: ellipsis; }
+.lw-cal-bar:hover { filter: brightness(0.96); }
+.lw-cal-nav { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--foreground); font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.lw-cal-nav:hover { background: var(--secondary); }

@@ -253,4 +253,21 @@ public sealed class BookingTests(ApiFixture api)
         Assert.Equal(destination, Assert.Single(booking.GetProperty("destinations").EnumerateArray()).GetGuid());
         Assert.Equal(Today.AddDays(129).ToString("yyyy-MM-dd"), booking.GetProperty("endDate").GetString());
     }
+
+    [Fact]
+    public async Task The_calendar_lists_trips_overlapping_its_range()
+    {
+        var manager = await identity.CreateStaffAsync("BookingsManager");
+        var start = Today.AddDays(200);
+        var created = await Ok(HttpMethod.Post, $"{Root}/bookings", manager.AccessToken, new
+        {
+            name = "Calendar Test", email = Email(), locale = "en", startDate = start, flexibleDates = false, adults = 2, children = 0,
+        }, HttpStatusCode.Created);
+        var reference = created.GetProperty("reference").GetString()!;
+        string Range(DateOnly f, DateOnly t) => $"{Root}/bookings?status=open&search={reference}&from={f:yyyy-MM-dd}&to={t:yyyy-MM-dd}";
+        Assert.Equal(1, (await Ok(HttpMethod.Get, Range(start.AddDays(-3), start.AddDays(3)), manager.AccessToken)).GetProperty("total").GetInt32());
+        Assert.Equal(0, (await Ok(HttpMethod.Get, Range(start.AddDays(1), start.AddDays(20)), manager.AccessToken)).GetProperty("total").GetInt32());
+        var (tooLong, _) = await Send(HttpMethod.Get, Range(start, start.AddDays(90)), manager.AccessToken);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong);
+    }
 }
