@@ -1,5 +1,4 @@
 using System.Globalization;
-using LalibelaWonders.Modules.Bookings.Commands;
 using LalibelaWonders.Modules.Bookings.Contracts;
 using LalibelaWonders.Modules.Bookings.Infrastructure;
 using LalibelaWonders.Shared.Auth;
@@ -21,7 +20,7 @@ internal sealed class ReviewQueryHandlers(BookingStore store, ICatalogLookup cat
         var hash = ReviewTokens.Hash(token);
         var b = await store.Db.Bookings.AsNoTracking().FirstOrDefaultAsync(x => x.ReviewTokenHash == hash, ct);
         if (b is null || b.ReviewTokenExpiresAtUtc < store.Now) return Results.Json(new { success = false, message = "This review link has been used or has expired.", code = "gone" }, statusCode: 410);
-        return ApiResults.Ok(new ReviewLinkDto(ReviewCommandHandlers.ShortName(b.Name), b.TourTitle, b.Locale, b.Country));
+        return ApiResults.Ok(new ReviewLinkDto(ReviewNames.Short(b.Name), b.TourTitle, b.Locale, b.Country));
     }
 
     /// <summary>Published reviews, newest first, for one tour or all; with how many there are and their average.</summary>

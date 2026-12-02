@@ -20,12 +20,6 @@ internal sealed class ReviewCommandHandlers(BookingStore store, BookingNotifier 
     private const string Entity = "review";
     private const string Gone = "This review link has been used or has expired. Thank you! For anything else, write to us on WhatsApp.";
 
-    /// <summary>"Anna Schmidt" → "Anna S.": the name a review shows unless the traveller writes another.</summary>
-    public static string ShortName(string name)
-    {
-        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length < 2 ? name.Trim() : $"{parts[0]} {char.ToUpper(parts[^1][0], CultureInfo.InvariantCulture)}.";
-    }
 
     private static Dictionary<string, string[]> Check(int rating, string? title, string? text, string? displayName, string? country)
     {

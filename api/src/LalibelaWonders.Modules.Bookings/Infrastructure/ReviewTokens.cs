@@ -19,3 +19,14 @@ internal static class ReviewTokens
     /// <summary>A token looks like one we made: 43 URL-safe characters. Anything else isn't looked up.</summary>
     public static bool LooksValid(string? token) => token is { Length: 43 } && token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 }
+
+/// <summary>The name a review shows unless the traveller writes another.</summary>
+internal static class ReviewNames
+{
+    /// <summary>"Anna Schmidt" → "Anna S."</summary>
+    public static string Short(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length < 2 ? name.Trim() : $"{parts[0]} {char.ToUpperInvariant(parts[^1][0])}.";
+    }
+}
