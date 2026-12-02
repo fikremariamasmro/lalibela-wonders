@@ -135,7 +135,9 @@
     "supplementLabel": "Einzelzimmerzuschlag:",
     "budget": "Budget pro Person",
     "upTo": "Bis",
-    "budgetHint": "Touren mit Preis auf Anfrage sind nicht enthalten: Fragen Sie uns danach."
+    "budgetHint": "Touren mit Preis auf Anfrage sind nicht enthalten: Fragen Sie uns danach.",
+    "route": "Route",
+    "addis": "Addis Abeba"
   },
   "destinations": {
     "home": "Startseite",
@@ -156,7 +158,9 @@
     "planText": "Wir planen den Besuch mit Ihnen: wie lange, wo Sie übernachten und die besten Tage.",
     "askWhatsapp": "Auf WhatsApp fragen",
     "seeTours": "Reisen ansehen",
-    "whatsappMessage": "Hallo! Ich möchte {place} besuchen. Können Sie mir bei der Planung helfen?"
+    "whatsappMessage": "Hallo! Ich möchte {place} besuchen. Können Sie mir bei der Planung helfen?",
+    "where": "Lage",
+    "addis": "Addis Abeba"
   },
   "festivals": {
     "home": "Startseite",

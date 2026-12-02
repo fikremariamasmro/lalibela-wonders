@@ -135,7 +135,9 @@
     "supplementLabel": "Single room supplement:",
     "budget": "Budget per person",
     "upTo": "Up to",
-    "budgetHint": "Tours with a price on request aren't included: ask us about them."
+    "budgetHint": "Tours with a price on request aren't included: ask us about them.",
+    "route": "Route",
+    "addis": "Addis Ababa"
   },
   "destinations": {
     "home": "Home",
@@ -156,7 +158,9 @@
     "planText": "We plan the visit with you: how long to stay, where to sleep and the best days to go.",
     "askWhatsapp": "Ask on WhatsApp",
     "seeTours": "See the tours",
-    "whatsappMessage": "Hello! I'd like to visit {place}. Could you help me plan?"
+    "whatsappMessage": "Hello! I'd like to visit {place}. Could you help me plan?",
+    "where": "Where it is",
+    "addis": "Addis Ababa"
   },
   "festivals": {
     "home": "Home",

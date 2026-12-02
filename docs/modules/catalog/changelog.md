@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-02: Public links to destinations carry their map point, for the tour route map; the public sitemap carries image URLs.
 - 2026-12-01: Festivals seeded by `scripts/import-catalog` (festivals.mjs): Genna and Timket published with photos; Meskel and Fasika drafts until they have a cover. English reviewed, German and French drafts to check.
 - 2026-12-01: `scripts/import-catalog` seeds v1's six destinations and ten tours (see Workflows, Seeding from v1).
 - 2026-11-30: Admin screens: lists with language status, editor with Structure, a tab per language (English shown beside German and French, live search-result preview, slug suggestion), Prices, Departures and festival Dates, and the publish checklist; image picker from the Media library.

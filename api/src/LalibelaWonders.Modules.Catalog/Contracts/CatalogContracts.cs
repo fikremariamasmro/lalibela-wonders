@@ -118,7 +118,8 @@ public sealed record SlugSuggestion(string Slug);
 public sealed record PublicMoved(string Type, string? Slug, string Locale);
 public sealed record PublicMovedResponse(PublicMoved Moved);
 
-public sealed record PublicLink(string Type, string Slug, string Name);
+/// <summary>A link to a live record; a destination also gives its map point (for the tour route map).</summary>
+public sealed record PublicLink(string Type, string Slug, string Name, decimal? Latitude = null, decimal? Longitude = null);
 public sealed record PublicFrom(int PriceCents, int MinTravellers);
 public sealed record PublicSeo(string Title, string? Description);
 

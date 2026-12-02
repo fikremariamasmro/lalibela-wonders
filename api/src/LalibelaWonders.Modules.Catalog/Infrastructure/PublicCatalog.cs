@@ -39,7 +39,8 @@ internal sealed class PublicCatalog(CatalogStore store, IMediaLookup media)
             var effective = Effective(r, locale);
             var slug = SlugOf(type, r.Id, effective) ?? SlugOf(type, r.Id, Locales.Default);
             var name = TextsOf(r.Translations, effective).Heading;
-            return slug is null || name is null ? null : new PublicLink(type, slug, name);
+            return slug is null || name is null ? null
+                : r is Destination d ? new PublicLink(type, slug, name, d.Latitude, d.Longitude) : new PublicLink(type, slug, name);
         }
 
         public MediaImage? Image(Guid? id) => id is { } i ? Images.GetValueOrDefault(i) : null;

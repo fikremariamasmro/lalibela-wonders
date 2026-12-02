@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { Picture } from "@/components/picture";
 import { Price } from "@/components/price";
+import { RouteMap } from "@/components/route-map";
 import { Amount, CurrencyNote } from "@/components/currency";
 import { isMoved, movedPath, settings, tour as loadTour } from "@/lib/data";
 import { origin, pageMetadata } from "@/lib/seo";
@@ -39,6 +40,9 @@ export default async function TourPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("tours");
   const [x, s] = await Promise.all([load(locale, slug), settings(locale)]);
+  // The route: where the trip starts, sleeps and ends; the tour's places when the nights aren't set.
+  const nights = [x.start, ...x.itinerary.map((d) => d.overnight), x.end].filter((r): r is NonNullable<typeof r> => Boolean(r));
+  const stops = nights.length > 0 ? nights : x.destinations;
   const ask = whatsappHref(t("whatsappMessage", { title: x.title }), s.data?.whatsApp);
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" });
   const facts = [
@@ -75,6 +79,10 @@ export default async function TourPage({ params }: Props) {
           ) : null}
 
           {x.body ? <section aria-labelledby="overview"><h2 id="overview">{t("overview")}</h2><Markdown text={x.body} className="lw-prose" /></section> : null}
+
+          {stops.some((r) => r.latitude != null) ? (
+            <section aria-labelledby="route"><h2 id="route">{t("route")}</h2><RouteMap stops={stops} title={t("route")} addisLabel={t("addis")} /></section>
+          ) : null}
 
           {x.itinerary.length > 0 ? (
             <section aria-labelledby="itinerary"><h2 id="itinerary">{t("itinerary")}</h2>

@@ -319,3 +319,16 @@
 .lw-table-wrap th { text-align: left; padding: 0.7rem 0.9rem; background: var(--lw-secondary-soft); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lw-ink-muted); }
 .lw-table-wrap td { padding: 0.75rem 0.9rem; border-top: 1px solid var(--lw-border); vertical-align: top; }
 .lw-prose code, .lw-table-wrap code { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; padding: 0.1em 0.4em; border-radius: 6px; background: var(--lw-secondary-soft); }
+
+/* Tour route map (components/route-map.tsx). */
+.lw-route-map { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 1.25rem; align-items: center; padding: 1.25rem; border-radius: var(--lw-radius-lg); background: var(--lw-secondary-soft); }
+.lw-route-map svg { width: 100%; height: auto; display: block; }
+.lw-route-land { fill: #fffaf3; stroke: color-mix(in srgb, var(--lw-primary) 35%, transparent); stroke-width: 2; stroke-linejoin: round; }
+.lw-route-line { fill: none; stroke: var(--lw-accent); stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; }
+.lw-route-stop circle { fill: var(--lw-primary); stroke: #fff; stroke-width: 3; }
+.lw-route-num { fill: #fff; font: 700 13px var(--lw-font-body); }
+.lw-route-name { fill: var(--lw-ink); font: 700 17px var(--lw-font-body); paint-order: stroke; stroke: #fffaf3; stroke-width: 5px; stroke-linejoin: round; }
+.lw-route-ref circle { fill: none; stroke: var(--lw-ink-muted); stroke-width: 2; }
+.lw-route-ref text { fill: var(--lw-ink-muted); font: 600 14px var(--lw-font-body); }
+.lw-route-map figcaption ol { list-style: decimal; margin: 0; padding-left: 1.25rem; display: grid; gap: 0.4rem; font-weight: 600; }
+@media (max-width: 720px) { .lw-route-map { grid-template-columns: 1fr; } }

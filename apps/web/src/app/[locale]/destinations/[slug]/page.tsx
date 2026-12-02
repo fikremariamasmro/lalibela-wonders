@@ -12,6 +12,7 @@ import { Picture } from "@/components/picture";
 import { destination as loadDestination, isMoved, movedPath, settings } from "@/lib/data";
 import { origin, pageMetadata } from "@/lib/seo";
 import { whatsappHref } from "@/lib/whatsapp";
+import { RouteMap } from "@/components/route-map";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -57,6 +58,11 @@ export default async function DestinationPage({ params }: Props) {
           ) : null}
           {x.highlights.length > 0 ? <section aria-labelledby="highlights"><h2 id="highlights">{t("highlights")}</h2><ul className="lw-checklist">{x.highlights.map((h) => <li key={h}><Check size={18} aria-hidden="true" />{h}</li>)}</ul></section> : null}
           {x.body ? <section aria-labelledby="about"><h2 id="about">{t("about", { place: x.name })}</h2><Markdown text={x.body} className="lw-prose" /></section> : null}
+          {x.latitude != null ? (
+            <section aria-labelledby="where"><h2 id="where">{t("where")}</h2>
+              <RouteMap stops={[{ type: "destination", slug: x.slug, name: x.name, latitude: x.latitude, longitude: x.longitude }]} title={t("where")} addisLabel={t("addis")} />
+            </section>
+          ) : null}
           {x.attractions.length > 0 ? (
             <section aria-labelledby="sights"><h2 id="sights">{t("sights")}</h2>
               <ul className="lw-sights">{x.attractions.map((a) => (

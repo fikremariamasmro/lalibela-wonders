@@ -7,7 +7,7 @@ export interface Image {
   id: string; width: number; height: number; color: string | null; placeholder: string | null;
   alt: Record<string, string>; caption: Record<string, string>; credit: string | null; sources: ImageSource[];
 }
-export interface Ref { type: string; slug: string; name: string }
+export interface Ref { type: string; slug: string; name: string; latitude?: number | null; longitude?: number | null }
 
 export interface TourCard {
   id: string; slug: string; locale: string; title: string; summary: string | null; days: number; nights: number; mode: string;

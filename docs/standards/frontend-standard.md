@@ -81,3 +81,9 @@ currency: euros by default in German and French, US dollars otherwise, or what t
 (remembered on the device). Converted amounts are marked "≈", rounded, show the dollar price on hover, and pages
 that show them carry `<CurrencyNote />` ("you are charged in US dollars"). Never format a price with `Intl.NumberFormat`
 directly in a page.
+
+## Maps
+Tour pages show the route (start, each night's stop, end) and destination pages their place on `RouteMap`
+(components/route-map.tsx): an inline SVG of Ethiopia drawn on the server from the places' map points, with Addis
+Ababa for orientation. No map service, tiles, scripts or cookies; a screen reader gets the route as the SVG title
+and as the numbered list beside it. Places without a map point are left out.
