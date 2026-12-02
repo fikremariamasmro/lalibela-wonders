@@ -59,3 +59,10 @@ export const party = (adults: number, children: number) => `${adults} adult${adu
 
 export const flag = (country: string | null) =>
   country && /^[A-Z]{2}$/.test(country) ? String.fromCodePoint(...[...country].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "";
+
+export const REVIEW_STATUSES = ["pending", "published", "hidden"] as const;
+export interface Review {
+  id: string; bookingId: string | null; bookingReference: string | null; tourId: string | null; tourTitle: string | null; displayName: string; country: string | null;
+  locale: string; rating: number; title: string | null; text: string; status: (typeof REVIEW_STATUSES)[number]; source: "guest" | "imported"; sourceNote: string | null;
+  createdAtUtc: string; publishedAtUtc: string | null; moderatedByName: string | null; version: string;
+}

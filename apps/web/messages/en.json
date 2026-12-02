@@ -57,7 +57,8 @@
     "stripTitle": "Plan your trip with a local guide",
     "stripText": "Tell us your dates and what you would like to see; we answer on WhatsApp, usually the same day.",
     "stripCta": "Message us on WhatsApp",
-    "whatsappMessage": "Hello! I'd like to plan a trip to Ethiopia."
+    "whatsappMessage": "Hello! I'd like to plan a trip to Ethiopia.",
+    "reviewsTitle": "What travellers say"
   },
   "tours": {
     "home": "Home",
@@ -137,7 +138,8 @@
     "upTo": "Up to",
     "budgetHint": "Tours with a price on request aren't included: ask us about them.",
     "route": "Route",
-    "addis": "Addis Ababa"
+    "addis": "Addis Ababa",
+    "reviewsTitle": "What travellers say about this tour"
   },
   "destinations": {
     "home": "Home",
@@ -357,6 +359,50 @@
       "EUR": "Euro",
       "GBP": "Pound sterling",
       "ETB": "Ethiopian birr"
+    }
+  },
+  "reviews": {
+    "average": "Rated {average} out of 5",
+    "count": "{count, plural, one {# review} other {# reviews}}",
+    "rated": "{rating} out of 5",
+    "verified": "Reviews come from our travellers after their trip and are checked by our team before they appear.",
+    "pageTitle": "Your review",
+    "heading": "How was your trip, {name}?",
+    "lead": "Tell other travellers what it was like. It takes two minutes.",
+    "leadTour": "Tell other travellers what {tour} was like. It takes two minutes.",
+    "goneTitle": "Thank you!",
+    "gone": "This review link has already been used or has expired. For anything else, write to us on WhatsApp.",
+    "ratingQuestion": "How would you rate your trip?",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "word": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Excellent"
+    },
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. The highlight of our trip to Ethiopia",
+    "textLabel": "Your review",
+    "textPlaceholder": "What did you enjoy? What would you tell a friend who's thinking of going?",
+    "textHint": "In any language you like.",
+    "nameLabel": "Name to show",
+    "nameHint": "For example your first name and an initial.",
+    "countryLabel": "Where you live",
+    "consent": "I agree that Lalibela Wonders may show my review on its websites, with the name I gave.",
+    "send": "Send my review",
+    "sending": "Sending…",
+    "checkFields": "Please check the highlighted fields.",
+    "failed": "That didn't go through. Please try again.",
+    "thanksTitle": "Thank you for your review!",
+    "thanksText": "Our team reads every review; yours will appear on the site soon.",
+    "error": {
+      "rating": "Choose 1 to 5 stars.",
+      "text": "A few words about your trip, please.",
+      "displayName": "The name to show, please.",
+      "consent": "Please agree that we may show your review.",
+      "title": "At most 120 characters.",
+      "country": "Choose a country."
     }
   }
 }

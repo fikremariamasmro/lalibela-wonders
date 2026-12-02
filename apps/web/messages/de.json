@@ -57,7 +57,8 @@
     "stripTitle": "Planen Sie Ihre Reise mit einem lokalen Guide",
     "stripText": "Nennen Sie uns Ihre Daten und Wünsche; wir antworten auf WhatsApp, meist am selben Tag.",
     "stripCta": "Schreiben Sie uns auf WhatsApp",
-    "whatsappMessage": "Hallo! Ich möchte eine Reise nach Äthiopien planen."
+    "whatsappMessage": "Hallo! Ich möchte eine Reise nach Äthiopien planen.",
+    "reviewsTitle": "Was Reisende sagen"
   },
   "tours": {
     "home": "Startseite",
@@ -137,7 +138,8 @@
     "upTo": "Bis",
     "budgetHint": "Touren mit Preis auf Anfrage sind nicht enthalten: Fragen Sie uns danach.",
     "route": "Route",
-    "addis": "Addis Abeba"
+    "addis": "Addis Abeba",
+    "reviewsTitle": "Was Reisende über diese Tour sagen"
   },
   "destinations": {
     "home": "Startseite",
@@ -357,6 +359,50 @@
       "EUR": "Euro",
       "GBP": "Britisches Pfund",
       "ETB": "Äthiopischer Birr"
+    }
+  },
+  "reviews": {
+    "average": "Bewertet mit {average} von 5",
+    "count": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "rated": "{rating} von 5",
+    "verified": "Die Bewertungen stammen von unseren Gästen nach ihrer Reise und werden vor der Veröffentlichung von unserem Team geprüft.",
+    "pageTitle": "Ihre Bewertung",
+    "heading": "Wie war Ihre Reise, {name}?",
+    "lead": "Erzählen Sie anderen Reisenden, wie es war. Es dauert zwei Minuten.",
+    "leadTour": "Erzählen Sie anderen Reisenden, wie {tour} war. Es dauert zwei Minuten.",
+    "goneTitle": "Vielen Dank!",
+    "gone": "Dieser Bewertungslink wurde bereits verwendet oder ist abgelaufen. Für alles andere schreiben Sie uns auf WhatsApp.",
+    "ratingQuestion": "Wie bewerten Sie Ihre Reise?",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "word": {
+      "1": "Schlecht",
+      "2": "Mittelmäßig",
+      "3": "Gut",
+      "4": "Sehr gut",
+      "5": "Ausgezeichnet"
+    },
+    "titleLabel": "Titel",
+    "titlePlaceholder": "z. B. Der Höhepunkt unserer Äthiopienreise",
+    "textLabel": "Ihre Bewertung",
+    "textPlaceholder": "Was hat Ihnen gefallen? Was würden Sie Freunden sagen, die auch reisen möchten?",
+    "textHint": "In jeder Sprache, die Sie möchten.",
+    "nameLabel": "Angezeigter Name",
+    "nameHint": "Zum Beispiel Ihr Vorname und ein Initial.",
+    "countryLabel": "Wohnland",
+    "consent": "Ich bin einverstanden, dass Lalibela Wonders meine Bewertung mit dem angegebenen Namen auf seinen Websites zeigt.",
+    "send": "Bewertung senden",
+    "sending": "Wird gesendet…",
+    "checkFields": "Bitte prüfen Sie die markierten Felder.",
+    "failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    "thanksTitle": "Vielen Dank für Ihre Bewertung!",
+    "thanksText": "Unser Team liest jede Bewertung; Ihre erscheint bald auf der Website.",
+    "error": {
+      "rating": "Wählen Sie 1 bis 5 Sterne.",
+      "text": "Bitte ein paar Worte zu Ihrer Reise.",
+      "displayName": "Bitte den anzuzeigenden Namen.",
+      "consent": "Bitte stimmen Sie zu, dass wir Ihre Bewertung zeigen dürfen.",
+      "title": "Höchstens 120 Zeichen.",
+      "country": "Bitte wählen Sie ein Land."
     }
   }
 }

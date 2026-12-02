@@ -57,7 +57,8 @@
     "stripTitle": "Préparez votre voyage avec un guide local",
     "stripText": "Indiquez-nous vos dates et vos envies ; nous répondons sur WhatsApp, souvent le jour même.",
     "stripCta": "Écrivez-nous sur WhatsApp",
-    "whatsappMessage": "Bonjour ! J'aimerais préparer un voyage en Éthiopie."
+    "whatsappMessage": "Bonjour ! J'aimerais préparer un voyage en Éthiopie.",
+    "reviewsTitle": "Ce que disent nos voyageurs"
   },
   "tours": {
     "home": "Accueil",
@@ -137,7 +138,8 @@
     "upTo": "Jusqu'à",
     "budgetHint": "Les circuits sur demande de prix n'y figurent pas : interrogez-nous.",
     "route": "Itinéraire sur la carte",
-    "addis": "Addis-Abeba"
+    "addis": "Addis-Abeba",
+    "reviewsTitle": "Ce que les voyageurs disent de ce circuit"
   },
   "destinations": {
     "home": "Accueil",
@@ -357,6 +359,50 @@
       "EUR": "Euro",
       "GBP": "Livre sterling",
       "ETB": "Birr éthiopien"
+    }
+  },
+  "reviews": {
+    "average": "Noté {average} sur 5",
+    "count": "{count, plural, one {# avis} other {# avis}}",
+    "rated": "{rating} sur 5",
+    "verified": "Les avis viennent de nos voyageurs après leur séjour et sont vérifiés par notre équipe avant d'apparaître.",
+    "pageTitle": "Votre avis",
+    "heading": "Comment s'est passé votre voyage, {name} ?",
+    "lead": "Racontez aux autres voyageurs comment c'était. Cela prend deux minutes.",
+    "leadTour": "Racontez aux autres voyageurs comment était {tour}. Cela prend deux minutes.",
+    "goneTitle": "Merci !",
+    "gone": "Ce lien a déjà été utilisé ou a expiré. Pour toute autre chose, écrivez-nous sur WhatsApp.",
+    "ratingQuestion": "Quelle note donnez-vous à votre voyage ?",
+    "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+    "word": {
+      "1": "Décevant",
+      "2": "Moyen",
+      "3": "Bien",
+      "4": "Très bien",
+      "5": "Excellent"
+    },
+    "titleLabel": "Titre",
+    "titlePlaceholder": "ex. Le temps fort de notre voyage en Éthiopie",
+    "textLabel": "Votre avis",
+    "textPlaceholder": "Qu'avez-vous aimé ? Que diriez-vous à un ami qui hésite à partir ?",
+    "textHint": "Dans la langue de votre choix.",
+    "nameLabel": "Nom affiché",
+    "nameHint": "Par exemple votre prénom et une initiale.",
+    "countryLabel": "Pays de résidence",
+    "consent": "J'accepte que Lalibela Wonders publie mon avis sur ses sites, avec le nom indiqué.",
+    "send": "Envoyer mon avis",
+    "sending": "Envoi…",
+    "checkFields": "Veuillez vérifier les champs signalés.",
+    "failed": "L'envoi n'a pas abouti. Réessayez.",
+    "thanksTitle": "Merci pour votre avis !",
+    "thanksText": "Notre équipe lit chaque avis ; le vôtre apparaîtra bientôt sur le site.",
+    "error": {
+      "rating": "Choisissez de 1 à 5 étoiles.",
+      "text": "Quelques mots sur votre voyage, s'il vous plaît.",
+      "displayName": "Le nom à afficher, s'il vous plaît.",
+      "consent": "Merci d'accepter que nous publiions votre avis.",
+      "title": "120 caractères au maximum.",
+      "country": "Choisissez un pays."
     }
   }
 }

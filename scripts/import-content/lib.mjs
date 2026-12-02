@@ -58,5 +58,13 @@ export function readV1(dir) {
     common: Object.fromEntries(LOCALES.map((l) => [l, read(l, "common.json")])),
     tourSlugs: read("en", "tours.json").map((t) => t.slug).filter(Boolean),
     destinationSlugs: read("en", "destinations.json").map((d) => d.slug).filter(Boolean),
+    testimonials: read("en", "testimonials.json").list ?? [],
   };
+}
+
+/** "Sylvio M'radamy" → "Sylvio M.": how a review shows a traveller's name. */
+export function shortName(name) {
+  const parts = String(name).trim().split(/\s+/);
+  if (parts.length < 2 || parts[0].includes("&")) return parts.join(" ");
+  return `${parts[0]} ${parts.at(-1)[0].toUpperCase()}.`;
 }

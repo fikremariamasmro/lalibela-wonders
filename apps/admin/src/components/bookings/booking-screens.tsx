@@ -4,11 +4,12 @@ import { Alert } from "@/components/form-bits";
 import { PageHeader } from "@/components/shell/page-header";
 import { apiFetch } from "@/lib/api";
 import type { RecordSummary } from "@/lib/catalog";
-import { KIND_STATUSES, money, PAYMENT_STATUSES, type BookingDetail, type Payment, type BookingSummary, type Instructions, type ListKind, type Ledger } from "@/lib/bookings";
+import { KIND_STATUSES, money, PAYMENT_STATUSES, REVIEW_STATUSES, type Review, type BookingDetail, type Payment, type BookingSummary, type Instructions, type ListKind, type Ledger } from "@/lib/bookings";
 import { accessToken, can, requireMe } from "@/lib/session";
 import { BookingList, type ListState, type TourOption } from "./booking-list";
 import { BookingView } from "./booking-detail";
 import { PaymentsList, type PaymentListState } from "./payments-list";
+import { ReviewsList, type ReviewListState } from "./reviews-list";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -116,6 +117,37 @@ export async function PaymentsScreen({ params, searchParams }: { params: Promise
       ) : null}
       {!result.body.success ? <Alert kind="error">{result.body.message}</Alert> : null}
       <PaymentsList locale={locale} rows={result.body.data?.items ?? []} total={result.body.data?.total ?? 0} state={state} />
+    </div>
+  );
+}
+
+/** Tours & Travel › Reviews: what travellers wrote, to read and publish. */
+export async function ReviewsScreen({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Search }) {
+  const { locale } = await params;
+  const query = await searchParams;
+  const me = await requireMe(locale);
+  if (!can(me, "bookings.view")) notFound();
+  const t = await getTranslations("reviews");
+  const token = await accessToken();
+  const one = (k: string) => (typeof query[k] === "string" ? (query[k] as string).slice(0, 100) : "");
+  const size = Number(one("pageSize"));
+  const state: ReviewListState = {
+    status: (REVIEW_STATUSES as readonly string[]).includes(one("status")) ? one("status") : "", search: one("search"),
+    page: Math.max(1, Math.floor(Number(one("page"))) || 1), pageSize: [10, 25, 50, 100].includes(size) ? size : 25,
+  };
+  const api = new URLSearchParams({ page: String(state.page), pageSize: String(state.pageSize), ...(state.status ? { status: state.status } : {}), ...(state.search ? { search: state.search } : {}) });
+  const canManage = can(me, "bookings.manage");
+  const [result, tours] = await Promise.all([
+    apiFetch<{ items: Review[]; total: number; counts: Record<string, number> }>(`/api/v1/bookings/reviews?${api}`, { token }),
+    tourOptions(token, canManage && can(me, "catalog.view")),
+  ]);
+  const pending = result.body.data?.counts.pending ?? 0;
+  return (
+    <div className="flex flex-col gap-3">
+      <p style={{ margin: 0, fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5, maxWidth: 760 }}>{t("lead")}</p>
+      {pending > 0 ? <Alert kind="info">{t("pendingBanner", { count: pending })}</Alert> : null}
+      {!result.body.success ? <Alert kind="error">{result.body.message}</Alert> : null}
+      <ReviewsList locale={locale} rows={result.body.data?.items ?? []} total={result.body.data?.total ?? 0} state={state} canManage={canManage} tours={tours} />
     </div>
   );
 }

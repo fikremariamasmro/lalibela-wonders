@@ -11,8 +11,9 @@ import { Markdown } from "@/components/markdown";
 import { Picture } from "@/components/picture";
 import { Price } from "@/components/price";
 import { RouteMap } from "@/components/route-map";
+import { Reviews } from "@/components/reviews";
 import { Amount, CurrencyNote } from "@/components/currency";
-import { isMoved, movedPath, settings, tour as loadTour } from "@/lib/data";
+import { isMoved, movedPath, reviews, settings, tour as loadTour } from "@/lib/data";
 import { origin, pageMetadata } from "@/lib/seo";
 import { whatsappHref } from "@/lib/whatsapp";
 
@@ -43,6 +44,7 @@ export default async function TourPage({ params }: Props) {
   // The route: where the trip starts, sleeps and ends; the tour's places when the nights aren't set.
   const nights = [x.start, ...x.itinerary.map((d) => d.overnight), x.end].filter((r): r is NonNullable<typeof r> => Boolean(r));
   const stops = nights.length > 0 ? nights : x.destinations;
+  const guests = (await reviews(locale, x.alternates.en ?? x.slug, 6)).data;
   const ask = whatsappHref(t("whatsappMessage", { title: x.title }), s.data?.whatsApp);
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" });
   const facts = [
@@ -137,6 +139,8 @@ export default async function TourPage({ params }: Props) {
               ))}</ul>
             </section>
           ) : null}
+
+          <Reviews list={guests} locale={locale} title={t("reviewsTitle")} />
 
           {x.faqs.length > 0 ? (
             <section aria-labelledby="faq"><h2 id="faq">{t("faq")}</h2>

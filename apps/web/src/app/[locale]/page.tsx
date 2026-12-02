@@ -6,7 +6,8 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@lalibela/site-config";
 import { DestinationCard, TourCard } from "@/components/cards";
 import { JsonLd } from "@/components/json-ld";
 import { Picture } from "@/components/picture";
-import { destinations, festivals, settings, tours } from "@/lib/data";
+import { destinations, festivals, reviews, settings, tours } from "@/lib/data";
+import { Reviews } from "@/components/reviews";
 import { origin, pageMetadata } from "@/lib/seo";
 import { whatsappHref } from "@/lib/whatsapp";
 
@@ -25,7 +26,7 @@ export default async function Home({ params }: Props) {
   const locale = raw as Locale;
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  const [tourList, places, feasts, s] = await Promise.all([tours(locale), destinations(locale), festivals(locale), settings(locale)]);
+  const [tourList, places, feasts, s, guests] = await Promise.all([tours(locale), destinations(locale), festivals(locale), settings(locale), reviews(locale, undefined, 6)]);
   const all = tourList.data?.items ?? [];
   const featured = [...all.filter((x) => x.featured), ...all.filter((x) => !x.featured)].slice(0, 6);
   const heroImage = featured[0]?.cover ?? places.data?.[0]?.cover ?? null;
@@ -114,6 +115,10 @@ export default async function Home({ params }: Props) {
             </div>
           </div>
         </section>
+      ) : null}
+
+      {guests.data && guests.data.count > 0 ? (
+        <div className="lw-band"><div className="lw-container"><Reviews list={guests.data} locale={locale} title={t("reviewsTitle")} showTour /></div></div>
       ) : null}
 
       <section className="lw-band" aria-labelledby="plan-title">

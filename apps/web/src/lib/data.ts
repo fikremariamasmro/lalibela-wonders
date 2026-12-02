@@ -86,3 +86,9 @@ export const resolveRedirect = (path: string) =>
 
 /** Display rates for showing prices in EUR, GBP and ETB (charged in US dollars). Refreshed by the worker's daily job. */
 export const rates = () => publicFetch<{ base: string; rates: Record<string, number>; updatedAtUtc: string | null }>("/api/v1/public/payments/rates", ["rates"]);
+
+export interface PublicReview { displayName: string; country: string | null; rating: number; title: string | null; text: string; locale: string; publishedAtUtc: string; tourTitle: string | null; tourSlug: string | null }
+export interface ReviewList { items: PublicReview[]; count: number; average: number }
+/** Published reviews, newest first; for one tour with its slug. Revalidated when staff publish or hide one. */
+export const reviews = (locale: Locale, tour?: string, limit = 6) =>
+  publicFetch<ReviewList>(`/api/v1/public/bookings/reviews?${q({ locale, tour, limit })}`, ["reviews"]);

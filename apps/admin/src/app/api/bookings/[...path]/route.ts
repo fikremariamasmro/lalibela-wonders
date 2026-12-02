@@ -10,6 +10,8 @@ const ROUTES: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: new RegExp(`^bookings/${G}/quote-draft$`) },
   { method: "POST", pattern: new RegExp(`^bookings/${G}/(quotes|confirm|cancel|decline|complete)$`) },
   { method: "PUT", pattern: new RegExp(`^bookings/${G}/travellers$`) },
+  { method: "POST", pattern: /^reviews$/ },
+  { method: "PUT", pattern: new RegExp(`^reviews/${G}$`) },
 ];
 const QUERY = ["tourId", "adults", "children"];
 

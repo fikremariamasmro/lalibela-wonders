@@ -5,7 +5,7 @@
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { totp } from "../import-resources/lib.mjs";
-import { LOCALES, aboutPage, readV1, settingsFrom, v1Redirects } from "./lib.mjs";
+import { LOCALES, aboutPage, readV1, settingsFrom, shortName, v1Redirects } from "./lib.mjs";
 import { LEGAL } from "./legal.mjs";
 
 const { values: args } = parseArgs({
@@ -113,6 +113,19 @@ for (const [i, l] of LEGAL.entries()) {
   }, token);
   if (l.publish) page = await must("POST", `${C}/pages/${page.id}/publish`, {}, token);
   console.log(`${l.key.padEnd(8)} created${l.publish ? ` and published at /en/${l.slug}` : " as a draft (to confirm with Dave)"}`);
+}
+
+// ---- v1 testimonials: added as reviews "to read", for Dave to check before any is published -----------------------
+
+const existingReviews = (await must("GET", "/api/v1/bookings/reviews?pageSize=100", null, token)).items;
+for (const r of v1.testimonials) {
+  const displayName = shortName(r.name);
+  if (existingReviews.some((x) => x.sourceNote?.startsWith("v1") && x.displayName === displayName)) { console.log(`review   ${displayName}: exists, left as it is`); continue; }
+  await must("POST", "/api/v1/bookings/reviews", {
+    tourId: null, rating: Math.min(5, Math.max(1, Number(r.rating) || 5)), title: null, text: r.comment, displayName, country: null, locale: "en",
+    sourceNote: `v1 site testimonial (${r.location}): check it's a real review`,
+  }, token);
+  console.log(`review   ${displayName}: added as "to read"`);
 }
 
 // ---- Settings: only what is still empty -------------------------------------------------------------------

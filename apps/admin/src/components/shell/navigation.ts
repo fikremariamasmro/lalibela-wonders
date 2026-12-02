@@ -1,5 +1,5 @@
 import {
-  CalendarCheck, Wallet, FileText, Inbox, SlidersHorizontal, CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
+  CalendarCheck, Star, Wallet, FileText, Inbox, SlidersHorizontal, CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
   ShoppingCart, UserRound, type LucideIcon,
 } from "lucide-react";
 
@@ -76,6 +76,7 @@ export const MODULES: ModuleDef[] = [
       { href: "/travel/enquiries", label: "enquiries", icon: Inbox, permission: "bookings.view" },
       { href: "/travel/bookings", label: "bookings", icon: CalendarCheck, permission: "bookings.view" },
       { href: "/travel/payments", label: "payments", icon: Wallet, permission: "payments.view" },
+      { href: "/travel/reviews", label: "reviews", icon: Star, permission: "bookings.view" },
       { href: "/travel/tours", label: "tours", icon: Map, permission: "catalog.view" },
       { href: "/travel/destinations", label: "destinations", icon: MapPin, permission: "catalog.view" },
       { href: "/travel/festivals", label: "festivals", icon: Sparkles, permission: "catalog.view" },
