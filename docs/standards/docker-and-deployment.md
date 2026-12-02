@@ -78,10 +78,34 @@ Migrations must be backward-compatible with the previous app version (expand, th
 6. After the first deploy, upload one image in the admin and open its 640 px WebP. That checks R2's signing settings end to end.
 
 ## Operations scripts
-Now: `deploy.sh`, `backup.sh` (the database and key ring before each deploy) and `nginx-sites.sh`.
-Still to adapt from BranaPay before launch (plan 1.5, "Backups"): `offsite-backup.sh` (to R2, 30-day
-retention), `restore.sh` / `restore-latest.sh`, `server-check.sh` (disk, certificates, containers).
-Restore is tested quarterly and the result noted in `docs/releases/`.
+All in `scripts/deploy/`, run from the deploy directory (where `.env` and `docker-compose.prod.yml` are).
+
+| Script | What | When |
+|---|---|---|
+| `deploy.sh` | Pull, back up, migrate, start, check health, roll back on failure | Every deploy (CI) |
+| `backup.sh` | `backups/<time>/`: `database.dump` (pg_dump custom format) and `dp-keys.tar.gz` (the data-protection key ring); keeps 14 days | Before every deploy, and nightly through `offsite-backup.sh` |
+| `offsite-backup.sh` | `backup.sh`, checks the dump reads back, copies it to an rclone remote (an encrypted "crypt" remote over R2), keeps 30 dailies and 400 days of monthlies, reports to Telegram | Nightly, cron |
+| `restore-test.sh <folder>` | Restores a backup into a throwaway PostgreSQL, counts the rows people rely on, checks the key ring | Quarterly and after any backup change; note the result in `docs/releases/` |
+| `restore.sh <folder>` | Puts a backup back: asks for the database name, backs up what is there, stops the apps, restores the database and key ring, starts again | Only to recover |
+| `server-check.sh` | Disk, memory, containers, each public address (home, tours, shop, media, admin sign-in, API health) and certificate expiry; Telegram on a change only; pings `SERVER_CHECK_URL` so a dead server is noticed too | Every 5 minutes, cron |
+| `nginx-sites.sh` | The reverse proxy's sites | When hosts change |
+
+Cron on each server (production; the test server the same with its own folder):
+```
+30 2 * * *   cd /home/<user>/lalibela-wonders-prod && bash scripts/deploy/offsite-backup.sh >> backups/offsite.log 2>&1
+*/5 * * * *  cd /home/<user>/lalibela-wonders-prod && bash scripts/deploy/server-check.sh >> backups/server-check.log 2>&1
+```
+
+`backup.env` next to `.env` (mode 600, `KEY=value` lines, read without being run as shell): `BACKUP_REMOTE`
+(e.g. `lw-offsite:`), `BACKUP_REMOTE_KEEP_DAYS`, `BACKUP_MONTHLY_KEEP_DAYS`, `BACKUP_HOST`, `TELEGRAM_BOT_TOKEN`,
+`TELEGRAM_CHAT_ID` (the same group as BranaPay's alerts or its own), `HEALTHCHECK_URL` (pinged after a good backup),
+`SERVER_CHECK_URL` (pinged every check), `DISK_WARN_PERCENT`, `MEMORY_WARN_PERCENT`, `CERT_WARN_DAYS`.
+
+**Backups and restore.** Images live in R2 with object versioning on (see above), so a deleted or overwritten
+original can be recovered from R2 itself for 30 days; the database holds which images exist. A full recovery is:
+new server → `deploy.sh` with the same `.env` → `rclone copy` the latest backup folder back → `restore.sh` on it.
+The restore test was first run on 2 December 2026 against the local stack: 408 KB backup, restored in 1 s, all
+tables present, one key in the ring; `restore.sh` round trip brought every app back healthy.
 
 ## Environment keys (minimum)
 The full list, with defaults, is `.env.example`; differences per environment are in [Environments](environments.md).
