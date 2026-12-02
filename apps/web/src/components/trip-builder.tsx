@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CountrySelect } from "./country-select";
+import { Turnstile } from "./turnstile";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, MessageCircle, Minus, Plus, Send } from "lucide-react";
 import type { Image } from "@/lib/data";
 import { Picture } from "./picture";
@@ -35,10 +36,12 @@ export function TripBuilder({ locale, places, whatsapp }: { locale: string; plac
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [human, setHuman] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   const [done, setDone] = useState<string | null>(null);
   const today = new Date().toISOString().slice(0, 10);
   const field = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
-  const FIELDS = ["name", "email", "phone", "country", "startDate", "adults", "children", "message", "interests", "consent"];
+  const FIELDS = ["turnstile", "name", "email", "phone", "country", "startDate", "adults", "children", "message", "interests", "consent"];
   const err = (k: string) => (errors[k] ? (FIELDS.includes(k) ? te(`error.${k}`) : t(`error.${k}`)) : undefined);
 
   const toggle = (list: string[], set: (x: string[]) => void, value: string) => set(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
@@ -50,12 +53,13 @@ export function TripBuilder({ locale, places, whatsapp }: { locale: string; plac
     try {
       const response = await fetch("/api/enquiry", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify({ turnstile: human,
           ...v, locale, source: "builder", destinations: chosen, days, budget: budget || null, comfort, startDate, flexibleDates: flexible, adults, children, interests, consent,
         }),
       });
       const body = (await response.json().catch(() => ({}))) as { success?: boolean; errors?: Errors; data?: { reference?: string } };
       if (response.ok && body.success) { setDone(body.data?.reference ?? ""); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      setRetry((n) => n + 1);
       if (body.errors) {
         setErrors(body.errors);
         const first = Math.min(...Object.keys(body.errors).map((k) => FIELD_STEP[k] ?? 3));
@@ -200,6 +204,8 @@ export function TripBuilder({ locale, places, whatsapp }: { locale: string; plac
             <div aria-hidden="true" className="lw-hp"><label>Website<input name="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={field("website")} /></label></div>
             <label className="lw-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={Boolean(err("consent"))} /><span>{te("consent")}</span></label>
             {err("consent") ? <small className="lw-field-error">{err("consent")}</small> : null}
+            <Turnstile locale={locale} onToken={setHuman} resetKey={retry} />
+            {err("turnstile") ? <small className="lw-field-error">{err("turnstile")}</small> : null}
           </fieldset>
         ) : null}
 

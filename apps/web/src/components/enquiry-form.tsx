@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { CountrySelect } from "./country-select";
+import { Turnstile } from "./turnstile";
 import { CheckCircle2, Minus, MessageCircle, Plus, Send } from "lucide-react";
 
 const INTERESTS = ["history", "culture", "faith", "festivals", "trekking", "nature", "wildlife", "photography", "adventure", "people"] as const;
@@ -21,12 +22,14 @@ export function EnquiryForm({ locale, tourSlug, tourTitle, whatsapp }: { locale:
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [human, setHuman] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   const [done, setDone] = useState<string | null>(null);
   const today = new Date().toISOString().slice(0, 10);
 
 
   const field = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
-  const FIELDS = ["name", "email", "phone", "country", "startDate", "adults", "children", "message", "interests", "consent"];
+  const FIELDS = ["turnstile", "name", "email", "phone", "country", "startDate", "adults", "children", "message", "interests", "consent"];
   const err = (k: string) => (errors[k] ? (FIELDS.includes(k) ? t(`error.${k}`) : errors[k][0]) : undefined);
   const describedBy = (k: string) => (err(k) ? `enq-${k}-error` : undefined);
 
@@ -36,11 +39,12 @@ export function EnquiryForm({ locale, tourSlug, tourTitle, whatsapp }: { locale:
     try {
       const response = await fetch("/api/enquiry", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...v, locale, tourSlug, flexibleDates: flexible, adults, children, interests, consent }),
+        body: JSON.stringify({ turnstile: human, ...v, locale, tourSlug, flexibleDates: flexible, adults, children, interests, consent }),
       });
       const body = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string; errors?: Errors; data?: { reference?: string } };
       if (response.ok && body.success) { setDone(body.data?.reference ?? ""); return; }
       if (body.errors) setErrors(body.errors);
+      setRetry((n) => n + 1);
       setFailure(response.status === 429 || response.status === 409 ? t("tooMany") : body.errors ? t("checkFields") : t("failed"));
     } catch {
       setFailure(t("failed"));
@@ -136,6 +140,8 @@ export function EnquiryForm({ locale, tourSlug, tourTitle, whatsapp }: { locale:
         <span>{t("consent")}</span>
       </label>
       {err("consent") ? <small className="lw-field-error" id="enq-consent-error">{err("consent")}</small> : null}
+      <Turnstile locale={locale} onToken={setHuman} resetKey={retry} />
+      {err("turnstile") ? <small className="lw-field-error">{err("turnstile")}</small> : null}
       <button type="submit" className="lw-cta lw-cta-gold" disabled={busy}><Send size={18} aria-hidden="true" />{busy ? t("sending") : t("send")}</button>
       <p className="lw-note">{t("promise")}</p>
     </form>

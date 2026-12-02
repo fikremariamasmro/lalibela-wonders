@@ -1,3 +1,6 @@
+using Npgsql;
+using LalibelaWonders.Shared.Http;
+using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Modules.Catalog;
 using LalibelaWonders.Modules.Bookings;
 using LalibelaWonders.Modules.Content;
@@ -38,6 +41,7 @@ builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:KeyPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "dp-keys")));
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddTurnstile();
 builder.Services.AddScoped<OutboxDispatcher>();
 // One dispatch loop per lane (AddSingleton, not AddHostedService, which keeps only one of a type).
 foreach (var lane in Enum.GetValues<OutboxLane>())
@@ -45,6 +49,10 @@ foreach (var lane in Enum.GetValues<OutboxLane>())
 builder.Services.AddHostedService<WorkerHeartbeatService>();
 builder.Services.AddHostedService<RecurringJobsWorker>();
 builder.Services.AddHealthChecks().AddNpgSql(connectionString, name: "postgres", tags: ["ready"]);
+// Traces and metrics, when a collector is configured (docs/standards/observability.md).
+var gitSha = Path.Combine(AppContext.BaseDirectory, "git-sha.txt");
+builder.Services.AddTelemetry(builder.Configuration, "lw-worker", File.Exists(gitSha) ? File.ReadAllText(gitSha).Trim() : "dev", tracing: t => t.AddNpgsql());
+if (Telemetry.Enabled(builder.Configuration)) builder.Services.AddHostedService<OpsMetrics>();
 
 // The modules whose outbox handlers and recurring jobs the worker runs, in the API host's order.
 IModule[] modules = [new IdentityModule(), new NotificationsModule(), new MediaModule(), new CatalogModule(), new ContentModule(), new PaymentsModule(), new BookingsModule()];

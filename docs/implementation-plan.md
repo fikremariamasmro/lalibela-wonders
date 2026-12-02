@@ -134,9 +134,9 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [ ] Booking page copy: what happens next, when payment instructions arrive, WhatsApp option
 
 ### 1.5 Hardening — weeks 9–10
-- [ ] Rate limits (enquiry, trip request, login), Turnstile, CORS to own origins, request size limits
+- [x] Rate limits (enquiry, trip request, login), Turnstile, CORS to own origins, request size limits (2026-12-02: Turnstile on enquiry, trip builder and review forms, on when keys are set)
 - [ ] Security headers test, ZAP baseline clean, Trivy clean, secrets scan clean
-- [ ] Observability: JSON logs, OpenTelemetry, uptime checks (each public host, a tour, enquiry, admin login), Telegram alerts
+- [x] Observability: JSON logs, OpenTelemetry, uptime checks (each public host, a tour, enquiry, admin login), Telegram alerts (2026-12-02: OTLP export and ops metrics, server-check.sh; the Grafana account and Telegram bot are set on the servers)
 - [x] Backups: nightly encrypted `pg_dump` off-site, R2 versioning, restore test documented (2026-12-02: backup now includes the key ring; off-site copy, restore, restore test and server check scripts; cron and settings in docker-and-deployment.md; setting the rclone remote and Telegram bot on the servers is left)
 
 ### 1.6 Content and launch — weeks 10–12

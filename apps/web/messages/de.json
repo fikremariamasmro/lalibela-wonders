@@ -270,7 +270,8 @@
       "children": "0 bis 20 Kinder.",
       "message": "Höchstens 2.000 Zeichen.",
       "interests": "Bitte aus der Liste wählen.",
-      "consent": "Bitte stimmen Sie zu, damit wir Ihnen antworten können."
+      "consent": "Bitte stimmen Sie zu, damit wir Ihnen antworten können.",
+      "turnstile": "Bitte bestätigen Sie, dass Sie kein Roboter sind, und senden Sie erneut."
     },
     "searchCountry": "Land suchen…",
     "noCountry": "Kein passendes Land",
@@ -402,7 +403,8 @@
       "displayName": "Bitte den anzuzeigenden Namen.",
       "consent": "Bitte stimmen Sie zu, dass wir Ihre Bewertung zeigen dürfen.",
       "title": "Höchstens 120 Zeichen.",
-      "country": "Bitte wählen Sie ein Land."
+      "country": "Bitte wählen Sie ein Land.",
+      "turnstile": "Bitte bestätigen Sie, dass Sie kein Roboter sind, und senden Sie erneut."
     }
   }
 }

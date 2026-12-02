@@ -6,7 +6,7 @@ import { apiUrl } from "@lalibela/site-config";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY = 8 * 1024;
-const TEXT = ["name", "email", "phone", "country", "locale", "tourSlug", "startDate", "message", "website", "source", "budget", "comfort"] as const;
+const TEXT = ["name", "email", "phone", "country", "locale", "tourSlug", "startDate", "message", "website", "source", "budget", "comfort", "turnstile"] as const;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

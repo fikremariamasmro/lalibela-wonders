@@ -3,7 +3,7 @@ namespace LalibelaWonders.Modules.Bookings.Contracts;
 public sealed record EnquiryRequest(
     string? Name, string? Email, string? Phone, string? Country, string? Locale, string? TourSlug, Guid? TourId, DateOnly? StartDate, bool FlexibleDates,
     int Adults, int Children, string? Message, IReadOnlyList<string>? Interests, bool Consent, string? Website, string? Source = null,
-    IReadOnlyList<Guid>? Destinations = null, int? Days = null, string? Budget = null, string? Comfort = null);
+    IReadOnlyList<Guid>? Destinations = null, int? Days = null, string? Budget = null, string? Comfort = null, string? Turnstile = null);
 
 public sealed record UpdateBookingRequest(
     string? Version, string? Name, string? Email, string? Phone, string? Country, string? Locale, DateOnly? StartDate, bool FlexibleDates,
@@ -47,7 +47,7 @@ public sealed record EnquiryReceived(string Reference);
 
 // ---- Reviews ------------------------------------------------------------------------------------
 
-public sealed record SubmitReviewRequest(string? Token, int Rating, string? Title, string? Text, string? DisplayName, string? Country, bool Consent, string? Website);
+public sealed record SubmitReviewRequest(string? Token, int Rating, string? Title, string? Text, string? DisplayName, string? Country, bool Consent, string? Website, string? Turnstile = null);
 public sealed record AddReviewRequest(Guid? TourId, int Rating, string? Title, string? Text, string? DisplayName, string? Country, string? Locale, string? SourceNote);
 public sealed record ModerateReviewRequest(string? Version, string? Status, string? DisplayName, string? Title, string? Text);
 

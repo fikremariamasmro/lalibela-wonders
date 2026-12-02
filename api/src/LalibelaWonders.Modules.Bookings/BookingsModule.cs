@@ -45,14 +45,14 @@ public sealed class BookingsModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/v1/public/bookings/enquiries", (EnquiryRequest body, EnquiryCommandHandlers h, CancellationToken ct) => h.SubmitAsync(body, ct))
+        app.MapPost("/api/v1/public/bookings/enquiries", (EnquiryRequest body, HttpContext http, EnquiryCommandHandlers h, CancellationToken ct) => h.SubmitAsync(body, http.Connection.RemoteIpAddress?.ToString(), ct))
             .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicWrite);
 
         app.MapGet("/api/v1/public/bookings/reviews", (string? tour, string? locale, int? limit, ReviewQueryHandlers h, CancellationToken ct) => h.PublicListAsync(tour, locale, limit, ct))
             .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicRead);
         app.MapGet("/api/v1/public/bookings/reviews/link/{token}", (string token, ReviewQueryHandlers h, CancellationToken ct) => h.LinkAsync(token, ct))
             .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicRead);
-        app.MapPost("/api/v1/public/bookings/reviews", (SubmitReviewRequest body, ReviewCommandHandlers h, CancellationToken ct) => h.SubmitAsync(body, ct))
+        app.MapPost("/api/v1/public/bookings/reviews", (SubmitReviewRequest body, HttpContext http, ReviewCommandHandlers h, CancellationToken ct) => h.SubmitAsync(body, http.Connection.RemoteIpAddress?.ToString(), ct))
             .WithTags("Bookings (public)").AllowAnonymous().RequireRateLimiting(RateLimitPolicies.PublicWrite);
 
         var g = app.MapGroup("/api/v1/bookings").WithTags("Bookings").RequireAuthorization();

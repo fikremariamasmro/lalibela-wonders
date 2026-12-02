@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const str = (k: string) => (typeof raw[k] === "string" && (raw[k] as string).trim() ? (raw[k] as string).trim() : null);
   const body = {
     token: str("token"), rating: typeof raw.rating === "number" && Number.isInteger(raw.rating) ? raw.rating : 0, title: str("title"), text: str("text"),
-    displayName: str("displayName"), country: str("country"), consent: raw.consent === true, website: str("website"),
+    displayName: str("displayName"), country: str("country"), consent: raw.consent === true, website: str("website"), turnstile: str("turnstile"),
   };
   try {
     const response = await fetch(`${apiUrl()}/api/v1/public/bookings/reviews`, {

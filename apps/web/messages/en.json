@@ -270,7 +270,8 @@
       "children": "0 to 20 children.",
       "message": "At most 2,000 characters.",
       "interests": "Please choose from the list.",
-      "consent": "Please agree so that we can answer you."
+      "consent": "Please agree so that we can answer you.",
+      "turnstile": "Please confirm you're not a robot, then send again."
     },
     "searchCountry": "Search countries…",
     "noCountry": "No country matches",
@@ -402,7 +403,8 @@
       "displayName": "The name to show, please.",
       "consent": "Please agree that we may show your review.",
       "title": "At most 120 characters.",
-      "country": "Choose a country."
+      "country": "Choose a country.",
+      "turnstile": "Please confirm you're not a robot, then send again."
     }
   }
 }

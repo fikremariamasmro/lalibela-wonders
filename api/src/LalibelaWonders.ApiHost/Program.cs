@@ -1,3 +1,7 @@
+using Npgsql;
+using LalibelaWonders.Shared.Http;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using System.Net;
 using LalibelaWonders.ApiHost.Infrastructure;
 using LalibelaWonders.Shared;
@@ -27,6 +31,11 @@ builder.WebHost.ConfigureKestrel(o =>
     o.AddServerHeader = false;
     o.Limits.MaxRequestBodySize = builder.Configuration.GetValue<long?>("RequestLimits:MaxBodyBytes") ?? 256 * 1024;
 });
+// Traces and metrics, when a collector is configured; health probes aren't traced (docs/standards/observability.md).
+builder.Services.AddTelemetry(builder.Configuration, "lw-api", AppVersion.Current,
+    tracing: t => t.AddAspNetCoreInstrumentation(o => o.Filter = http => !http.Request.Path.StartsWithSegments("/health")).AddNpgsql(),
+    metrics: m => m.AddAspNetCoreInstrumentation());
+builder.Services.AddTurnstile();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);

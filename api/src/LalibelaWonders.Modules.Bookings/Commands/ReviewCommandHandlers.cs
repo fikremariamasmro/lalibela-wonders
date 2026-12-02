@@ -6,6 +6,7 @@ using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Catalog;
 using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Http;
 using LalibelaWonders.Shared.Localization;
 using LalibelaWonders.Shared.Outbox;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +16,7 @@ namespace LalibelaWonders.Modules.Bookings.Commands;
 
 /// <summary>Reviews: written by travellers through their link, added by staff from elsewhere, published or hidden by staff
 /// (docs/modules/bookings/workflows.md#reviews).</summary>
-internal sealed class ReviewCommandHandlers(BookingStore store, BookingNotifier notify, ICatalogLookup catalog)
+internal sealed class ReviewCommandHandlers(BookingStore store, BookingNotifier notify, ICatalogLookup catalog, ITurnstile turnstile)
 {
     private const string Entity = "review";
     private const string Gone = "This review link has been used or has expired. Thank you! For anything else, write to us on WhatsApp.";
@@ -38,9 +39,11 @@ internal sealed class ReviewCommandHandlers(BookingStore store, BookingNotifier 
     private void Changed() => store.Db.Stage(BookingsMessages.ReviewsChanged, "{}");
 
     /// <summary>A traveller's review, through the link in their review email. One per booking; pending until staff publish it.</summary>
-    public async Task<IResult> SubmitAsync(SubmitReviewRequest r, CancellationToken ct)
+    public async Task<IResult> SubmitAsync(SubmitReviewRequest r, string? remoteIp, CancellationToken ct)
     {
         if (!string.IsNullOrEmpty(r.Website)) return ApiResults.Created(new { }, "Thank you.");
+        if (!await turnstile.VerifyAsync(r.Turnstile, remoteIp, ct))
+            return ApiResults.Validation("Please confirm you're not a robot.", new Dictionary<string, string[]> { ["turnstile"] = ["Please confirm you're not a robot."] });
         if (!ReviewTokens.LooksValid(r.Token)) return ApiResults.NotFound(Gone);
         var hash = ReviewTokens.Hash(r.Token!);
         var b = await store.Db.Bookings.FirstOrDefaultAsync(x => x.ReviewTokenHash == hash, ct);

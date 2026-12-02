@@ -40,6 +40,13 @@ x-dotnet-env: &dotnet-env
   Revalidation__Targets__0: http://web:3000
   Revalidation__Targets__1: http://shop:3000
   Revalidation__Targets__2: http://media:3000
+  # Cloudflare Turnstile on the public forms: empty = off (docs/standards/security.md).
+  Turnstile__SecretKey: ${TURNSTILE_SECRET_KEY:-}
+  # Traces and metrics: empty = off (docs/standards/observability.md).
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+  OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-grpc}
+  DEPLOYMENT_ENVIRONMENT: ${LW_ENVIRONMENT}
 
 x-web-env: &web-env
   LW_ENVIRONMENT: ${LW_ENVIRONMENT}
@@ -49,6 +56,7 @@ x-web-env: &web-env
   MEDIA_PUBLIC_URL: ${MEDIA_PUBLIC_URL}
   ADMIN_PUBLIC_URL: ${ADMIN_PUBLIC_URL}
   COOKIE_DOMAIN: ${COOKIE_DOMAIN}
+  TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
 
 x-web: &web
   restart: always

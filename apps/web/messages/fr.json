@@ -270,7 +270,8 @@
       "children": "De 0 à 20 enfants.",
       "message": "2 000 caractères au maximum.",
       "interests": "Choisissez dans la liste.",
-      "consent": "Merci de donner votre accord pour que nous puissions vous répondre."
+      "consent": "Merci de donner votre accord pour que nous puissions vous répondre.",
+      "turnstile": "Merci de confirmer que vous n'êtes pas un robot, puis renvoyez."
     },
     "searchCountry": "Rechercher un pays…",
     "noCountry": "Aucun pays ne correspond",
@@ -402,7 +403,8 @@
       "displayName": "Le nom à afficher, s'il vous plaît.",
       "consent": "Merci d'accepter que nous publiions votre avis.",
       "title": "120 caractères au maximum.",
-      "country": "Choisissez un pays."
+      "country": "Choisissez un pays.",
+      "turnstile": "Merci de confirmer que vous n'êtes pas un robot, puis renvoyez."
     }
   }
 }

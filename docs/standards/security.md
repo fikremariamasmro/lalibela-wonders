@@ -23,3 +23,10 @@ Target: OWASP ASVS level 2; PCI DSS SAQ A (we never see card data).
 
 ## Reporting
 Security issues go to the tech lead privately; fixes ship as a patch release with notes in `docs/releases/`.
+
+## Turnstile (2026-12-02)
+The enquiry form, the trip builder and the review form show Cloudflare Turnstile when the web app has
+`TURNSTILE_SITE_KEY` (fetched at runtime from `/api/config`, as pages are built once for every environment); the
+API refuses a send without a token Cloudflare confirms when it has `Turnstile:SecretKey` (env `TURNSTILE_SECRET_KEY`),
+passing the client's address. Both empty: off (local, tests). If Cloudflare can't be reached, the send is refused and
+the form suggests WhatsApp. The site's CSP always allows `https://challenges.cloudflare.com` for scripts and frames.

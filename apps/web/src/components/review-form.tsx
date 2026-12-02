@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, Send, Star } from "lucide-react";
 import { CountrySelect } from "./country-select";
+import { Turnstile } from "./turnstile";
 
 /** The traveller's review, through their personal link (docs/modules/bookings/workflows.md#reviews). */
 export function ReviewForm({ locale, token, name, country }: { locale: string; token: string; name: string; country: string | null }) {
@@ -15,8 +16,10 @@ export function ReviewForm({ locale, token, name, country }: { locale: string; t
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [human, setHuman] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
   const [done, setDone] = useState(false);
-  const FIELDS = ["rating", "text", "displayName", "consent", "title", "country"];
+  const FIELDS = ["turnstile", "rating", "text", "displayName", "consent", "title", "country"];
   const err = (k: string) => (errors[k] ? (FIELDS.includes(k) ? t(`error.${k}`) : errors[k][0]) : undefined);
 
   async function submit(e: FormEvent) {
@@ -24,10 +27,11 @@ export function ReviewForm({ locale, token, name, country }: { locale: string; t
     setBusy(true); setFailure(null); setErrors({});
     try {
       const response = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, rating, ...v, country: v.country || null, title: v.title || null, consent }) });
+        body: JSON.stringify({ turnstile: human, token, rating, ...v, country: v.country || null, title: v.title || null, consent }) });
       const body = (await response.json().catch(() => ({}))) as { success?: boolean; errors?: Record<string, string[]> };
       if (response.ok && body.success) { setDone(true); return; }
       if (body.errors) setErrors(body.errors);
+      setRetry((n) => n + 1);
       setFailure(response.status === 404 ? t("gone") : body.errors ? t("checkFields") : t("failed"));
     } catch {
       setFailure(t("failed"));
@@ -83,6 +87,8 @@ export function ReviewForm({ locale, token, name, country }: { locale: string; t
       <div aria-hidden="true" className="lw-hp"><label>Website<input tabIndex={-1} autoComplete="off" value={v.website} onChange={(e) => setV((x) => ({ ...x, website: e.target.value }))} /></label></div>
       <label className="lw-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={Boolean(err("consent"))} /><span>{t("consent")}</span></label>
       {err("consent") ? <small className="lw-field-error">{err("consent")}</small> : null}
+      <Turnstile locale={locale} onToken={setHuman} resetKey={retry} />
+      {err("turnstile") ? <small className="lw-field-error">{err("turnstile")}</small> : null}
       <button type="submit" className="lw-cta lw-cta-gold" disabled={busy}><Send size={18} aria-hidden="true" />{busy ? t("sending") : t("send")}</button>
     </form>
   );

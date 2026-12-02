@@ -5,20 +5,23 @@ using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Catalog;
 using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Http;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace LalibelaWonders.Modules.Bookings.Commands;
 
 /// <summary>Enquiries: from the tours site, or added by staff after a WhatsApp message or a call (docs/modules/bookings/workflows.md).</summary>
-internal sealed class EnquiryCommandHandlers(BookingStore store, BookingNotifier notify, ICatalogLookup catalog)
+internal sealed class EnquiryCommandHandlers(BookingStore store, BookingNotifier notify, ICatalogLookup catalog, ITurnstile turnstile)
 {
     private const int PerEmailPerHour = 5;
 
-    public async Task<IResult> SubmitAsync(EnquiryRequest request, CancellationToken ct)
+    public async Task<IResult> SubmitAsync(EnquiryRequest request, string? remoteIp, CancellationToken ct)
     {
         // A robot filled in the hidden field: answer as if it worked, store nothing.
         if (!string.IsNullOrEmpty(request.Website)) return ApiResults.Created(new EnquiryReceived("LW-0000-0000"), "Thank you.");
+        if (!await turnstile.VerifyAsync(request.Turnstile, remoteIp, ct))
+            return ApiResults.Validation("Please confirm you're not a robot.", new Dictionary<string, string[]> { ["turnstile"] = ["Please confirm you're not a robot."] });
         var errors = EnquiryRules.Check(request, store.Today, consentNeeded: true);
         if (errors.Count > 0) return ApiResults.Validation("Please check the highlighted fields.", errors);
         var email = request.Email!.Trim();
