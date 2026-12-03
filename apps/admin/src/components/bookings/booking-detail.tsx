@@ -32,7 +32,7 @@ export function BookingView({ booking, destinationNames, ledger, instructionsSet
           { key: "overview", label: t("tabs.overview"), content: <OverviewPanel booking={b} destinationNames={destinationNames} tours={tours} canEdit={b.actions.includes("edit")} /> },
           { key: "quote", label: b.quotes.length ? t("tabs.quoteN", { n: b.quotes.length }) : t("tabs.quote"),
             content: <QuotePanel booking={b} tours={tours} canQuote={b.actions.includes("quote")} instructionsSet={instructionsSet} /> },
-          ...(can.payView ? [{ key: "payments", label: t("tabs.payments"), content: <PaymentsPanel booking={b} ledger={ledger} can={can} /> }] : []),
+          ...(can.payView ? [{ key: "payments", label: t("tabs.payments"), content: <PaymentsPanel owner={{ type: "booking", id: b.id, reference: b.reference, closed: b.status === "cancelled" || b.status === "declined" }} ledger={ledger} can={can} /> }] : []),
           { key: "travellers", label: b.travellers.length ? t("tabs.travellersN", { n: b.travellers.length }) : t("tabs.travellers"),
             content: <TravellersPanel booking={b} canEdit={can.manage && b.actions.includes("edit")} /> },
           { key: "history", label: t("tabs.history"), content: <HistoryPanel booking={b} /> },

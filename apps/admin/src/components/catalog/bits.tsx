@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -72,8 +72,16 @@ function Library({ open, onOpenChange, value, onPick, scope = "travel" }: { open
     const result = await sendJson<{ items: LibraryItem[] }>(`/api/media/assets?scope=${scope}&search=${encodeURIComponent(query)}`, undefined, "GET");
     setItems(result.data?.items ?? []);
   }
+  // The parent opens the dialog (onOpenChange only fires for the dialog's own changes), so load when it opens.
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!open || loaded.current) return;
+    loaded.current = true;
+    const query = `/api/media/assets?scope=${scope}&search=`;
+    void sendJson<{ items: LibraryItem[] }>(query, undefined, "GET").then((result) => setItems(result.data?.items ?? []));
+  }, [open, scope]);
   return (
-    <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (o && items === null) void load(""); }}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl sm:max-w-3xl">
         <DialogHeader><DialogTitle>{t("image.library")}</DialogTitle></DialogHeader>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void load(search); }}>
@@ -136,8 +144,8 @@ export function ImagePicker({ label, value, images, onChange, disabled, error, s
 }
 
 /** Several images in order: add from the library, move, remove. */
-export function GalleryPicker({ label, value, images, onChange, disabled, error }: {
-  label: string; value: string[]; images: Record<string, MediaImage>; onChange: (ids: string[]) => void; disabled?: boolean; error?: string;
+export function GalleryPicker({ label, value, images, onChange, disabled, error, scope }: {
+  label: string; value: string[]; images: Record<string, MediaImage>; onChange: (ids: string[]) => void; disabled?: boolean; error?: string; scope?: string;
 }) {
   const t = useTranslations("catalog");
   const [known, setKnown] = useState<Record<string, LibraryItem>>({});
@@ -170,7 +178,7 @@ export function GalleryPicker({ label, value, images, onChange, disabled, error 
         ) : null}
       </ul>
       <ErrorText text={error} />
-      <Library open={open} onOpenChange={setOpen} value={null} onPick={(item) => { if (!value.includes(item.id)) { onChange([...value, item.id]); setKnown((k) => ({ ...k, [item.id]: item })); } }} />
+      <Library open={open} onOpenChange={setOpen} value={null} scope={scope} onPick={(item) => { if (!value.includes(item.id)) { onChange([...value, item.id]); setKnown((k) => ({ ...k, [item.id]: item })); } }} />
     </div>
   );
 }

@@ -20,7 +20,7 @@ Out of scope: recording money (Payments), images (Media), page texts (Content).
 
 ## Ownership
 - Module code: `shop` · API: `api/src/LalibelaWonders.Modules.Shop` · Admin: Shop module (`apps/admin/src/components/shop`) · Public: `apps/shop` · Schema: `shop`
-- Phase: 2 · Status: API built; admin and site to build
+- Phase: 2 · Status: API and admin built; shop site to build
 
 ## Key entities
 Category, Artisan, Product, Variant, StockMovement, ShippingZone, ShippingRate, Order, OrderLine, OrderStatusChange.

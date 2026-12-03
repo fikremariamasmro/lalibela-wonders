@@ -28,6 +28,10 @@ internal sealed class ShopViews(ShopStore store, IMediaLookup media, IStaffNames
     public static IReadOnlyDictionary<string, string> LocaleStates(Dictionary<string, ShopTexts> t) =>
         Locales.Launch.ToDictionary(l => l, l => t.GetValueOrDefault(l)?.Status ?? "missing");
 
+    /// <summary>A small WebP of the image, for lists.</summary>
+    public static string? Preview(MediaImage? image) =>
+        image?.Sources.Where(s => s.Format == "webp").OrderBy(s => Math.Abs(s.Width - 320)).Select(s => s.Url).FirstOrDefault();
+
     public static VariantDto Variant(Variant v) => new(v.Id, v.Sku, v.Position, v.Options, v.PriceCents, v.WeightGrams, v.OnHand, v.Reserved, v.Active);
 
     /// <summary>What still stops a product from going live (docs/modules/shop/domain-model.md#business-rules).</summary>
@@ -49,9 +53,10 @@ internal sealed class ShopViews(ShopStore store, IMediaLookup media, IStaffNames
     {
         var slugs = await SlugsAsync("product", [p.Id], ct);
         var problems = await ProblemsAsync(p, ct);
+        var images = await media.FindAsync([.. new[] { p.CoverImageId }.OfType<Guid>().Concat(p.GalleryImageIds).Distinct()], ct);
         return new ProductDetail(p.Id, p.Code, p.Status, p.CategoryId, p.ArtisanId, p.Materials, p.OriginDestinationId, p.HsCode, p.CoverImageId, p.GalleryImageIds,
             p.Featured, p.SortOrder, Texts(p.Id, p.Translations, slugs), [.. p.Variants.OrderBy(v => v.Position).Select(Variant)], problems.Count == 0, problems,
-            p.PublishedAtUtc, p.UpdatedAtUtc, V(p.Version));
+            p.PublishedAtUtc, p.UpdatedAtUtc, V(p.Version), images);
     }
 
     public async Task<OrderDetail> OrderAsync(Caller caller, Order o, CancellationToken ct)

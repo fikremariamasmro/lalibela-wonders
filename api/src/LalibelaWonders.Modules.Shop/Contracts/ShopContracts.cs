@@ -36,17 +36,18 @@ public sealed record CheckoutRequest(
 // ---- Staff responses -----------------------------------------------------------------------------
 
 public sealed record LocaleTexts(string? Status, string? Slug, string? Name, string? Title, string? Summary, string? Body, string? Care, string? SeoTitle, string? SeoDescription);
-public sealed record CategoryDto(Guid Id, string Code, Guid? CoverImageId, int SortOrder, bool Active, IReadOnlyDictionary<string, LocaleTexts> Texts, int Products, string Version);
-public sealed record ArtisanDto(Guid Id, string Name, Guid? DestinationId, string? Place, Guid? PhotoId, int SortOrder, bool Active, IReadOnlyDictionary<string, string?> Stories, int Products, string Version);
+public sealed record CategoryDto(Guid Id, string Code, Guid? CoverImageId, MediaImage? Cover, int SortOrder, bool Active, IReadOnlyDictionary<string, LocaleTexts> Texts, int Products, string Version);
+public sealed record ArtisanDto(Guid Id, string Name, Guid? DestinationId, string? Place, Guid? PhotoId, MediaImage? Photo, int SortOrder, bool Active, IReadOnlyDictionary<string, string?> Stories, int Products, string Version);
 public sealed record VariantDto(Guid Id, string Sku, int Position, IReadOnlyDictionary<string, string> Options, int PriceCents, int WeightGrams, int OnHand, int Reserved, bool Active);
 public sealed record ProductSummary(
-    Guid Id, string Code, string? Title, string Status, Guid? CategoryId, string? Category, Guid? CoverImageId, int? PriceFromCents, int Available, int VariantCount,
+    Guid Id, string Code, string? Title, string Status, Guid? CategoryId, string? Category, Guid? CoverImageId, string? Preview, int? PriceFromCents, int Available, int VariantCount,
     IReadOnlyDictionary<string, string> Locales, bool Featured, int SortOrder, DateTimeOffset UpdatedAtUtc);
 public sealed record PublishProblem(string Code, string Message);
 public sealed record ProductDetail(
     Guid Id, string Code, string Status, Guid? CategoryId, Guid? ArtisanId, IReadOnlyList<string> Materials, Guid? OriginDestinationId, string? HsCode,
     Guid? CoverImageId, IReadOnlyList<Guid> GalleryImageIds, bool Featured, int SortOrder, IReadOnlyDictionary<string, LocaleTexts> Texts,
-    IReadOnlyList<VariantDto> Variants, bool Ready, IReadOnlyList<PublishProblem> Problems, DateTimeOffset? PublishedAtUtc, DateTimeOffset UpdatedAtUtc, string Version);
+    IReadOnlyList<VariantDto> Variants, bool Ready, IReadOnlyList<PublishProblem> Problems, DateTimeOffset? PublishedAtUtc, DateTimeOffset UpdatedAtUtc, string Version,
+    IReadOnlyDictionary<Guid, MediaImage> Images);
 public sealed record StockMovementDto(Guid Id, Guid VariantId, string Sku, int Change, string Reason, string? OrderReference, string? Note, string? ByName, DateTimeOffset AtUtc);
 public sealed record RateDto(Guid Id, string Method, int MaxWeightGrams, int PriceCents, int DaysMin, int DaysMax);
 public sealed record ZoneDto(Guid Id, string Name, IReadOnlyList<string> Countries, bool Active, int SortOrder, IReadOnlyList<RateDto> Rates);

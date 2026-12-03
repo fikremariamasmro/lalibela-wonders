@@ -1,6 +1,6 @@
 import {
   CalendarCheck, Star, Wallet, FileText, Inbox, SlidersHorizontal, CalendarDays, Film, House, Images, Map, MapPin, Newspaper, Package, ScrollText, Send, ShoppingBag, Sparkles, Users,
-  ShoppingCart, UserRound, type LucideIcon,
+  ShoppingCart, Tags, Truck, UserRound, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem {
@@ -86,8 +86,20 @@ export const MODULES: ModuleDef[] = [
       { href: "/travel/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" },
     ],
   },
-  { key: "shop", href: "/shop", tabs: [{ href: "/shop", label: "overview", icon: House }, { href: "/shop/pages", label: "pages", icon: FileText, permission: "content.view" },
-    { href: "/shop/photos", label: "photos", icon: Images, permission: "media.asset.view" }, { href: "/shop/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" }] },
+  {
+    key: "shop", href: "/shop",
+    tabs: [
+      { href: "/shop", label: "overview", icon: House },
+      { href: "/shop/orders", label: "orders", icon: ShoppingCart, permission: "shop.orders.view" },
+      { href: "/shop/products", label: "products", icon: Package, permission: "shop.view" },
+      { href: "/shop/categories", label: "categories", icon: Tags, permission: "shop.view" },
+      { href: "/shop/artisans", label: "artisans", icon: UserRound, permission: "shop.view" },
+      { href: "/shop/shipping", label: "shipping", icon: Truck, permission: "shop.view" },
+      { href: "/shop/pages", label: "pages", icon: FileText, permission: "content.view" },
+      { href: "/shop/photos", label: "photos", icon: Images, permission: "media.asset.view" },
+      { href: "/shop/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" },
+    ],
+  },
   { key: "news", href: "/news", tabs: [{ href: "/news", label: "overview", icon: House }, { href: "/news/pages", label: "pages", icon: FileText, permission: "content.view" },
     { href: "/news/photos", label: "photos", icon: Images, permission: "media.asset.view" }, { href: "/news/settings", label: "siteSettings", icon: SlidersHorizontal, permission: "content.view" }] },
 ];
@@ -95,10 +107,7 @@ export const MODULES: ModuleDef[] = [
 /** What is planned in each module, shown on its overview until the screens exist (implementation plan). */
 export const PLANNED: Record<ModuleDef["key"], { icon: LucideIcon; key: string; phase: number }[]> = {
   travel: [],
-  shop: [
-    { icon: Package, key: "products", phase: 2 }, { icon: ShoppingCart, key: "orders", phase: 2 },
-    { icon: Send, key: "shipping", phase: 2 }, { icon: UserRound, key: "customers", phase: 2 },
-  ],
+  shop: [],
   news: [
     { icon: Newspaper, key: "stories", phase: 3 },
     { icon: Film, key: "films", phase: 3 }, { icon: Images, key: "galleries", phase: 3 },

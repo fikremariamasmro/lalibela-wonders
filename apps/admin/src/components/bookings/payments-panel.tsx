@@ -6,17 +6,20 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check as CheckIcon, Plus, RotateCcw, X } from "lucide-react";
 import { Button, DateField, FormDrawer, FormField, FormSection, Modal, StatusBadge, Textarea } from "@lalibela/ui";
-import { CURRENCIES, day, money, PAYMENT_METHODS, type BookingDetail, type Ledger, type Payment } from "@/lib/bookings";
+import { CURRENCIES, day, money, PAYMENT_METHODS, type Ledger, type Payment } from "@/lib/bookings";
 import { Alert, Field } from "../form-bits";
 import { Grid, Hint, SelectField, TextAreaField } from "../kit";
 import { sendJson } from "../post-json";
-import type { BookingCan } from "./booking-detail";
 import { Panel } from "./booking-detail";
 
 const today = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
 
 /** What the traveller owes and has paid, and recording money received or given back (docs/modules/payments/workflows.md). */
-export function PaymentsPanel({ booking: b, ledger, can }: { booking: BookingDetail; ledger: Ledger | null; can: BookingCan }) {
+/** Who the money is for: a booking or a shop order. `closed` when no more payments are expected (cancelled, declined). */
+export interface PaymentOwner { type: "booking" | "order"; id: string; reference: string; closed: boolean }
+export interface PaymentCan { payView: boolean; payRecord: boolean; payConfirm: boolean }
+
+export function PaymentsPanel({ owner: b, ledger, can }: { owner: PaymentOwner; ledger: Ledger | null; can: PaymentCan }) {
   const t = useTranslations("bookings");
   const router = useRouter();
   const [recording, setRecording] = useState<"payment" | "refund" | null>(null);
@@ -26,7 +29,7 @@ export function PaymentsPanel({ booking: b, ledger, can }: { booking: BookingDet
 
   if (!ledger) return <Alert kind="error">{t("pay.unavailable")}</Alert>;
   const hasRequests = ledger.requests.length > 0;
-  const open = b.status !== "cancelled" && b.status !== "declined";
+  const open = !b.closed;
 
   async function confirm(p: Payment) {
     setBusy(true);
@@ -44,7 +47,7 @@ export function PaymentsPanel({ booking: b, ledger, can }: { booking: BookingDet
 
   return (
     <div className="flex flex-col gap-4">
-      <Panel title={t("pay.owed")} description={hasRequests ? t("pay.owedLead") : t("pay.noRequests")}>
+      <Panel title={t("pay.owed")} description={hasRequests ? t("pay.owedLead", { owner: b.type }) : t("pay.noRequests", { owner: b.type })}>
         {hasRequests ? (
           <ul className="grid gap-3" style={{ listStyle: "none", margin: 0, padding: 0, gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
             {ledger.requests.map((r) => (
@@ -114,10 +117,10 @@ export function PaymentsPanel({ booking: b, ledger, can }: { booking: BookingDet
         )}
         {ledger.awaitingUsdCents > 0 && !can.payConfirm ? <Hint>{t("pay.awaitingHint")}</Hint> : null}
       </Panel>
-      {recording ? <RecordDrawer booking={b} kind={recording} ledger={ledger} onClose={() => setRecording(null)} /> : null}
+      {recording ? <RecordDrawer owner={b} kind={recording} ledger={ledger} onClose={() => setRecording(null)} /> : null}
       <Modal open={rejecting !== null} onClose={() => setRejecting(null)} title={t("pay.rejectTitle")}>
         <div className="flex flex-col gap-3">
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{t("pay.rejectText", { amount: rejecting ? money(rejecting.amountUsdCents) : "" })}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{t("pay.rejectText", { owner: b.type, amount: rejecting ? money(rejecting.amountUsdCents) : "" })}</p>
           <FormField label={t("reason")} htmlFor="reject-reason"><Textarea id="reject-reason" rows={3} placeholder={t("ph.rejectReason")} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} autoFocus /></FormField>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setRejecting(null)}>{t("back")}</Button>
@@ -129,7 +132,7 @@ export function PaymentsPanel({ booking: b, ledger, can }: { booking: BookingDet
   );
 }
 
-function RecordDrawer({ booking: b, kind, ledger, onClose }: { booking: BookingDetail; kind: "payment" | "refund"; ledger: Ledger; onClose: () => void }) {
+function RecordDrawer({ owner: b, kind, ledger, onClose }: { owner: PaymentOwner; kind: "payment" | "refund"; ledger: Ledger; onClose: () => void }) {
   const t = useTranslations("bookings");
   const router = useRouter();
   const nextDue = ledger.requests.find((r) => r.status === "open");
@@ -151,7 +154,7 @@ function RecordDrawer({ booking: b, kind, ledger, onClose }: { booking: BookingD
     e.preventDefault();
     setBusy(true); setFailure(null);
     const body = {
-      ownerType: "booking", ownerId: b.id, amountCents: cents, currency, rateToUsd: currency === "USD" ? null : Number(rate) || null, method,
+      ownerType: b.type, ownerId: b.id, amountCents: cents, currency, rateToUsd: currency === "USD" ? null : Number(rate) || null, method,
       reference: reference || null, receivedOn: received || null, ...(kind === "payment" ? { note: note || null } : { reason: note || null }),
     };
     const result = await sendJson(`/api/payments/${kind === "payment" ? "payments" : "refunds"}`, body);
@@ -162,7 +165,7 @@ function RecordDrawer({ booking: b, kind, ledger, onClose }: { booking: BookingD
 
   return (
     <FormDrawer onClose={onClose} title={kind === "payment" ? t("pay.recordTitle") : t("pay.refundTitle")}
-      subtitle={kind === "payment" ? t("pay.recordLead", { reference: b.reference }) : t("pay.refundLead", { paid: money(ledger.paidUsdCents) })}
+      subtitle={kind === "payment" ? t("pay.recordLead", { owner: b.type, reference: b.reference }) : t("pay.refundLead", { paid: money(ledger.paidUsdCents) })}
       icon={kind === "payment" ? <Plus className="size-4" /> : <RotateCcw className="size-4" />} width={560}
       onSubmit={submit} submitLabel={busy ? t("saving") : kind === "payment" ? t("pay.recordSubmit", { amount: money(usd) }) : t("pay.refundSubmit", { amount: money(usd) })}
       cancelLabel={t("cancel")} pending={busy} submitDisabled={cents <= 0} destructive={kind === "refund"}>

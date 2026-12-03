@@ -93,8 +93,8 @@ export async function SettingsScreen({ site, params, searchParams }: { site: Sit
   const size = Number(one("pageSize"));
   const state: RedirectState = { search: one("search"), page: Math.max(1, Math.floor(Number(one("page"))) || 1), pageSize: [10, 25, 50, 100].includes(size) ? size : 25 };
   const api = new URLSearchParams({ site, page: String(state.page), pageSize: String(state.pageSize), ...(state.search ? { search: state.search } : {}) });
-  // Payment instructions belong to the site that takes payments: Tours & Travel now, the shop with its orders (Phase 2).
-  const payments = site === "travel" && can(me, "payments.view");
+  // Payment instructions belong to the sites that take payments: Tours & Travel (bookings) and the shop (orders).
+  const payments = (site === "travel" || site === "shop") && can(me, "payments.view");
   const [settings, redirects, instructions] = await Promise.all([
     apiFetch<SiteSettings>(`/api/v1/content/settings/${site}`, { token }),
     apiFetch<{ items: Redirect[]; total: number }>(`/api/v1/content/redirects?${api}`, { token }),
