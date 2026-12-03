@@ -37,7 +37,7 @@ internal sealed class Ledger(PaymentsDbContext db, TimeProvider clock) : IPaymen
 
     /// <summary>Stages <c>payments.payment_recorded</c> for the owner's module, in the same save.</summary>
     public void Raise(Payment payment, int paid) =>
-        db.Stage(PaymentEvents.Recorded, AuditEntries.Details(new PaymentRecorded(payment.OwnerType, payment.OwnerId, payment.Id, payment.Kind, payment.AmountUsdCents, paid)));
+        db.Stage(PaymentEvents.RecordedFor(payment.OwnerType), AuditEntries.Details(new PaymentRecorded(payment.OwnerType, payment.OwnerId, payment.Id, payment.Kind, payment.AmountUsdCents, paid)));
 
     // ---- IPaymentLedger -----------------------------------------------------------------------------
 

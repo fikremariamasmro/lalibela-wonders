@@ -17,7 +17,7 @@
 
 ## Pay and ship (staff)
 1. The money arrives: Shop › Orders › the order › Payments: record it (Payments). When the total is covered the order
-   becomes `paid` (event `payments.payment_recorded`), reserved stock becomes sold, the customer gets a receipt.
+   becomes `paid` (event `payments.payment_recorded.{owner}`), reserved stock becomes sold, the customer gets a receipt.
 2. Export checklist: tick each item → `cleared`.
 3. Pack → `packed`; ship with carrier and tracking number → `shipped` (email with tracking); `delivered` when it arrives.
 4. Cancel (with reason) at any step before `shipped`; stock goes back; refunds are recorded in Payments.

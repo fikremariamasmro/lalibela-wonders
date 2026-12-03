@@ -22,6 +22,7 @@ x-dotnet-env: &dotnet-env
   WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY:-f95TvfjrC7bOKjneNZQPuSjDDuzT5Nv97mx4DMHxHi0}
   WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:dev@lalibelawonderstours.local}
   Web__PublicUrl: ${WEB_PUBLIC_URL:-http://localhost:7203}
+  Shop__PublicUrl: ${SHOP_PUBLIC_URL:-http://localhost:7204}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
   # Images go to the local RustFS (S3 API); browsers load them from its published port (ADR 0014).
   Storage__ServiceUrl: http://rustfs:9000

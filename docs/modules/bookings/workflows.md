@@ -18,7 +18,7 @@
 4. Audit `bookings.quote.sent`.
 
 ## Payment and confirmation
-1. Staff record the money in Payments (see Payments workflows). Payments raises `payments.payment_recorded`.
+1. Staff record the money in Payments (see Payments workflows). Payments raises `payments.payment_recorded.{owner}`.
 2. Bookings updates what is paid; a `quoted` booking whose deposit is covered becomes `deposit_paid`, and staff are told.
 3. Staff check guide, rooms and transport and choose **Confirm**: the booking is `confirmed` and the traveller gets the confirmation email.
 

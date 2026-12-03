@@ -31,6 +31,7 @@ x-dotnet-env: &dotnet-env
   Storage__SecretKey: ${STORAGE_SECRET_KEY:?STORAGE_SECRET_KEY is required}
   Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:?STORAGE_PUBLIC_BASE_URL is required}
   Web__PublicUrl: ${WEB_PUBLIC_URL}
+  Shop__PublicUrl: ${SHOP_PUBLIC_URL}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL}
   Email__ReplyTo: ${EMAIL_REPLY_TO:-}
   # required in production; optional on test (each user turns it on). Email codes are for test only.

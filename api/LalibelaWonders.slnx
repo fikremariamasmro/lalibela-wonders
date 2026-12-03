@@ -8,6 +8,7 @@
     <Project Path="src/LalibelaWonders.Modules.Identity/LalibelaWonders.Modules.Identity.csproj" />
     <Project Path="src/LalibelaWonders.Modules.Notifications/LalibelaWonders.Modules.Notifications.csproj" />
     <Project Path="src/LalibelaWonders.Modules.Payments/LalibelaWonders.Modules.Payments.csproj" />
+    <Project Path="src/LalibelaWonders.Modules.Shop/LalibelaWonders.Modules.Shop.csproj" />
     <Project Path="src/LalibelaWonders.Senders.Revalidation/LalibelaWonders.Senders.Revalidation.csproj" />
     <Project Path="src/LalibelaWonders.Senders.Smtp/LalibelaWonders.Senders.Smtp.csproj" />
     <Project Path="src/LalibelaWonders.Senders.WebPush/LalibelaWonders.Senders.WebPush.csproj" />

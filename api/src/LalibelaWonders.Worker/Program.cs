@@ -5,6 +5,7 @@ using LalibelaWonders.Modules.Catalog;
 using LalibelaWonders.Modules.Bookings;
 using LalibelaWonders.Modules.Content;
 using LalibelaWonders.Modules.Payments;
+using LalibelaWonders.Modules.Shop;
 using LalibelaWonders.Modules.Identity;
 using LalibelaWonders.Modules.Media;
 using LalibelaWonders.Modules.Notifications;
@@ -55,7 +56,7 @@ builder.Services.AddTelemetry(builder.Configuration, "lw-worker", File.Exists(gi
 if (Telemetry.Enabled(builder.Configuration)) builder.Services.AddHostedService<OpsMetrics>();
 
 // The modules whose outbox handlers and recurring jobs the worker runs, in the API host's order.
-IModule[] modules = [new IdentityModule(), new NotificationsModule(), new MediaModule(), new CatalogModule(), new ContentModule(), new PaymentsModule(), new BookingsModule()];
+IModule[] modules = [new IdentityModule(), new NotificationsModule(), new MediaModule(), new CatalogModule(), new ContentModule(), new PaymentsModule(), new BookingsModule(), new ShopModule()];
 foreach (var module in modules)
 {
     module.AddServices(builder.Services, builder.Configuration);

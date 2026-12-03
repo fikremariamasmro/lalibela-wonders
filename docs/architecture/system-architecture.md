@@ -82,7 +82,7 @@ is cross-linked) → next request regenerates the page → IndexNow ping (produc
 Visitor submits a booking request on `apps/web` → Bookings creates an enquiry, acknowledges by
 email, alerts staff (in-app, push, email) → staff send a quote; Payments creates the deposit
 request and emails payment instructions → customer pays by the stated method → staff record the
-payment with reference and proof → `payments.payment_recorded` → booking `DepositPaid` →
+payment with reference and proof → `payments.payment_recorded.{owner}` → booking `DepositPaid` →
 confirmation email.
 
 ### Notify

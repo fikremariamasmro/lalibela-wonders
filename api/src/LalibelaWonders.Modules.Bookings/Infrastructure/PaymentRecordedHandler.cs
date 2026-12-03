@@ -12,7 +12,7 @@ internal sealed class PaymentRecordedHandler(BookingStore store, BookingNotifier
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public string Type => PaymentEvents.Recorded;
+    public string Type => PaymentEvents.RecordedFor(BookingOwner.Type);
 
     public async Task HandleAsync(OutboxMessage message, CancellationToken ct)
     {

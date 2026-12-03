@@ -12,7 +12,7 @@ when the trip is sooner). A new quote cancels the open requests of the last. Aud
 
 ## Recording a payment
 1. On the booking's Payments tab, staff choose **Record payment**: amount and currency (with the rate for anything but USD), method, the bank's or receipt's reference, the date received and a note.
-2. Under USD 2,000 it counts at once: requests covered become `paid` and Bookings is told (`payments.payment_recorded`): it updates what is paid, may move the booking to `deposit_paid`, and sends the traveller a receipt in their language (`bookings.payment_received`).
+2. Under USD 2,000 it counts at once: requests covered become `paid` and Bookings is told (`payments.payment_recorded.{owner}`): it updates what is paid, may move the booking to `deposit_paid`, and sends the traveller a receipt in their language (`bookings.payment_received`).
 3. From USD 2,000 it waits: staff with `payments.confirm` (not the recorder) get a notification, and confirm or reject with a reason. Only then does it count.
 4. Audit `payments.payment.recorded`, `.confirmed`, `.rejected`.
 
@@ -30,4 +30,4 @@ The same form with a reason, at most what is paid; the same confirmation rule. A
 - A payment under the threshold counts at once; one at or above it counts only after someone else confirms it.
 - What is paid is counted payments less counted refunds in USD; a refund can't exceed it.
 - A duplicate bank reference for the same booking is refused.
-- Every change is audited and raises `payments.payment_recorded` for the owner.
+- Every change is audited and raises `payments.payment_recorded.{owner}` for the owner.

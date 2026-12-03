@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Content\LalibelaWonders.Modules.Content.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Payments\LalibelaWonders.Modules.Payments.csproj" />
     <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Bookings\LalibelaWonders.Modules.Bookings.csproj" />
+    <ProjectReference Include="..\..\src\LalibelaWonders.Modules.Shop\LalibelaWonders.Modules.Shop.csproj" />
   </ItemGroup>
 
   <ItemGroup>

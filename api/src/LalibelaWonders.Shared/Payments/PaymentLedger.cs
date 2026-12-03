@@ -48,9 +48,10 @@ public interface IPaymentLedger
 /// <summary>Integration events Payments raises through the outbox.</summary>
 public static class PaymentEvents
 {
-    /// <summary>What is paid on an owner changed. Payload <see cref="PaymentRecorded"/>; handled by the owner's module.</summary>
-    public const string Recorded = "payments.payment_recorded";
+    /// <summary>What is paid on an owner changed: <c>payments.payment_recorded.{ownerType}</c> (booking, order), so each
+    /// owning module handles its own and the outbox keeps one handler per message type. Payload <see cref="PaymentRecorded"/>.</summary>
+    public static string RecordedFor(string ownerType) => $"payments.payment_recorded.{ownerType}";
 }
 
-/// <summary>The payload of <see cref="PaymentEvents.Recorded"/>: the payment that changed things, and the new total paid.</summary>
+/// <summary>The payload of <see cref="PaymentEvents.RecordedFor"/>: the payment that changed things, and the new total paid.</summary>
 public sealed record PaymentRecorded(string OwnerType, Guid OwnerId, Guid PaymentId, string Kind, int AmountUsdCents, int PaidUsdCents);

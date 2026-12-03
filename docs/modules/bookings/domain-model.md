@@ -61,7 +61,7 @@ staff can move it between published and hidden. Only published reviews show on t
 | Module | Relationship | Integration Method |
 |---|---|---|
 | Catalog | The tour asked about, its prices and deposit for the quote | `ICatalogLookup` (shared query interface, extended with prices) |
-| Payments | Payment requests on quote; what is paid; instructions text | `IPaymentLedger` (shared interface, implemented by Payments); `payments.payment_recorded` (integration event) |
+| Payments | Payment requests on quote; what is paid; instructions text | `IPaymentLedger` (shared interface, implemented by Payments); `payments.payment_recorded.{owner}` (integration event) |
 | Notifications | Emails to travellers, in-app/email/push to staff | `notifications.requested` outbox messages |
 | Identity | Staff to notify about a new enquiry | `IStaffDirectory` |
 | Audit | Every change | `db.Audit(...)` |

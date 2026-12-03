@@ -15,7 +15,7 @@
 - **Second person:** a payment or refund of USD 2,000 or more (setting `Payments:ConfirmAboveUsd`) is `awaiting_confirmation` until another staff member with `payments.confirm` confirms it (or rejects it with a reason). The person who recorded it can't confirm it. Only counted payments change what is paid.
 - **Refund:** at most what is paid; a reason is required.
 - **Owner:** a payment is recorded only against an owner that has payment requests (a booking with a quote, later an order); a refund never exceeds what is paid.
-- **Event:** every change to what is paid raises `payments.payment_recorded` `{ ownerType, ownerId, paymentId, kind, amountUsdCents, paidUsdCents }`. The owner's module sends the customer's receipt (for bookings `bookings.payment_received`), because it knows the customer's language and what is still due.
+- **Event:** every change to what is paid raises `payments.payment_recorded.{owner}` (`.booking`, `.order`: one handler each, so a failure in one module never replays the other) `{ ownerType, ownerId, paymentId, kind, amountUsdCents, paidUsdCents }`. The owner's module sends the customer's receipt (for bookings `bookings.payment_received`), because it knows the customer's language and what is still due.
 - **Instructions** are shown in the quote and reminder emails and on the booking in the admin. Without instructions for a site, a quote can't be sent.
 
 ## Invariants
@@ -26,7 +26,7 @@
 
 | Module | Relationship | Integration Method |
 |---|---|---|
-| Bookings | Asks for requests; is told what is paid | `IPaymentLedger` (shared interface); `payments.payment_recorded` (integration event) |
+| Bookings | Asks for requests; is told what is paid | `IPaymentLedger` (shared interface); `payments.payment_recorded.{owner}` (integration event) |
 | Notifications | Receipts to customers; confirmation requests to staff | `notifications.requested` |
 | Audit | Every request, payment, refund, confirmation and instructions change | `db.Audit(...)` |
 

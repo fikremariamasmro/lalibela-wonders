@@ -39,7 +39,9 @@ public static class RequestKinds
 {
     public const string Deposit = "deposit";
     public const string Balance = "balance";
-    public static readonly IReadOnlyList<string> All = [Deposit, Balance];
+    /// <summary>The whole amount at once: a shop order.</summary>
+    public const string Full = "full";
+    public static readonly IReadOnlyList<string> All = [Deposit, Balance, Full];
 }
 
 public static class RequestStatus

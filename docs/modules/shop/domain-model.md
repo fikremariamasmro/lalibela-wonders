@@ -45,7 +45,7 @@ placed ──(paid in full)──► paid ──(checklist done)──► cleare
 ## Cross-Module Relationships
 | Module | Use |
 |---|---|
-| Payments | `IPaymentLedger.ReplaceRequestsAsync("order", …)` with one `full` request; listens to `payments.payment_recorded` |
+| Payments | `IPaymentLedger.ReplaceRequestsAsync("order", …)` with one `full` request; listens to `payments.payment_recorded.{owner}` |
 | Catalog | Artisans and products name their place (destinations) through `ICatalogLookup` |
 | Media | Product, category and artisan images (scope `shop`) |
 | Content | The shop's pages and site settings (site `shop`) |
