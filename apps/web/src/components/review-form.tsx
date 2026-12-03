@@ -51,7 +51,7 @@ export function ReviewForm({ locale, token, name, country }: { locale: string; t
   }
   const shown = hover || rating;
   return (
-    <form className="lw-enquiry" onSubmit={submit} noValidate>
+    <form className="lw-enquiry" method="post" onSubmit={submit} noValidate>
       {failure ? <p className="lw-enquiry-alert" role="alert">{failure}</p> : null}
       <fieldset className="lw-rating-input" aria-describedby={err("rating") ? "rating-error" : undefined}>
         <legend>{t("ratingQuestion")}</legend>

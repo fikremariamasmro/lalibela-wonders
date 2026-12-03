@@ -71,7 +71,8 @@ export function createLocaleProxy(options: LocaleProxyOptions) {
       response.headers.set("X-Correlation-Id", id);
     }
     if (hasLocale && request.cookies.get(LANG_COOKIE)?.value !== first)
-      response.cookies.set(LANG_COOKIE, first, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, domain: sharedCookieDomain() });
+      // HttpOnly: only the server reads it; Secure on HTTPS.
+      response.cookies.set(LANG_COOKIE, first, { path: "/", sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:", maxAge: 60 * 60 * 24 * 365, domain: sharedCookieDomain() });
     return response;
   };
 }

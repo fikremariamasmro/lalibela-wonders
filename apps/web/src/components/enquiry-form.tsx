@@ -80,7 +80,7 @@ export function EnquiryForm({ locale, tourSlug, tourTitle, whatsapp }: { locale:
   );
 
   return (
-    <form className="lw-enquiry" onSubmit={submit} noValidate>
+    <form className="lw-enquiry" method="post" onSubmit={submit} noValidate>
       {tourTitle ? <p className="lw-enquiry-about">{t("about", { tour: tourTitle })}</p> : null}
       {failure ? <p className="lw-enquiry-alert" role="alert">{failure}</p> : null}
       <div className="lw-enquiry-grid">

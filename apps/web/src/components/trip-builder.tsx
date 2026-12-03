@@ -106,7 +106,7 @@ export function TripBuilder({ locale, places, whatsapp }: { locale: string; plac
 
   return (
     <div className="lw-builder">
-      <form className="lw-builder-main" onSubmit={submit} noValidate>
+      <form className="lw-builder-main" method="post" onSubmit={submit} noValidate>
         <ol className="lw-builder-steps" aria-label={t("progress")}>
           {STEPS.map((s, i) => (
             <li key={s} aria-current={i === step ? "step" : undefined} className={i < step ? "is-done" : undefined}>

@@ -1,2 +1,8 @@
+10019	IGNORE	(The bare "/" answers a redirect to the visitor's language; a redirect carries no body, so no Content-Type.)
+10031	IGNORE	(Filter values from the address (destination, month) appear in link attributes that React escapes; they are also checked against known values before use. No markup is built from them.)
+10049	IGNORE	(Non-storable content is deliberate on pages that depend on the request (filters, the contact form's tour) and on API answers, which are no-store.)
+10055	IGNORE	(script-src 'unsafe-inline' on the public sites only: they are pre-built and cached, which a per-request nonce would prevent, and they hold no session or secret. The admin, which has sessions, uses a nonce.)
+90004	IGNORE	(COEP isn't set: nothing needs cross-origin isolation, and require-corp would block the image host and Turnstile. CORP and COOP are set.)
 10109	IGNORE	(Informational: the apps are single-page web applications.)
 10111	IGNORE	(Informational: the sign-in form was recognised.)
+10202	IGNORE	(Forms are sent by script as JSON. Every app's proxy refuses cross-site requests (packages/site-config/src/proxy.ts), the public route handlers also check the Origin, and the admin's session cookies are SameSite=Lax.)
