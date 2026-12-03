@@ -30,3 +30,12 @@ The enquiry form, the trip builder and the review form show Cloudflare Turnstile
 API refuses a send without a token Cloudflare confirms when it has `Turnstile:SecretKey` (env `TURNSTILE_SECRET_KEY`),
 passing the client's address. Both empty: off (local, tests). If Cloudflare can't be reached, the send is refused and
 the form suggests WhatsApp. The site's CSP always allows `https://challenges.cloudflare.com` for scripts and frames.
+
+## Checking it (2026-12-03)
+- `pnpm smoke:headers` (scripts/smoke/headers.sh): every app page has a CSP with `frame-ancestors 'none'` and
+  `object-src 'none'`, nosniff, a referrer policy, `X-Frame-Options: DENY`, a permissions policy and HSTS, and no
+  `Server` or `X-Powered-By`; the API has `default-src 'none'`, nosniff and a cache policy. Run after each deploy with
+  the environment's addresses.
+- `pnpm zap:baseline` (scripts/zap-baseline.sh): OWASP ZAP's passive scan of the tours site, the admin sign-in and the
+  API; accepted findings, each with its reason, in `scripts/zap/rules.tsv`.
+- In CI: gitleaks (secrets), Trivy (images), CodeQL, and `pnpm audit:security` (dependencies).
