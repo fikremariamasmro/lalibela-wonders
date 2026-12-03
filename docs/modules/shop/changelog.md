@@ -1,4 +1,5 @@
 # Changelog
 
 ## Unreleased
-- Module planned; README drafted 2026-11-29. Remaining template files are added in step 0 of the module playbook.
+- 2026-12-03: Documented for Phase 2: catalogue with variants and stock, guest checkout, manual payments through
+  Payments, shipping zones and rates, export checklist, order tracking, order emails.

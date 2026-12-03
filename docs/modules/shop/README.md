@@ -1,28 +1,35 @@
 # Shop
 
 ## Purpose
-Sells handmade Ethiopian crosses, icons, textiles and gifts, mostly to the diaspora, with
-delivery abroad or to family in Ethiopia. Powers `apps/shop` at `shop.<domain>`.
+Sells handmade Ethiopian crosses, icons, textiles and gifts, mostly to the diaspora and past travellers, delivered
+abroad or to family in Ethiopia. Powers `apps/shop` at `shop.<domain>` and Shop in the admin.
 
 ## Scope
-In scope:
-- Categories, products, variants (size, material), stock, artisans and their stories
-- Cart, guest checkout, multi-currency display, shipping zones and rates by weight
-- Orders: placed → payment instructions sent → paid (recorded manually until the gateway) → export clearance → packed → shipped → delivered
-- Export compliance checklist and itemised receipt ("new handmade item, not an antique")
-- Shipments with tracking numbers; DHL quote API later
-- Catalogue feeds for Google Merchant Center and Meta (nightly)
+In scope (Phase 2):
+- Categories, products with variants (size, material) and stock, artisans and their stories; texts in en/de/fr
+- A cart in the browser, guest checkout (no customer accounts), prices in the visitor's currency (charged in USD)
+- Shipping zones (countries) and rates by method and weight band, set by staff
+- Orders `placed → paid → cleared → packed → shipped → delivered`, or `cancelled` (by staff, or unpaid after 72 h)
+- Payment instructions by email; staff record the payment in Payments; the order is released for packing on it
+- Export checklist per order and an itemised receipt ("new handmade item, not an antique")
+- A private tracking page per order; emails at each step in the customer's language
 
-Out of scope:
-- Money records (Payments), images (Media)
+Later in Phase 2: DHL Express rates API, catalogue feeds (Google Merchant Center, Meta), cross-links with tours.
+
+Out of scope: recording money (Payments), images (Media), page texts (Content).
 
 ## Ownership
-- Module code: `shop` · API: `api/src/LalibelaWonders.Modules.Shop` · Admin: `apps/admin/src/features/shop` · Public: `apps/shop` · Schema: `shop`
-- Phase: 2 · Status: planned
+- Module code: `shop` · API: `api/src/LalibelaWonders.Modules.Shop` · Admin: Shop module (`apps/admin/src/components/shop`) · Public: `apps/shop` · Schema: `shop`
+- Phase: 2 · Status: documented, to build
 
 ## Key entities
-Category, Product, Variant, StockMovement, Artisan, Cart, CartLine, Order, OrderLine, ShippingZone, ShippingRate, Shipment, ExportChecklist.
+Category, Artisan, Product, Variant, StockMovement, ShippingZone, ShippingRate, Order, OrderLine, OrderStatusChange.
 
-## Rules (initial)
-- Stock is reserved when an order is placed and released if unpaid after a set time (default 72 h, manual payments are slow).
-- Never list items that are or look antique.
+## Module Rules
+- Prices and totals are computed by the server from the catalogue; the browser sends only variants and quantities.
+- Stock is reserved when an order is placed and released if it isn't paid within 72 hours.
+- Never list items that are or look antique: every product carries the "new handmade" declaration.
+- Payments go through the Payments module (ADR 0007): owner type `order`, one request for the whole order.
+
+## Documents
+[Domain model](domain-model.md) · [Data model](data-model.md) · [Workflows](workflows.md) · [API](api-reference.md) · [Permissions](permissions.md) · [Changelog](changelog.md)
