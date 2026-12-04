@@ -12,6 +12,8 @@ export interface Category { slug: string; name: string; summary: string | null; 
 export interface ProductCard {
   slug: string; title: string; summary: string | null; cover: Image | null; priceFromCents: number | null; inStock: boolean;
   category: Ref | null; artisan: string | null; featured: boolean;
+  /** The highest price of its options: "from" only when it differs from the lowest. */
+  priceToCents: number | null; left: number; second: Image | null;
 }
 export interface Variant { id: string; sku: string; option: string | null; priceCents: number; weightGrams: number; available: number }
 export interface Artisan { name: string; story: string | null; photo: Image | null; place: string | null }

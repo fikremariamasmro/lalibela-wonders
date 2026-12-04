@@ -73,7 +73,8 @@ public sealed record OrderCounts(IReadOnlyDictionary<string, int> ByStatus, int 
 public sealed record PublicCategory(string Slug, string Name, string? Summary, MediaImage? Cover, int Count);
 public sealed record PublicRef(string Slug, string Name);
 public sealed record PublicProductCard(
-    string Slug, string Title, string? Summary, MediaImage? Cover, int? PriceFromCents, bool InStock, PublicRef? Category, string? Artisan, bool Featured);
+    string Slug, string Title, string? Summary, MediaImage? Cover, int? PriceFromCents, bool InStock, PublicRef? Category, string? Artisan, bool Featured,
+    int? PriceToCents = null, int Left = 0, MediaImage? Second = null);
 public sealed record PublicProductList(string Locale, IReadOnlyList<PublicProductCard> Items);
 public sealed record PublicVariant(Guid Id, string Sku, string? Option, int PriceCents, int WeightGrams, int Available);
 public sealed record PublicArtisan(string Name, string? Story, MediaImage? Photo, string? Place);

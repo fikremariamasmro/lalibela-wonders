@@ -49,7 +49,9 @@ internal sealed class PublicShopQueryHandlers(ShopStore store, Shipping shipping
         var artisans = await store.Db.Artisans.AsNoTracking().ToDictionaryAsync(a => a.Id, ct);
         var productSlugs = await SlugsAsync("product", [.. products.Select(p => p.Id)], ct);
         var categorySlugs = await SlugsAsync("category", [.. categories.Keys], ct);
-        var images = await media.FindAsync([.. products.Select(p => p.CoverImageId).OfType<Guid>()], ct);
+        // The cover, and the first other photo (shown when the pointer is over the card).
+        Guid? SecondOf(Product p) => p.GalleryImageIds.FirstOrDefault(g => g != p.CoverImageId) is var g && g != Guid.Empty ? g : null;
+        var images = await media.FindAsync([.. products.Select(p => p.CoverImageId).Concat(products.Select(SecondOf)).OfType<Guid>().Distinct()], ct);
         var cards = products.Select(p =>
         {
             var active = p.Variants.Where(v => v.Active).ToList();
@@ -57,7 +59,8 @@ internal sealed class PublicShopQueryHandlers(ShopStore store, Shipping shipping
             var cSlug = c is null ? null : SlugIn(categorySlugs, c.Id, c.Translations, l);
             return (p, card: new PublicProductCard(SlugIn(productSlugs, p.Id, p.Translations, l) ?? "", Shown(p.Translations, l).Title ?? p.Code, Shown(p.Translations, l).Summary,
                 p.CoverImageId is { } i ? images.GetValueOrDefault(i) : null, active.Select(v => (int?)v.PriceCents).Min(), active.Any(v => v.OnHand - v.Reserved > 0),
-                c is null || cSlug is null ? null : new PublicRef(cSlug, Shown(c.Translations, l).Name ?? c.Code), p.ArtisanId is { } aid ? artisans.GetValueOrDefault(aid)?.Name : null, p.Featured));
+                c is null || cSlug is null ? null : new PublicRef(cSlug, Shown(c.Translations, l).Name ?? c.Code), p.ArtisanId is { } aid ? artisans.GetValueOrDefault(aid)?.Name : null, p.Featured,
+                active.Select(v => (int?)v.PriceCents).Max(), active.Sum(v => Math.Max(0, v.OnHand - v.Reserved)), SecondOf(p) is { } s ? images.GetValueOrDefault(s) : null));
         }).Where(x => x.card.Slug.Length > 0);
         if (!string.IsNullOrWhiteSpace(category)) cards = cards.Where(x => x.card.Category?.Slug == category);
         if (!string.IsNullOrWhiteSpace(artisan)) cards = cards.Where(x => x.card.Artisan is { } n && ShopRules.SlugFrom(n) == artisan);

@@ -45,7 +45,7 @@ export function BuyBox({ locale, slug, title, image, variants }: { locale: strin
             ))}
           </div>
         </fieldset>
-      ) : v.option ? <p className="lw-variant-single">{v.option}</p> : null}
+      ) : v.option ? <p className="lw-variant-single"><span>{t("option")}</span><strong>{v.option}</strong></p> : null}
 
       {soldOut ? (
         <p className="lw-stock lw-stock-out">{t("soldOutLong")}</p>

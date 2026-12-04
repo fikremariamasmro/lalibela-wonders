@@ -32,7 +32,7 @@ export async function ListPage({ locale, items, cats, current }: { locale: Local
             ))}
           </nav>
         ) : null}
-        {items.length > 0 ? <ProductGrid items={items} locale={locale} /> : <div className="lw-empty"><p>{t("empty")}</p></div>}
+        {items.length > 0 ? <ProductGrid items={items} locale={locale} showCategory={!current} /> : <div className="lw-empty"><p>{t("empty")}</p></div>}
         <CurrencyNote />
       </div>
     </>

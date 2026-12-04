@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, Globe2, HandHeart, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, BadgeCheck, HandHeart, Landmark, Mail, ShoppingBag, Truck } from "lucide-react";
 import { appUrl, isLocale, type Locale } from "@lalibela/site-config";
 import { artisans, categories, products } from "@/lib/data";
 import { Picture } from "@/components/picture";
@@ -16,14 +16,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const items = productsResult.data?.items ?? [];
   const hero = items.find((p) => p.featured && p.cover) ?? items.find((p) => p.cover);
   const featured = [...items.filter((p) => p.featured), ...items.filter((p) => !p.featured)].slice(0, 8);
-  const cats = (categoriesResult.data ?? []).filter((c) => c.count > 0);
+  // A category without its own cover shows its first piece's photo.
+  const cats = (categoriesResult.data ?? []).filter((c) => c.count > 0)
+    .map((c) => ({ ...c, cover: c.cover ?? items.find((p) => p.category?.slug === c.slug && p.cover)?.cover ?? null }));
   const makers = (artisansResult.data ?? []).slice(0, 3);
   const home = `/${locale}`;
-  const promises = [
-    { icon: HandHeart, title: t("p1Title"), text: t("p1Text") },
-    { icon: ShieldCheck, title: t("p2Title"), text: t("p2Text") },
-    { icon: Truck, title: t("p3Title"), text: t("p3Text") },
-    { icon: Globe2, title: t("p4Title"), text: t("p4Text") },
+  const trust = [
+    { icon: HandHeart, text: t("trust1") },
+    { icon: BadgeCheck, text: t("trust2") },
+    { icon: Truck, text: t("trust3") },
+    { icon: Landmark, text: t("trust4") },
+  ];
+  const steps = [
+    { icon: ShoppingBag, title: t("s1Title"), text: t("s1Text") },
+    { icon: Mail, title: t("s2Title"), text: t("s2Text") },
+    { icon: Landmark, title: t("s3Title"), text: t("s3Text") },
+    { icon: Truck, title: t("s4Title"), text: t("s4Text") },
   ];
 
   return (
@@ -37,12 +45,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <p className="lw-hero-lead">{t("lead")}</p>
           <div className="lw-hero-actions">
             <Link href={`${home}/products`} className="lw-cta lw-cta-gold">{t("cta")} <ArrowRight size={18} aria-hidden="true" /></Link>
-            {hero ? <Link href={`${home}/products/${hero.slug}`} className="lw-cta lw-cta-outline">{hero.title}</Link> : null}
+            <a href="#how" className="lw-cta lw-cta-outline">{t("ctaHow")}</a>
           </div>
         </div>
       </section>
 
-      {cats.length > 0 ? (
+      <div className="lw-trust" role="list" aria-label={t("trustLabel")}>
+        <div className="lw-container lw-trust-inner">
+          {trust.map(({ icon: Icon, text }) => <span key={text} role="listitem"><Icon size={18} aria-hidden="true" />{text}</span>)}
+        </div>
+      </div>
+
+      {cats.length > 1 ? (
         <section className="lw-band lw-band-tight">
           <div className="lw-container">
             <div className="lw-band-head"><h2>{t("categoriesTitle")}</h2><p>{t("categoriesLead")}</p></div>
@@ -73,18 +87,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className="lw-band lw-band-sand">
+      <section className="lw-band lw-band-sand" id="how">
         <div className="lw-container">
           <div className="lw-band-head"><h2>{t("promiseTitle")}</h2><p>{t("promiseLead")}</p></div>
-          <div className="lw-cards">
-            {promises.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="lw-card-feature">
-                <span className="lw-card-icon"><Icon size={22} aria-hidden="true" /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
+          <ol className="lw-steps">
+            {steps.map(({ icon: Icon, title, text }, i) => (
+              <li key={title}>
+                <span className="lw-steps-icon"><Icon size={22} aria-hidden="true" /><span className="lw-steps-n">{i + 1}</span></span>
+                <div><h3>{title}</h3><p>{text}</p></div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 

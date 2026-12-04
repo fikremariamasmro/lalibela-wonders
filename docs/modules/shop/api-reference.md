@@ -6,7 +6,7 @@ Base path `/api/v1`. Staff routes need sign-in and the permission shown; public 
 | Method | Path | What |
 |---|---|---|
 | GET | `/categories?locale=` | Published categories with product counts |
-| GET | `/products?locale=&category=&artisan=&maxPrice=&sort=` | Published products (cards: title, price from, cover, stock state) |
+| GET | `/products?locale=&category=&artisan=&maxPrice=&sort=` | Published products (cards: title, lowest and highest price, cover and a second photo, in stock and how many left) |
 | GET | `/products/{slug}?locale=` | A product page: texts, variants with price and availability, images, artisan, origin |
 | GET | `/artisans?locale=` | Active artisans |
 | POST | `/shipping/quote` | `{ country, lines: [{ variantId, quantity }] }` → methods with price and days |

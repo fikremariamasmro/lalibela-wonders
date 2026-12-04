@@ -10,7 +10,7 @@ const SORTS = ["featured", "price", "price-desc"] as const;
 type Sort = (typeof SORTS)[number];
 
 /** A list of pieces the visitor can sort; the order from the API (in stock and featured first) is the default. */
-export function ProductGrid({ items, locale }: { items: Card[]; locale: string }) {
+export function ProductGrid({ items, locale, showCategory = true }: { items: Card[]; locale: string; showCategory?: boolean }) {
   const t = useTranslations("products");
   const [sort, setSort] = useState<Sort>("featured");
   const shown = useMemo(() => {
@@ -29,7 +29,7 @@ export function ProductGrid({ items, locale }: { items: Card[]; locale: string }
         </div>
       </div>
       <div className="lw-product-grid">
-        {shown.map((p, i) => <ProductCard key={p.slug} product={p} locale={locale} priority={i < 4} />)}
+        {shown.map((p, i) => <ProductCard key={p.slug} product={p} locale={locale} priority={i < 4} showCategory={showCategory} />)}
       </div>
     </div>
   );
