@@ -88,14 +88,22 @@ public sealed class ShopTests(ApiFixture api)
         p = await Ok(HttpMethod.Post, $"{Root}/products/{id}/publish", token);
         Assert.Equal("published", p.GetProperty("status").GetString());
 
+        var europe = new { name = "Europe", countries = new[] { "DE", "FR", "GB" }, active = true, rates = new object[]
+        {
+            new { method = "standard", maxWeightGrams = 2000, priceCents = 3_500, daysMin = 10, daysMax = 20 },
+            new { method = "express", maxWeightGrams = 2000, priceCents = 6_500, daysMin = 3, daysMax = 5 },
+        } };
+        // Without a rest-of-the-world zone some countries couldn't order: refused.
+        var refused = await Send(HttpMethod.Put, $"{Root}/shipping", token, new { zones = new object[] { europe } });
+        Assert.Equal(HttpStatusCode.BadRequest, refused.Status);
         await Ok(HttpMethod.Put, $"{Root}/shipping", token, new
         {
             zones = new object[]
             {
-                new { name = "Europe", countries = new[] { "DE", "FR", "GB" }, active = true, rates = new object[]
+                europe,
+                new { name = "Rest of the world", countries = new[] { "*" }, active = true, rates = new object[]
                 {
-                    new { method = "standard", maxWeightGrams = 2000, priceCents = 3_500, daysMin = 10, daysMax = 20 },
-                    new { method = "express", maxWeightGrams = 2000, priceCents = 6_500, daysMin = 3, daysMax = 5 },
+                    new { method = "standard", maxWeightGrams = 2000, priceCents = 5_500, daysMin = 14, daysMax = 30 },
                 } },
             },
         });
@@ -124,6 +132,8 @@ public sealed class ShopTests(ApiFixture api)
         var quote = await Ok(HttpMethod.Post, $"{Pub}/shipping/quote", null, new { country = "DE", lines = new[] { new { variantId = variant, quantity = 2 } } }, HttpStatusCode.OK);
         Assert.Equal(1100, quote.GetProperty("weightGrams").GetInt32());
         Assert.Equal(new[] { "standard", "express" }, quote.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("method").GetString()));
+        var faraway = await Ok(HttpMethod.Post, $"{Pub}/shipping/quote", null, new { country = "US", lines = new[] { new { variantId = variant, quantity = 2 } } }, HttpStatusCode.OK);
+        Assert.Equal(5_500, faraway.GetProperty("options")[0].GetProperty("priceCents").GetInt32());
 
         var email = Email();
         var placed = await Ok(HttpMethod.Post, $"{Pub}/orders", null, Checkout(variant, 2, email), HttpStatusCode.Created);

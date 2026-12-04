@@ -1776,7 +1776,7 @@
       "storyPlaceholder": "Who they are, how they learnt the craft, what they make."
     },
     "shipping": {
-      "lead": "A zone is a group of countries (use * for every other country); each has rates by method and weight band. Checkout picks the smallest band the parcel fits, with 300 g added for packing.",
+      "lead": "A zone is a group of countries; each has rates by method and weight band. The rest-of-the-world zone (*) covers every other country, so customers anywhere can order. Checkout picks the smallest band the parcel fits, with 300 g added for packing.",
       "newZone": "New zone",
       "removeZone": "Remove zone",
       "zoneName": "Zone name",
@@ -1793,7 +1793,8 @@
       "addRate": "Add rate",
       "example": "e.g. a parcel up to {weight} kg costs {price}.",
       "addZone": "Add zone",
-      "save": "Save shipping"
+      "save": "Save shipping",
+      "worldHint": "Every country not in another zone. It stays, so customers anywhere can order; set its prices here."
     }
   }
 }

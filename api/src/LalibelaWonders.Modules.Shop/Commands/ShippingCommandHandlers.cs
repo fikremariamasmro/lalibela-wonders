@@ -42,6 +42,9 @@ internal sealed class ShippingCommandHandlers(ShopStore store)
             }
             if (rates.GroupBy(x => (x.Method, x.MaxWeightGrams)).Any(g => g.Count() > 1)) e[$"zones.{i}.rates"] = ["Two rates for the same method and weight."];
         }
+        // Every country can order: one active zone must cover the rest of the world (docs/modules/shop/workflows.md).
+        if (!zones.Any(z => z.Active && (z.Countries ?? []).Any(c => c.Trim() == "*") && (z.Rates?.Count ?? 0) > 0))
+            e["zones"] = ["Keep an active rest-of-the-world zone (*) with at least one rate, so customers anywhere can order."];
         if (e.Count > 0) return ApiResults.Validation("Check the highlighted fields.", e);
 
         var existing = await store.Db.Zones.Include(z => z.Rates).ToListAsync(ct);

@@ -99,7 +99,7 @@ test("checkout → paid → cleared → packed → shipped → delivered", async
   await shop.getByLabel("Straße und Hausnummer").fill("Hauptstraße 12");
   await shop.getByLabel("Postleitzahl").fill("10115");
   await shop.getByLabel("Ort", { exact: true }).fill("Berlin");
-  await expect(shop.locator(".lw-choice.is-on")).toBeVisible();
+  await expect(shop.locator(".lw-co-method.is-on")).toBeVisible();
   await shop.getByRole("checkbox", { name: /Verkaufsbedingungen/ }).check();
   await shop.getByRole("button", { name: "Bestellung aufgeben" }).click();
   await shop.waitForURL(/\/de\/order\/[A-Za-z0-9_-]+\?placed=1/);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, HandHeart } from "lucide-react";
 import { isLocale, LOCALES, type Locale } from "@lalibela/site-config";
 import { artisans } from "@/lib/data";
 import { origin, pageMetadata } from "@/lib/seo";
@@ -47,8 +47,15 @@ export default async function Artisans({ params }: Props) {
               </li>
             ))}
           </ul>
-        ) : <div className="lw-empty"><p>{t("empty")}</p></div>}
-        <p className="lw-band-tight"><Link href={`${home}/products`} className="lw-link-arrow">{t("seePieces")} <ArrowRight size={16} aria-hidden="true" /></Link></p>
+        ) : (
+          <div className="lw-empty lw-empty-wide">
+            <HandHeart size={30} aria-hidden="true" />
+            <h2>{t("emptyTitle")}</h2>
+            <p>{t("empty")}</p>
+            <Link href={`${home}/products`} className="lw-cta lw-cta-brown">{t("seePieces")} <ArrowRight size={18} aria-hidden="true" /></Link>
+          </div>
+        )}
+        {list.length > 0 ? <p className="lw-band-tight"><Link href={`${home}/products`} className="lw-link-arrow">{t("seePieces")} <ArrowRight size={16} aria-hidden="true" /></Link></p> : null}
       </div>
     </>
   );

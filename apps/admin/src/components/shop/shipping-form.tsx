@@ -43,11 +43,11 @@ export function ShippingForm({ zones, canEdit }: { zones: Zone[]; canEdit: boole
       <Hint>{t("shipping.lead")}</Hint>
       {rows.map((z, i) => (
         <Section key={z.key} title={z.name || t("shipping.newZone")}
-          actions={canEdit ? <Button type="button" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setRows((all) => all.filter((x) => x.key !== z.key))}>{t("shipping.removeZone")}</Button> : undefined}>
+          actions={canEdit && z.countries.trim() !== "*" ? <Button type="button" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => setRows((all) => all.filter((x) => x.key !== z.key))}>{t("shipping.removeZone")}</Button> : undefined}>
           <fieldset disabled={!canEdit} className="flex flex-col gap-4" style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
             <div className="grid gap-3" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,2fr)" }}>
               <Field label={t("shipping.zoneName")} name={`zone-${i}`} value={z.name} onChange={(x) => setZone(z.key, { name: x })} maxLength={80} placeholder={t("shipping.zonePlaceholder")} error={save.error(`zones.${i}.name`)} />
-              <Field label={t("shipping.countries")} name={`countries-${i}`} value={z.countries} onChange={(x) => setZone(z.key, { countries: x })} placeholder="DE, AT, CH, FR" hint={t("shipping.countriesHint")} error={save.error(`zones.${i}.countries`)} />
+              <Field label={t("shipping.countries")} name={`countries-${i}`} value={z.countries} onChange={(x) => setZone(z.key, { countries: x })} placeholder="DE, AT, CH, FR" hint={z.countries.trim() === "*" ? t("shipping.worldHint") : t("shipping.countriesHint")} error={save.error(`zones.${i}.countries`)} />
             </div>
             <Check label={t("shipping.active")} checked={z.active} onChange={(x) => setZone(z.key, { active: x })} />
             <div className="flex flex-col gap-2 overflow-x-auto">

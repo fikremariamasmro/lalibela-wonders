@@ -13,7 +13,7 @@ import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { JsonLd } from "@/components/json-ld";
 import { CurrencyPicker, CurrencyProvider } from "@/components/currency";
 import { CartButton } from "@/components/cart";
-import { categories, pages, rates, settings, travelSettings } from "@/lib/data";
+import { artisans, categories, pages, rates, settings, travelSettings } from "@/lib/data";
 import { store } from "@/lib/seo";
 import { displayPhone, whatsappHref } from "@/lib/whatsapp";
 
@@ -55,7 +55,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("chrome");
   const chrome = publicChrome(APP, locale, t);
-  const [shopSettings, travel, pagesResult, ratesResult, categoriesResult] = await Promise.all([settings(locale), travelSettings(locale), pages(locale), rates(), categories(locale)]);
+  const [shopSettings, travel, pagesResult, ratesResult, categoriesResult, artisansResult] = await Promise.all([settings(locale), travelSettings(locale), pages(locale), rates(), categories(locale), artisans(locale)]);
   // The shop's own contacts where set, else the business's (the tours site's settings).
   const own = shopSettings.data, main = travel.data;
   const contact = { phone: own?.phone ?? main?.phone ?? null, whatsApp: own?.whatsApp ?? main?.whatsApp ?? null, email: own?.email ?? main?.email ?? null };
@@ -64,7 +64,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   const links = [
     { href: `${home}/products`, label: t("all") },
     ...cats.slice(0, 3).map((c) => ({ href: `${home}/category/${c.slug}`, label: c.name })),
-    { href: `${home}/artisans`, label: t("artisans") },
+    // The makers page joins the menu once there is someone on it.
+    ...((artisansResult.data ?? []).length > 0 ? [{ href: `${home}/artisans`, label: t("artisans") }] : []),
   ];
   const whatsapp = whatsappHref(t("whatsappHello"), contact.whatsApp);
   const footerPages = (pagesResult.data?.items ?? []).filter((p) => p.placement === "footer" || p.kind === "legal");

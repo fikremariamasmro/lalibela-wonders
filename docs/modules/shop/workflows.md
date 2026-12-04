@@ -3,13 +3,15 @@
 ## Set up the shop (staff)
 1. Shipping: zones (e.g. Europe, North America, Ethiopia, Rest of world) with countries; per zone and method, rates
    by weight band ("up to 1,000 g: US$ 45, 7–12 days").
+   An active rest-of-the-world zone (`*`) with at least one rate must always exist, so customers anywhere can order;
+   saving shipping without one is refused. A starting one is added by migration (`AddRestOfWorldShipping`).
 2. Categories and artisans; then products with variants (price, weight, stock), texts in English (German and French
    when ready), photos from the shop's photo library. Publish when the check passes.
 3. Site settings › Payment instructions for the shop site (bank details, text per language).
 
 ## Buy (customer)
 1. Browse the shop in en/de/fr; prices in their currency as a guide. Add variants to the cart (kept in the browser).
-2. Checkout: contact, shipping address (country list in their language), method with its price and delivery days
+2. Checkout: contact, shipping address (every country, listed in their language; a gift can go to someone else), method with its price and delivery days
    for that country and parcel weight, optional gift message, consent, Turnstile.
 3. `POST /public/shop/orders`: the server checks stock, prices the lines and shipping, reserves the stock, creates the
    order (`placed`), a Payments request for the total, and emails the confirmation with payment instructions and the
