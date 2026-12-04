@@ -1,4 +1,4 @@
-/* The tours site's pages (docs/standards/ui-design-system.md): photography first, warm and light, brand tokens only. */
+/* Page styles shared by the public sites (tours, shop; docs/standards/ui-design-system.md): photography first, warm and light, brand tokens only. */
 
 .lw-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lw-fill img { width: 100%; height: 100%; object-fit: cover; }
@@ -28,7 +28,7 @@
 .lw-breadcrumbs a:hover { color: var(--lw-primary); text-decoration: underline; }
 .lw-breadcrumbs [aria-current] { color: var(--lw-ink); font-weight: 600; }
 
-.lw-band-tight { padding: clamp(2rem, 5vw, 3.5rem) 0; }
+.lw-band-tight { padding-block: clamp(2rem, 5vw, 3.5rem); }
 .lw-band-head-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; max-width: none; }
 .lw-band-head-row > div { max-width: 40rem; }
 .lw-link-arrow { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; color: var(--lw-primary); text-decoration: none; }

@@ -149,12 +149,12 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [ ] **Gate: tours site live, bookings with deposits recorded through the platform**
 
 ## 5. Phase 2 — Online shop (`apps/shop`, 10 weeks)
-- [ ] Shop module: categories, products, variants, stock, artisans, cart, guest checkout, orders, shipping zones and rates, shipments, export checklist
-- [ ] Checkout places the order and sends payment instructions; stock reserved for 72 h; staff record payment → order released for packing
-- [ ] Export compliance checklist per order in admin; itemised receipt PDF ("new handmade item, not an antique")
-- [ ] Order tracking page; packing slip; order emails (placed, instructions, paid, shipped, delivered)
+- [x] Shop module: categories, products, variants, stock, artisans, cart, guest checkout, orders, shipping zones and rates, shipments, export checklist (API, admin and `apps/shop`, 2026-12-04)
+- [x] Checkout places the order and sends payment instructions; stock reserved for 72 h; staff record payment → order released for packing
+- [ ] Export compliance checklist per order in admin (done); itemised receipt PDF ("new handmade item, not an antique") still to build
+- [ ] Order tracking page and emails for placed, payment instructions, paid and shipped (done); delivered email and packing slip still to build
 - [ ] DHL Express quote API (rates at checkout); EMS and local courier as manual rates
-- [ ] `Product` JSON-LD with `OfferShippingDetails` and `MerchantReturnPolicy`; Google Merchant Center and Meta catalogue feeds generated nightly
+- [ ] `Product` JSON-LD (done; `OfferShippingDetails` and `MerchantReturnPolicy` to add); Google Merchant Center and Meta catalogue feeds generated nightly
 - [ ] Cross-links: tour pages show related products, products link their place of origin
 - [ ] **Gate: first international order paid, shipped and delivered**
 

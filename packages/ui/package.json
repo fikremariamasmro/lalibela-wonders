@@ -12,7 +12,8 @@
     "./shadcn-base.css": "./src/styles/shadcn-base.css",
     "./assets/*": "./assets/*",
     "./public.css": "./src/styles/public.css",
-    "./search-select.css": "./src/styles/search-select.css"
+    "./search-select.css": "./src/styles/search-select.css",
+    "./pages.css": "./src/styles/pages.css"
   },
   "scripts": {
     "lint": "tsc --noEmit -p tsconfig.json",

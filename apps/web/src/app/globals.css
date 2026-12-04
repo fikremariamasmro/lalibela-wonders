@@ -3,5 +3,5 @@
 @import "@lalibela/ui/tokens.css";
 @import "@lalibela/ui/public.css";
 @import "@lalibela/ui/search-select.css";
-@import "./site.css";
+@import "@lalibela/ui/pages.css";
 @source "../../../../packages/ui/src";
