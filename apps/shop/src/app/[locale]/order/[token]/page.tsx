@@ -29,6 +29,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const reached = (step: string) => o.history.find((h) => h.to === step);
   const stepIndex = STEPS.indexOf(o.status as (typeof STEPS)[number]);
   const cancelled = o.status === "cancelled";
+  const quoting = o.status === "placed" && !o.shippingConfirmed; // staff are checking the day's postal rate
+  const state = quoting ? "quote" : o.status;
   const owed = Math.max(0, o.totalCents - o.paidCents);
   const country = new Intl.DisplayNames([locale], { type: "region" }).of(o.country) ?? o.country;
 
@@ -50,8 +52,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </section>
           ) : (
             <section className="lw-order-card">
-              <h2>{t(`status.${o.status}`)}</h2>
-              <p className="lw-order-status-text">{t(`statusText.${o.status}`, { days: `${o.daysMin}–${o.daysMax}` })}</p>
+              <h2>{t(`status.${state}`)}</h2>
+              <p className="lw-order-status-text">{t(`statusText.${state}`, { days: `${o.daysMin}–${o.daysMax}` })}</p>
               <ol className="lw-order-steps">
                 {STEPS.map((step, i) => {
                   const done = i <= stepIndex;
@@ -70,7 +72,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </section>
           )}
 
-          {o.status === "placed" ? (
+          {o.status === "placed" && !quoting ? (
             <section className="lw-order-card lw-order-pay">
               <h2><Clock size={20} aria-hidden="true" /> {t("payTitle", { amount: money(owed) })}</h2>
               <p>{t("payBy", { date: at(o.reservedUntilUtc) })}</p>
@@ -88,8 +90,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </ul>
             <dl className="lw-order-totals">
               <div><dt>{t("subtotal")}</dt><dd>{money(o.subtotalCents)}</dd></div>
-              <div><dt>{t("shipping", { method: t(`method.${o.method}`), min: o.daysMin, max: o.daysMax })}</dt><dd>{money(o.shippingCents)}</dd></div>
-              <div className="lw-summary-total"><dt>{t("total")}</dt><dd>{money(o.totalCents)}</dd></div>
+              <div><dt>{t(quoting ? "shippingEstimate" : "shipping", { method: t(`method.${o.method}`), min: o.daysMin, max: o.daysMax })}</dt><dd>{money(o.shippingCents)}</dd></div>
+              <div className="lw-summary-total"><dt>{quoting ? t("totalEstimate") : t("total")}</dt><dd>{money(o.totalCents)}</dd></div>
               {o.paidCents > 0 ? <div><dt>{t("paid")}</dt><dd>{money(o.paidCents)}</dd></div> : null}
             </dl>
           </section>

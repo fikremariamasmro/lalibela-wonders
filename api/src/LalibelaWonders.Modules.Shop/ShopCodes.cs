@@ -89,6 +89,7 @@ public static class ShopAuditActions
     public const string StockChanged = "shop.stock.changed";
     public const string ShippingSaved = "shop.shipping.saved";
     public const string OrderPlaced = "shop.order.placed";
+    public const string ShippingConfirmed = "shop.order.shipping_confirmed";
     public const string OrderPaid = "shop.order.paid";
     public const string ChecklistSaved = "shop.order.checklist_saved";
     public const string OrderMoved = "shop.order.moved";
@@ -110,6 +111,7 @@ internal sealed class ShopAuditCatalog : IAuditActionCatalog
         new(ShopAuditActions.StockChanged, "Received or adjusted stock", AuditOutcome.Success),
         new(ShopAuditActions.ShippingSaved, "Changed shipping zones and rates", AuditOutcome.Success),
         new(ShopAuditActions.OrderPlaced, "A customer placed an order", AuditOutcome.Success),
+        new(ShopAuditActions.ShippingConfirmed, "Confirmed an order's shipping cost", AuditOutcome.Success),
         new(ShopAuditActions.OrderPaid, "An order was paid in full", AuditOutcome.Success),
         new(ShopAuditActions.ChecklistSaved, "Ticked an order's export checklist", AuditOutcome.Success),
         new(ShopAuditActions.OrderMoved, "Packed, shipped or delivered an order", AuditOutcome.Success),
@@ -122,8 +124,10 @@ public static class ShopNotifications
 {
     public const string OrderPlaced = "shop.order_placed";
     public const string PaymentReminder = "shop.payment_reminder";
+    public const string ShippingConfirmed = "shop.shipping_confirmed";
     public const string OrderPaid = "shop.order_paid";
     public const string OrderShipped = "shop.order_shipped";
+    public const string OrderDelivered = "shop.order_delivered";
     public const string OrderCancelled = "shop.order_cancelled";
     public const string OrderNew = "shop.order_new";
     public const string OrderReady = "shop.order_ready";

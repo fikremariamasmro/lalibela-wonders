@@ -26,7 +26,7 @@ export interface TrackedOrder {
   lines: { title: string; option: string | null; quantity: number; unitCents: number; totalCents: number }[];
   subtotalCents: number; shippingCents: number; totalCents: number; paidCents: number; method: string; daysMin: number; daysMax: number;
   name: string; city: string; country: string; carrier: string | null; trackingNumber: string | null; reservedUntilUtc: string;
-  instructions: string | null; history: OrderChange[];
+  shippingConfirmed: boolean; instructions: string | null; history: OrderChange[];
 }
 export interface SiteSettings {
   businessName: string | null; phone: string | null; whatsApp: string | null; email: string | null; tagline: string | null;

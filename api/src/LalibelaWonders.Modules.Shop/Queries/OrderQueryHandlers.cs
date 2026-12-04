@@ -35,10 +35,10 @@ internal sealed class OrderQueryHandlers(ShopStore store, ShopViews views)
         }
         var total = await q.CountAsync(ct);
         var size = Math.Clamp(pageSize ?? 25, 1, from is null ? 100 : 300);
-        var rows = await q.OrderBy(o => o.Status == OrderStatus.Paid ? 0 : o.Status == OrderStatus.Cleared ? 1 : o.Status == OrderStatus.Packed ? 2 : o.Status == OrderStatus.Placed ? 3 : 4)
+        var rows = await q.OrderBy(o => o.Status == OrderStatus.Placed && o.ShippingConfirmedAtUtc == null ? 0 : o.Status == OrderStatus.Paid ? 1 : o.Status == OrderStatus.Cleared ? 2 : o.Status == OrderStatus.Packed ? 3 : o.Status == OrderStatus.Placed ? 4 : 5)
             .ThenByDescending(o => o.CreatedAtUtc).Skip((Math.Max(1, page ?? 1) - 1) * size).Take(size)
             .Select(o => new OrderSummary(o.Id, o.Reference, o.Status, o.Name, o.Email, o.Address.Country, o.Locale, o.Lines.Sum(l => l.Quantity), o.TotalCents, o.PaidCents,
-                o.Method, o.ReservedUntilUtc, o.CreatedAtUtc, o.ShippedAtUtc))
+                o.Method, o.ReservedUntilUtc, o.CreatedAtUtc, o.ShippedAtUtc, o.ShippingConfirmedAtUtc != null))
             .ToListAsync(ct);
         return ApiResults.Ok(new OrderPage(rows, total));
     }
@@ -49,11 +49,12 @@ internal sealed class OrderQueryHandlers(ShopStore store, ShopViews views)
         var byStatus = await store.Db.Orders.AsNoTracking().GroupBy(o => o.Status).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
         var dayStart = new DateTimeOffset(store.Today.ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(3)).ToUniversalTime();
         var monthStart = new DateTimeOffset(new DateOnly(store.Today.Year, store.Today.Month, 1).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(3)).ToUniversalTime();
+        var toConfirm = await store.Db.Orders.AsNoTracking().CountAsync(o => o.Status == OrderStatus.Placed && o.ShippingConfirmedAtUtc == null, ct);
         var newToday = await store.Db.Orders.AsNoTracking().CountAsync(o => o.CreatedAtUtc >= dayStart, ct);
         var lowStock = await store.Db.Variants.AsNoTracking().CountAsync(v => v.Active && v.OnHand - v.Reserved <= 1
             && store.Db.Products.Any(p => p.Id == v.ProductId && p.Status == ProductStatus.Published), ct);
         var paid = await store.Db.Orders.AsNoTracking().Where(o => o.CreatedAtUtc >= monthStart && o.Status != OrderStatus.Cancelled && o.Status != OrderStatus.Placed).SumAsync(o => (int?)o.TotalCents, ct) ?? 0;
-        return ApiResults.Ok(new OrderCounts(byStatus, newToday, byStatus.GetValueOrDefault(OrderStatus.Paid) + byStatus.GetValueOrDefault(OrderStatus.Cleared), lowStock, paid));
+        return ApiResults.Ok(new OrderCounts(byStatus, newToday, byStatus.GetValueOrDefault(OrderStatus.Paid) + byStatus.GetValueOrDefault(OrderStatus.Cleared), lowStock, paid, toConfirm));
     }
 
     public async Task<IResult> GetAsync(Caller caller, Guid id, CancellationToken ct)

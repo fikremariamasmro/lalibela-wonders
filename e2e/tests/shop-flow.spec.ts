@@ -67,8 +67,8 @@ async function setUp(token: string) {
   return { id: p.id as string, title: `${title} (Messing)` };
 }
 
-/** docs/modules/shop/workflows.md: a German customer buys a piece; staff record the payment, clear, pack, ship and deliver it. */
-test("checkout → paid → cleared → packed → shipped → delivered", async ({ browser }) => {
+/** docs/modules/shop/workflows.md: a German customer buys a piece; staff confirm the shipping cost, record the payment, clear, pack, ship and deliver it. */
+test("checkout → shipping confirmed → paid → cleared → packed → shipped → delivered", async ({ browser }) => {
   test.skip(!EMAIL || !PASSWORD, "Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD (an Admin of the stack under test).");
   const token = (await api("POST", "/api/v1/identity/sign-in", null, { email: EMAIL, password: PASSWORD })).signedIn.tokens.accessToken as string;
   const product = await setUp(token);
@@ -115,6 +115,11 @@ test("checkout → paid → cleared → packed → shipped → delivered", async
   await page.goto(`${ADMIN}/en/shop/orders`);
   await page.getByText(reference).first().click();
   await expect(page.getByRole("heading", { name: "Anna Schmidt", exact: true })).toBeVisible();
+  // The checkout price is an estimate: staff weigh the parcel and confirm today's postal rate before asking for payment.
+  await page.getByRole("button", { name: "Confirm shipping cost" }).first().click();
+  await page.getByLabel("Shipping cost (US$)").fill("42.00");
+  await page.getByRole("button", { name: /^Confirm and email/ }).click();
+  await expect(page.getByText(/Shipping cost confirmed by/)).toBeVisible();
   await page.getByRole("tab", { name: "Payments" }).click();
   await page.getByRole("button", { name: "Record payment" }).click();
   await page.fill('input[name="reference"]', "E2E-TRANSFER");

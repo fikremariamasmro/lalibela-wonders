@@ -158,6 +158,10 @@ public sealed class Order
     public int DaysMin { get; set; }
     public int DaysMax { get; set; }
     public DateTimeOffset ReservedUntilUtc { get; set; }
+    /// <summary>When staff checked the day's postal rate and set the real shipping cost. Until then the checkout price is an
+    /// estimate: no payment is asked for and the reservation does not run out.</summary>
+    public DateTimeOffset? ShippingConfirmedAtUtc { get; set; }
+    public Guid? ShippingConfirmedBy { get; set; }
     public DateTimeOffset? ReminderSentAtUtc { get; set; }
     public Dictionary<string, bool> Checklist { get; set; } = [];
     public Guid? ClearedBy { get; set; }

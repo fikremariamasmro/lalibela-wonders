@@ -22,6 +22,7 @@ public sealed record ShippingRequest(IReadOnlyList<ZoneInput>? Zones);
 public sealed record ChecklistRequest(string? Version, Dictionary<string, bool>? Items);
 public sealed record ShipRequest(string? Version, string? Carrier, string? TrackingNumber);
 public sealed record OrderVersionRequest(string? Version);
+public sealed record ConfirmShippingRequest(string? Version, int? ShippingCents, string? Note);
 public sealed record OrderReasonRequest(string? Version, string? Reason);
 
 // ---- Public requests -----------------------------------------------------------------------------
@@ -54,7 +55,7 @@ public sealed record ZoneDto(Guid Id, string Name, IReadOnlyList<string> Countri
 
 public sealed record OrderSummary(
     Guid Id, string Reference, string Status, string Name, string Email, string Country, string Locale, int ItemCount, int TotalCents, int PaidCents,
-    string Method, DateTimeOffset ReservedUntilUtc, DateTimeOffset CreatedAtUtc, DateTimeOffset? ShippedAtUtc);
+    string Method, DateTimeOffset ReservedUntilUtc, DateTimeOffset CreatedAtUtc, DateTimeOffset? ShippedAtUtc, bool ShippingConfirmed);
 public sealed record OrderPage(IReadOnlyList<OrderSummary> Items, int Total);
 public sealed record OrderLineDto(Guid VariantId, Guid ProductId, string Title, string? Option, string Sku, int UnitCents, int Quantity, int TotalCents, int WeightGrams);
 public sealed record OrderChangeDto(string? From, string To, string? Reason, string? ByName, DateTimeOffset AtUtc);
@@ -62,10 +63,10 @@ public sealed record AddressDto(string Name, string Line1, string? Line2, string
 public sealed record OrderDetail(
     Guid Id, string Reference, string Status, string Name, string Email, string? Phone, string Locale, AddressDto Address, string Method,
     int SubtotalCents, int ShippingCents, int TotalCents, int PaidCents, int WeightGrams, int DaysMin, int DaysMax, DateTimeOffset ReservedUntilUtc,
-    IReadOnlyDictionary<string, bool> Checklist, string? ClearedByName, DateTimeOffset? ClearedAtUtc, string? Carrier, string? TrackingNumber,
+    DateTimeOffset? ShippingConfirmedAtUtc, string? ShippingConfirmedByName, IReadOnlyDictionary<string, bool> Checklist, string? ClearedByName, DateTimeOffset? ClearedAtUtc, string? Carrier, string? TrackingNumber,
     DateTimeOffset? ShippedAtUtc, DateTimeOffset? DeliveredAtUtc, string? CancelReason, string? GiftMessage, string? Note,
     IReadOnlyList<OrderLineDto> Lines, IReadOnlyList<OrderChangeDto> History, IReadOnlyList<string> Actions, string Version, DateTimeOffset CreatedAtUtc);
-public sealed record OrderCounts(IReadOnlyDictionary<string, int> ByStatus, int NewToday, int ToPack, int LowStock, int PaidThisMonthCents);
+public sealed record OrderCounts(IReadOnlyDictionary<string, int> ByStatus, int NewToday, int ToPack, int LowStock, int PaidThisMonthCents, int ToConfirm);
 
 // ---- Public responses ----------------------------------------------------------------------------
 
@@ -88,4 +89,4 @@ public sealed record PublicOrderLine(string Title, string? Option, int Quantity,
 public sealed record PublicOrder(
     string Reference, string Status, string Locale, DateTimeOffset CreatedAtUtc, IReadOnlyList<PublicOrderLine> Lines, int SubtotalCents, int ShippingCents,
     int TotalCents, int PaidCents, string Method, int DaysMin, int DaysMax, string Name, string City, string Country, string? Carrier, string? TrackingNumber,
-    DateTimeOffset ReservedUntilUtc, string? Instructions, IReadOnlyList<OrderChangeDto> History);
+    DateTimeOffset ReservedUntilUtc, bool ShippingConfirmed, string? Instructions, IReadOnlyList<OrderChangeDto> History);

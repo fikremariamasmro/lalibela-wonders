@@ -1541,20 +1541,23 @@
       "packed": "Packed. Ship it and add the tracking number.",
       "shipped": "On its way. Mark it delivered when it arrives.",
       "delivered": "Delivered. Nothing more to do.",
-      "cancelled": "Cancelled. Record any refund on the Payments tab."
+      "cancelled": "Cancelled. Record any refund on the Payments tab.",
+      "quote": "New order. Weigh the parcel, check today's postal rate and confirm the shipping cost: the customer is asked to pay only after that."
     },
     "overview": {
       "toPack": "To clear and pack",
       "toPackHint": "Paid orders",
       "awaiting": "Awaiting payment",
-      "awaitingHint": "Pieces held 72 hours",
+      "awaitingHint": "Final total sent; pieces held 72 hours",
       "month": "This month",
       "newToday": "{count, plural, one {# order} other {# orders}} today",
       "lowStock": "Low stock",
       "lowStockHint": "Variants with 1 or none left",
       "latest": "Latest orders",
       "site": "The shop",
-      "siteHint": "Products show there once published; prices are in the visitor's currency, charged in US dollars."
+      "siteHint": "Products show there once published; prices are in the visitor's currency, charged in US dollars.",
+      "toConfirm": "Confirm shipping",
+      "toConfirmHint": "New orders to weigh and price"
     },
     "order": {
       "pageTitle": "Order",
@@ -1594,7 +1597,9 @@
       "giftMessage": "Gift message",
       "note": "Customer's note",
       "automatic": "Automatically",
-      "fromShop": "From the shop"
+      "fromShop": "From the shop",
+      "shippingEstimate": "{method} shipping, {min}–{max} days, {weight} (estimate)",
+      "toConfirm": "Confirm shipping"
     },
     "checklist": {
       "title": "Export checklist",
@@ -1795,6 +1800,81 @@
       "addZone": "Add zone",
       "save": "Save shipping",
       "worldHint": "Every country not in another zone. It stays, so customers anywhere can order; set its prices here."
+    },
+    "print": {
+      "panelTitle": "Documents",
+      "panelLead": "Print the receipt for the parcel and customs, and the packing slip to pack from. Both open in a new tab; save as PDF from the print dialog.",
+      "receiptLink": "Print receipt",
+      "slipLink": "Print packing slip",
+      "receiptTitle": "Receipt",
+      "proformaTitle": "Pro-forma invoice",
+      "slipTitle": "Packing slip",
+      "back": "Back to order {reference}",
+      "print": "Print or save as PDF",
+      "reference": "Order",
+      "ordered": "Ordered",
+      "paidOn": "Paid",
+      "notPaid": "Not paid yet",
+      "method": "Shipping",
+      "methods": {
+        "standard": "Standard",
+        "express": "Express"
+      },
+      "shipTo": "Ship to",
+      "buyer": "Buyer",
+      "parcel": "Parcel",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "weight": "Goods weight {weight}",
+      "item": "Item",
+      "sku": "SKU",
+      "qty": "Qty",
+      "unit": "Unit price",
+      "amount": "Amount",
+      "each": "Weight each",
+      "lineOrigin": "Handmade in Lalibela, Ethiopia. New, not an antique.",
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "total": "Total (USD)",
+      "paid": "Paid",
+      "declarationTitle": "Declaration: new handmade items, not antiques",
+      "declarationText": "Every item on this receipt was made recently by living artisans in Lalibela, Ethiopia, for sale. None is an antique, church property or a heritage object. Country of origin: Ethiopia.",
+      "signedFor": "Signed for {seller}",
+      "date": "Date",
+      "packedBy": "Packed by",
+      "receiptFoot": "Thank you for buying from the makers of Lalibela. Keep this receipt with the parcel for customs.",
+      "giftCard": "Gift card message",
+      "customerNote": "Note from the customer",
+      "beforeClosing": "Before closing the box",
+      "closing": {
+        "receipt": "Signed receipt inside the parcel",
+        "customs": "Customs declaration attached to the outside",
+        "photos": "Photo of the open box for the order record",
+        "gift": "Gift card written and inside"
+      },
+      "shippingEstimate": "Shipping (estimate)"
+    },
+    "confirm": {
+      "button": "Confirm shipping cost",
+      "change": "Change shipping cost",
+      "callout": "The shipping price is the checkout estimate. Weigh the packed parcel, check today's postal rate per kg and confirm the real cost; the customer then gets the final total and how to pay.",
+      "done": "Shipping cost confirmed by {name} on {date}.",
+      "title": "Confirm the shipping cost",
+      "lead": "{name} gets the final total and the payment instructions by email.",
+      "parcel": "The parcel",
+      "to": "To",
+      "method": "Method",
+      "weight": "Goods weight",
+      "estimate": "Checkout estimate",
+      "weightHint": "Goods weight only: weigh the packed box, with its padding, for the post office's rate.",
+      "today": "Today's cost",
+      "cost": "Shipping cost (US$)",
+      "costHint": "In US dollars, e.g. 42.00.",
+      "costInvalid": "A price in US dollars, e.g. 42.00.",
+      "newTotal": "New total {total}; {due} to pay.",
+      "note": "Note to the customer (optional)",
+      "noteHint": "Goes into the email, e.g. why the cost changed.",
+      "notePlaceholder": "e.g. The post office raised its rates this week.",
+      "submit": "Confirm and email {name}"
     }
   }
 }

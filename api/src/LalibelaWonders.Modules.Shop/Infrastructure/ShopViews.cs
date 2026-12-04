@@ -61,12 +61,12 @@ internal sealed class ShopViews(ShopStore store, IMediaLookup media, IStaffNames
 
     public async Task<OrderDetail> OrderAsync(Caller caller, Order o, CancellationToken ct)
     {
-        var people = await names.FindAsync([.. o.History.Select(h => h.By).Append(o.ClearedBy).OfType<Guid>().Distinct()], ct);
+        var people = await names.FindAsync([.. o.History.Select(h => h.By).Append(o.ClearedBy).Append(o.ShippingConfirmedBy).OfType<Guid>().Distinct()], ct);
         string? Name(Guid? id) => id is { } g ? people.GetValueOrDefault(g)?.Name : null;
         var a = o.Address;
         return new OrderDetail(o.Id, o.Reference, o.Status, o.Name, o.Email, o.Phone, o.Locale, new AddressDto(a.Name, a.Line1, a.Line2, a.City, a.Region, a.PostalCode, a.Country),
             o.Method, o.SubtotalCents, o.ShippingCents, o.TotalCents, o.PaidCents, o.WeightGrams, o.DaysMin, o.DaysMax, o.ReservedUntilUtc,
-            ExportChecklist.Items.ToDictionary(i => i, i => o.Checklist.GetValueOrDefault(i)), Name(o.ClearedBy), o.ClearedAtUtc, o.Carrier, o.TrackingNumber,
+            o.ShippingConfirmedAtUtc, Name(o.ShippingConfirmedBy), ExportChecklist.Items.ToDictionary(i => i, i => o.Checklist.GetValueOrDefault(i)), Name(o.ClearedBy), o.ClearedAtUtc, o.Carrier, o.TrackingNumber,
             o.ShippedAtUtc, o.DeliveredAtUtc, o.CancelReason, o.GiftMessage, o.Note,
             [.. o.Lines.Select(l => new OrderLineDto(l.VariantId, l.ProductId, l.Title, l.Option, l.Sku, l.UnitCents, l.Quantity, l.UnitCents * l.Quantity, l.WeightGrams))],
             [.. o.History.OrderByDescending(h => h.AtUtc).Select(h => new OrderChangeDto(h.FromStatus, h.ToStatus, h.Reason, Name(h.By), h.AtUtc))],
@@ -78,6 +78,7 @@ internal sealed class ShopViews(ShopStore store, IMediaLookup media, IStaffNames
     {
         var actions = new List<string>();
         if (!caller.HasPermission(ShopPermissionCodes.OrdersManage)) return actions;
+        if (o.Status == OrderStatus.Placed) actions.Add("confirmShipping");
         if (o.Status is OrderStatus.Paid or OrderStatus.Cleared) actions.Add("checklist");
         if (o.Status == OrderStatus.Cleared) actions.Add("pack");
         if (o.Status is OrderStatus.Cleared or OrderStatus.Packed) actions.Add("ship");

@@ -142,9 +142,12 @@ public sealed class ShopTests(ApiFixture api)
         Assert.Matches(@"^LWS-\d{4}-\d{4}$", reference);
         var mail = await identity.LatestFieldsAsync("shop.order_placed", email);
         Assert.NotNull(mail);
-        Assert.Contains("1000999888777", mail!["instructions"]);
+        Assert.False(mail!.ContainsKey("instructions")); // shipping is an estimate: no payment asked for yet
         Assert.Contains("US$ 275,00", mail["total"]);
         Assert.Contains(token, mail["track"]);
+        var tracked = await Ok(HttpMethod.Get, $"{Pub}/orders/track/{token}?locale=de");
+        Assert.False(tracked.GetProperty("shippingConfirmed").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, tracked.GetProperty("instructions").ValueKind);
 
         // Only one is left: a second customer can't have two.
         var (sold, _) = await Send(HttpMethod.Post, $"{Pub}/orders", null, Checkout(variant, 2, Email()));
@@ -155,13 +158,27 @@ public sealed class ShopTests(ApiFixture api)
         var orderId = Assert.Single(list.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid();
         var order = await Ok(HttpMethod.Get, $"{Root}/orders/{orderId}", manager.AccessToken);
         Assert.Equal(27_500, order.GetProperty("totalCents").GetInt32());
+        Assert.Contains("confirmShipping", order.GetProperty("actions").EnumerateArray().Select(a => a.GetString()));
+
+        // Staff weigh the parcel and check today's rate: US$ 42 instead of the US$ 35 estimate.
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send(HttpMethod.Post, $"{Root}/orders/{orderId}/shipping", manager.AccessToken, new { version = V(order), shippingCents = -1 })).Status);
+        order = await Ok(HttpMethod.Post, $"{Root}/orders/{orderId}/shipping", manager.AccessToken, new { version = V(order), shippingCents = 4_200, note = "Zwei Pakete." });
+        Assert.Equal(28_200, order.GetProperty("totalCents").GetInt32());
+        Assert.NotEqual(JsonValueKind.Null, order.GetProperty("shippingConfirmedAtUtc").ValueKind);
+        var confirmed = await identity.LatestFieldsAsync("shop.shipping_confirmed", email);
+        Assert.NotNull(confirmed);
+        Assert.Contains("1000999888777", confirmed!["instructions"]);
+        Assert.Contains("US$ 282,00", confirmed["due"]);
+        Assert.Equal("Zwei Pakete.", confirmed["note"]);
+        Assert.True((await Ok(HttpMethod.Get, $"{Pub}/orders/track/{token}?locale=de")).GetProperty("shippingConfirmed").GetBoolean());
 
         await Ok(HttpMethod.Post, "/api/v1/payments/payments", manager.AccessToken,
-            new { ownerType = "order", ownerId = orderId, amountCents = 27_500, currency = "USD", method = "bank_transfer", reference = $"TT{Guid.NewGuid():N}"[..14] }, HttpStatusCode.Created);
+            new { ownerType = "order", ownerId = orderId, amountCents = 28_200, currency = "USD", method = "bank_transfer", reference = $"TT{Guid.NewGuid():N}"[..14] }, HttpStatusCode.Created);
         await api.PumpOutboxAsync();
         order = await Ok(HttpMethod.Get, $"{Root}/orders/{orderId}", manager.AccessToken);
         Assert.Equal("paid", order.GetProperty("status").GetString());
         Assert.NotNull(await identity.LatestFieldsAsync("shop.order_paid", email));
+        Assert.Equal(HttpStatusCode.Conflict, (await Send(HttpMethod.Post, $"{Root}/orders/{orderId}/shipping", manager.AccessToken, new { version = V(order), shippingCents = 100 })).Status);
 
         var (early, _) = await Send(HttpMethod.Post, $"{Root}/orders/{orderId}/ship", manager.AccessToken, new { version = V(order), carrier = "DHL", trackingNumber = "123" });
         Assert.Equal(HttpStatusCode.Conflict, early);
@@ -173,8 +190,9 @@ public sealed class ShopTests(ApiFixture api)
         Assert.Equal("JD014600003828", (await identity.LatestFieldsAsync("shop.order_shipped", email))!["tracking"]);
         order = await Ok(HttpMethod.Post, $"{Root}/orders/{orderId}/deliver", manager.AccessToken, new { version = V(order) });
         Assert.Equal("delivered", order.GetProperty("status").GetString());
+        Assert.Contains($"/order/{token}", (await identity.LatestFieldsAsync("shop.order_delivered", email))!["track"]);
 
-        var tracked = await Ok(HttpMethod.Get, $"{Pub}/orders/track/{token}?locale=de");
+        tracked = await Ok(HttpMethod.Get, $"{Pub}/orders/track/{token}?locale=de");
         Assert.Equal("delivered", tracked.GetProperty("status").GetString());
         Assert.Equal("DHL Express", tracked.GetProperty("carrier").GetString());
         Assert.Equal(HttpStatusCode.NotFound, (await Send(HttpMethod.Get, $"{Pub}/orders/track/{new string('x', 43)}")).Status);
@@ -185,7 +203,7 @@ public sealed class ShopTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task An_unpaid_order_expires_and_its_stock_is_back_on_sale()
+    public async Task An_unpaid_order_expires_once_its_shipping_is_confirmed_and_its_stock_is_back_on_sale()
     {
         var admin = await identity.AdminAsync();
         var (variant, slug) = await ShopReadyAsync(admin.AccessToken, stock: 1);
@@ -196,10 +214,16 @@ public sealed class ShopTests(ApiFixture api)
         await using (var scope = api.Factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ShopDbContext>();
+            var job = scope.ServiceProvider.GetServices<IRecurringJob>().OfType<ReservationsJob>().Single();
             var order = await db.Orders.FirstAsync(o => o.Reference == placed.GetProperty("reference").GetString());
             order.ReservedUntilUtc = DateTimeOffset.UtcNow.AddMinutes(-1);
             await db.SaveChangesAsync();
-            await scope.ServiceProvider.GetServices<IRecurringJob>().OfType<ReservationsJob>().Single().RunAsync(CancellationToken.None);
+            await job.RunAsync(CancellationToken.None);
+            Assert.Null(await identity.LatestFieldsAsync("shop.order_cancelled", email)); // staff haven't confirmed the shipping: the customer wasn't asked to pay
+
+            order.ShippingConfirmedAtUtc = DateTimeOffset.UtcNow.AddDays(-3);
+            await db.SaveChangesAsync();
+            await job.RunAsync(CancellationToken.None);
         }
         Assert.NotNull(await identity.LatestFieldsAsync("shop.order_cancelled", email));
         Assert.Equal(1, (await Ok(HttpMethod.Get, $"{Pub}/products/{slug}?locale=en")).GetProperty("variants")[0].GetProperty("available").GetInt32());

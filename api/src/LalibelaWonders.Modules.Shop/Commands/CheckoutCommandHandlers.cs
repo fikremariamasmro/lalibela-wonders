@@ -13,7 +13,8 @@ using Microsoft.Extensions.Configuration;
 namespace LalibelaWonders.Modules.Shop.Commands;
 
 /// <summary>Checkout (docs/modules/shop/workflows.md#buy-customer): the server prices everything, reserves the stock in
-/// one transaction, places the order, asks Payments for the total and emails the payment instructions.</summary>
+/// one transaction and places the order. The shipping price is an estimate until staff confirm it with the day's postal rate
+/// (<see cref="OrderCommandHandlers.ConfirmShippingAsync"/>); only then is the customer asked to pay.</summary>
 internal sealed class CheckoutCommandHandlers(ShopStore store, StockOps stock, Shipping shipping, ShopNotifier notify, IPaymentLedger ledger, ITurnstile turnstile, IConfiguration configuration)
 {
     private const int PerEmailPerHour = 5;
@@ -100,12 +101,10 @@ internal sealed class CheckoutCommandHandlers(ShopStore store, StockOps stock, S
             order.Reference = await store.NextReferenceAsync(ct);
             store.Db.Orders.Add(order);
             store.Db.StatusChanges.Add(new OrderStatusChange { Id = Guid.CreateVersion7(), OrderId = order.Id, ToStatus = OrderStatus.Placed, AtUtc = store.Now });
-            var instructions = await ledger.InstructionsAsync("shop", order.Locale, ct);
             notify.Customer(order, ShopNotifications.OrderPlaced, new()
             {
                 ["lines"] = ShopNotifier.Lines(order), ["subtotal"] = ShopNotifier.Money(order.SubtotalCents, order.Locale), ["shipping"] = ShopNotifier.Money(order.ShippingCents, order.Locale),
                 ["total"] = ShopNotifier.Money(order.TotalCents, order.Locale), ["method"] = ShopNotifier.Method(order),
-                ["instructions"] = instructions?.AsText(order.Locale, order.Reference) ?? "", ["reservedUntil"] = ShopNotifier.When(order.ReservedUntilUtc, order.Locale),
                 ["track"] = notify.TrackLink(order.Locale, token),
             });
             await notify.StaffAsync(ShopPermissionCodes.OrdersManage, ShopNotifications.OrderNew, new()

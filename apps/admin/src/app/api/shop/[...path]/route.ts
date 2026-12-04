@@ -14,7 +14,7 @@ const ROUTES: { method: string; pattern: RegExp }[] = [
   { method: "POST", pattern: new RegExp(`^variants/${G}/stock$`) },
   { method: "PUT", pattern: /^shipping$/ },
   { method: "PUT", pattern: new RegExp(`^orders/${G}/checklist$`) },
-  { method: "POST", pattern: new RegExp(`^orders/${G}/(pack|ship|deliver|cancel)$`) },
+  { method: "POST", pattern: new RegExp(`^orders/${G}/(shipping|pack|ship|deliver|cancel)$`) },
 ];
 
 async function handle(request: Request, params: Promise<{ path: string[] }>) {

@@ -4,13 +4,15 @@ using LalibelaWonders.Modules.Shop.Persistence.Entities;
 using LalibelaWonders.Shared.Audit;
 using LalibelaWonders.Shared.Auth;
 using LalibelaWonders.Shared.Contracts;
+using LalibelaWonders.Shared.Payments;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 
 namespace LalibelaWonders.Modules.Shop.Commands;
 
 /// <summary>Staff take a paid order through the export checklist, packing, shipping and delivery, or cancel it
 /// (docs/modules/shop/workflows.md#pay-and-ship-staff). Need <see cref="ShopPermissionCodes.OrdersManage"/>.</summary>
-internal sealed class OrderCommandHandlers(ShopStore store, StockOps stock, ShopViews views, ShopNotifier notify)
+internal sealed class OrderCommandHandlers(ShopStore store, StockOps stock, ShopViews views, ShopNotifier notify, OrderSettlement settle, IPaymentLedger ledger, IConfiguration configuration)
 {
     private const string Entity = "order";
 
@@ -27,6 +29,48 @@ internal sealed class OrderCommandHandlers(ShopStore store, StockOps stock, Shop
         await store.Db.SaveChangesAsync(ct);
         var fresh = await store.FindOrderAsync(o.Id, tracking: false, ct);
         return ApiResults.Ok(await views.OrderAsync(caller, fresh!, ct), message);
+    }
+
+    /// <summary>Staff weigh the parcel, check the day's postal rate and set the real shipping cost. The customer is then asked
+    /// to pay the confirmed total and the reservation clock starts. It can be corrected until the order is paid.</summary>
+    public async Task<IResult> ConfirmShippingAsync(Caller caller, Guid id, ConfirmShippingRequest r, CancellationToken ct)
+    {
+        var (o, refused) = await LoadAsync(caller, id, r.Version, ct);
+        if (o is null) return refused!;
+        if (o.Status != OrderStatus.Placed) return ApiResults.Conflict("The shipping cost is confirmed before the order is paid.");
+        var note = ShopRules.Blank(r.Note);
+        var e = new Dictionary<string, string[]>();
+        if (r.ShippingCents is not (>= 0 and <= 500_000)) e["shippingCents"] = ["Today's shipping cost in US$ (up to 5,000)."];
+        if (note?.Length > 500) e["note"] = ["At most 500 characters."];
+        if (e.Count > 0) return ApiResults.Validation("Check the highlighted fields.", e);
+
+        var estimate = o.ShippingCents;
+        var hours = configuration.GetValue<int?>("Shop:ReservationHours") ?? 72;
+        o.ShippingCents = r.ShippingCents!.Value;
+        o.TotalCents = o.SubtotalCents + o.ShippingCents;
+        o.ShippingConfirmedAtUtc = store.Now; o.ShippingConfirmedBy = caller.UserId;
+        o.ReservedUntilUtc = store.Now.AddHours(hours); o.ReminderSentAtUtc = null; o.UpdatedAtUtc = store.Now;
+        store.Db.Audit(caller.UserId, ShopAuditActions.ShippingConfirmed, Entity, id.ToString(), AuditEntries.Details(new { o.Reference, estimate, o.ShippingCents, o.TotalCents }));
+
+        await using var tx = await store.Db.Database.BeginTransactionAsync(ct);
+        var paid = await settle.IfPaidAsync(o, ct);
+        if (!paid)
+        {
+            var instructions = await ledger.InstructionsAsync("shop", o.Locale, ct);
+            notify.Customer(o, ShopNotifications.ShippingConfirmed, new()
+            {
+                ["lines"] = ShopNotifier.Lines(o), ["subtotal"] = ShopNotifier.Money(o.SubtotalCents, o.Locale), ["shipping"] = ShopNotifier.Money(o.ShippingCents, o.Locale),
+                ["total"] = ShopNotifier.Money(o.TotalCents, o.Locale), ["due"] = ShopNotifier.Money(Math.Max(0, o.TotalCents - o.PaidCents), o.Locale),
+                ["method"] = ShopNotifier.Method(o), ["note"] = note ?? "", ["instructions"] = instructions?.AsText(o.Locale, o.Reference) ?? "",
+                ["reservedUntil"] = ShopNotifier.When(o.ReservedUntilUtc, o.Locale), ["track"] = notify.TrackLink(o),
+            });
+        }
+        var result = await DoneAsync(caller, o, paid
+            ? o.PaidCents > o.TotalCents ? $"Confirmed and paid. {o.Name} paid more than the total: record the refund on the Payments tab." : "Confirmed: already paid, so it is ready to pack."
+            : $"Confirmed: {o.Name} has the final total and how to pay.", ct);
+        await tx.CommitAsync(ct);
+        await ledger.ReplaceRequestsAsync(OrderOwner.Type, o.Id, o.Reference, [new LedgerRequest("full", o.TotalCents, DateOnly.FromDateTime(o.ReservedUntilUtc.UtcDateTime))], caller.UserId, ct);
+        return result;
     }
 
     /// <summary>Ticks the export checklist; when everything is ticked a paid order is cleared for packing.</summary>
@@ -89,6 +133,7 @@ internal sealed class OrderCommandHandlers(ShopStore store, StockOps stock, Shop
         if (o.Status != OrderStatus.Shipped) return ApiResults.Conflict("Only a shipped order is delivered.");
         o.DeliveredAtUtc = store.Now;
         store.Move(o, OrderStatus.Delivered, caller.UserId);
+        notify.Customer(o, ShopNotifications.OrderDelivered, new() { ["track"] = notify.TrackLink(o) });
         store.Db.Audit(caller.UserId, ShopAuditActions.OrderMoved, Entity, id.ToString(), AuditEntries.Details(new { o.Reference, to = OrderStatus.Delivered }));
         return await DoneAsync(caller, o, "Delivered.", ct);
     }

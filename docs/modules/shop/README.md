@@ -8,7 +8,7 @@ abroad or to family in Ethiopia. Powers `apps/shop` at `shop.<domain>` and Shop 
 In scope (Phase 2):
 - Categories, products with variants (size, material) and stock, artisans and their stories; texts in en/de/fr
 - A cart in the browser, guest checkout (no customer accounts), prices in the visitor's currency (charged in USD)
-- Shipping zones (countries) and rates by method and weight band, set by staff
+- Shipping zones (countries) and rates by method and weight band, set by staff: the checkout estimate; staff confirm the day's real cost on each order before the customer pays
 - Orders `placed → paid → cleared → packed → shipped → delivered`, or `cancelled` (by staff, or unpaid after 72 h)
 - Payment instructions by email; staff record the payment in Payments; the order is released for packing on it
 - Export checklist per order and an itemised receipt ("new handmade item, not an antique")

@@ -122,7 +122,7 @@
     "shipping": "Shipping",
     "shippingLater": "At checkout, by country",
     "checkout": "Go to checkout",
-    "payNote": "Nothing is charged online: you pay by transfer once we email the details.",
+    "payNote": "Nothing is charged online: we confirm the shipping cost by email, then you pay by transfer.",
     "title": "Your cart",
     "lead": "Kept in this browser. Prices are checked again at checkout."
   },
@@ -165,7 +165,7 @@
     "namePlaceholder": "e.g. Anna Schmidt",
     "email": "Email",
     "emailPlaceholder": "name@example.com",
-    "emailHint": "Payment details and updates go here.",
+    "emailHint": "The final total, payment details and updates go here.",
     "phone": "Phone or WhatsApp (optional)",
     "phonePlaceholder": "+49 30 1234567",
     "phoneHint": "For the courier, with the country code.",
@@ -199,35 +199,35 @@
     "consent": "I agree to the terms of sale and that Lalibela Wonders contacts me about this order.",
     "summary": "Your order",
     "subtotal": "{count, plural, one {# piece} other {# pieces}}",
-    "shipping": "Shipping",
+    "shipping": "Estimated shipping",
     "shippingTbd": "After you choose a country",
-    "total": "Total",
+    "total": "Estimated total",
     "pricesChanged": "Some prices have changed since you added the pieces; the total above is the current one.",
     "placing": "Placing your order…",
     "place": "Place order",
-    "payNote": "You pay by transfer once we email the details; your pieces are held for 72 hours.",
+    "payNote": "Shipping is an estimate: we weigh your parcel, check today's postal rate and email you the final total, usually within one working day. You pay only then, by bank transfer.",
     "title": "Checkout",
-    "lead": "No account needed. Payment details come by email straight away.",
-    "youLead": "We send the payment details and updates to you.",
+    "lead": "No account needed. We confirm the final total by email before you pay.",
+    "youLead": "We send the final total, payment details and updates to you.",
     "whereLead": "Any country. The shipping price follows from it.",
     "someoneElseHint": "(a gift, or family in Ethiopia)",
-    "howLead": "Prices for this parcel to your country.",
+    "howLead": "Estimated prices for this parcel to your country. Postal rates change daily, so we confirm the exact cost by email before you pay.",
     "pickCountry": "Choose a country above",
     "tooHeavy": "This parcel is heavier than our usual rates. Place a smaller order, or write to us on WhatsApp and we'll quote it.",
     "addNote": "Add a note for us (optional)",
     "editCart": "Edit cart",
     "assureNoCard": "No card details: you pay by bank transfer after ordering",
-    "assureHeld": "Your pieces are held for 72 hours",
+    "assureHeld": "Exact shipping confirmed by email before you pay",
     "assureReceipt": "New and handmade, with a receipt for customs",
     "progress": "Checkout steps",
     "stepCart": "Cart",
     "stepDetails": "Your details",
-    "stepPay": "Pay by transfer"
+    "stepPay": "Confirm and pay"
   },
   "order": {
     "reference": "Order {reference}",
     "thanksTitle": "Thank you, your order is placed!",
-    "thanksText": "Thank you, {name}. We've emailed you how to pay; your pieces are held until it arrives.",
+    "thanksText": "Thank you, {name}. We'll weigh your parcel, check today's postal rate and email you the final total and how to pay, usually within one working day.",
     "title": "Your order",
     "lead": "Placed on {date}.",
     "cancelledTitle": "This order is cancelled",
@@ -238,7 +238,8 @@
       "cleared": "Being prepared",
       "packed": "Packed",
       "shipped": "On its way",
-      "delivered": "Delivered"
+      "delivered": "Delivered",
+      "quote": "We're confirming the shipping cost"
     },
     "statusText": {
       "placed": "Pay as below and we'll start preparing it.",
@@ -246,7 +247,8 @@
       "cleared": "Everything is checked; it will be packed shortly.",
       "packed": "Packed and waiting for the courier.",
       "shipped": "Usually {days} working days to arrive.",
-      "delivered": "We hope you love it. Thank you for supporting the makers of Lalibela."
+      "delivered": "We hope you love it. Thank you for supporting the makers of Lalibela.",
+      "quote": "Postal rates from Ethiopia change from day to day, so we weigh your parcel and check today's rate. You'll get the final total and how to pay by email, usually within one working day. Please don't pay before then."
     },
     "step": {
       "placed": "Ordered",
@@ -275,7 +277,9 @@
     "questionsText": "Write to us on WhatsApp with your order number; we usually answer within hours.",
     "whatsapp": "Message us on WhatsApp",
     "whatsappHello": "Hello! I have a question about my order {reference}.",
-    "keepShopping": "Keep looking"
+    "keepShopping": "Keep looking",
+    "shippingEstimate": "{method} shipping, {min}–{max} days (estimate)",
+    "totalEstimate": "Estimated total"
   },
   "currency": {
     "label": "Currency",

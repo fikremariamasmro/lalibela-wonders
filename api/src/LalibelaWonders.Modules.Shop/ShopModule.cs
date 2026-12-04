@@ -35,6 +35,7 @@ public sealed class ShopModule : IModule
         services.AddScoped<Shipping>();
         services.AddScoped<ShopNotifier>();
         services.AddScoped<ShopViews>();
+        services.AddScoped<OrderSettlement>();
         services.AddScoped<CatalogCommandHandlers>();
         services.AddScoped<ShippingCommandHandlers>();
         services.AddScoped<CheckoutCommandHandlers>();
@@ -84,6 +85,7 @@ public sealed class ShopModule : IModule
             h.ListAsync(CallerOf(http), status, search, page, pageSize, from, to, ct));
         g.MapGet("/orders/summary", (HttpContext http, OrderQueryHandlers h, CancellationToken ct) => h.CountsAsync(CallerOf(http), ct));
         g.MapGet("/orders/{id:guid}", (Guid id, HttpContext http, OrderQueryHandlers h, CancellationToken ct) => h.GetAsync(CallerOf(http), id, ct));
+        g.MapPost("/orders/{id:guid}/shipping", (Guid id, ConfirmShippingRequest body, HttpContext http, OrderCommandHandlers h, CancellationToken ct) => h.ConfirmShippingAsync(CallerOf(http), id, body, ct));
         g.MapPut("/orders/{id:guid}/checklist", (Guid id, ChecklistRequest body, HttpContext http, OrderCommandHandlers h, CancellationToken ct) => h.ChecklistAsync(CallerOf(http), id, body, ct));
         g.MapPost("/orders/{id:guid}/pack", (Guid id, OrderVersionRequest body, HttpContext http, OrderCommandHandlers h, CancellationToken ct) => h.PackAsync(CallerOf(http), id, body, ct));
         g.MapPost("/orders/{id:guid}/ship", (Guid id, ShipRequest body, HttpContext http, OrderCommandHandlers h, CancellationToken ct) => h.ShipAsync(CallerOf(http), id, body, ct));

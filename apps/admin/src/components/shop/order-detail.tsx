@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Ban, Check, CircleCheck, Mail, MessageCircle, Package, Phone, Truck } from "lucide-react";
+import { Ban, Check, CircleCheck, Scale, FileText, Mail, MessageCircle, Package, Phone, Printer, Truck } from "lucide-react";
 import { Button, FormDrawer, FormField, FormSection, Modal, StatusBadge, Textarea } from "@lalibela/ui";
 import { LOCALES } from "@/lib/catalog";
 import { flag, money, type Ledger } from "@/lib/bookings";
@@ -62,8 +62,9 @@ function Summary({ order: o }: { order: OrderDetail }) {
           <StatusBadge status={badge(o.status)} label={t(`status.${o.status}`)} />
         </div>
         <p style={{ margin: 0, fontSize: 12.5, color: "var(--muted-foreground)", lineHeight: 1.5 }}>
-          {o.status === "placed" ? t("next.placed", { date: when(o.reservedUntilUtc) }) : t(`next.${o.status}`)}
+          {o.status === "placed" ? (o.shippingConfirmedAtUtc ? t("next.placed", { date: when(o.reservedUntilUtc) }) : t("next.quote")) : t(`next.${o.status}`)}
         </p>
+        {o.actions.includes("confirmShipping") && !o.shippingConfirmedAtUtc ? <ConfirmShipping order={o} /> : null}
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between"><span style={{ fontSize: 12.5, color: "var(--muted-foreground)" }}>{t("order.total")}</span><strong style={{ fontSize: 18, fontVariantNumeric: "tabular-nums" }}>{money(o.totalCents)}</strong></div>
           <Progress value={o.paidCents} max={o.totalCents} />
@@ -115,10 +116,21 @@ function OverviewPanel({ order: o }: { order: OrderDetail }) {
           </tbody>
           <tfoot>
             <tr><td colSpan={2} style={{ padding: "8px 0 2px", color: "var(--muted-foreground)" }}>{t("order.subtotal")}</td><td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{money(o.subtotalCents)}</td></tr>
-            <tr><td colSpan={2} style={{ padding: "2px 0", color: "var(--muted-foreground)" }}>{t("order.shippingLine", { method: t(`method.${o.method}`), min: o.daysMin, max: o.daysMax, weight: grams(o.weightGrams) })}</td><td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{money(o.shippingCents)}</td></tr>
+            <tr><td colSpan={2} style={{ padding: "2px 0", color: "var(--muted-foreground)" }}>{t(o.shippingConfirmedAtUtc ? "order.shippingLine" : "order.shippingEstimate", { method: t(`method.${o.method}`), min: o.daysMin, max: o.daysMax, weight: grams(o.weightGrams) })}</td><td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{money(o.shippingCents)}</td></tr>
             <tr><td colSpan={2} style={{ padding: "6px 0", fontWeight: 700 }}>{t("order.total")}</td><td style={{ textAlign: "right", fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{money(o.totalCents)}</td></tr>
           </tfoot>
         </table>
+        {o.shippingConfirmedAtUtc ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Hint>{t("confirm.done", { name: o.shippingConfirmedByName ?? "", date: when(o.shippingConfirmedAtUtc) })}</Hint>
+            {o.actions.includes("confirmShipping") ? <ConfirmShipping order={o} change /> : null}
+          </div>
+        ) : o.status === "placed" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3" style={{ background: "#fff8e6", borderColor: "#f0d68a" }}>
+            <span className="flex items-start gap-2" style={{ fontSize: 13, lineHeight: 1.5, maxWidth: 520 }}><Scale className="mt-0.5 size-4 shrink-0" aria-hidden />{t("confirm.callout")}</span>
+            {o.actions.includes("confirmShipping") ? <ConfirmShipping order={o} /> : null}
+          </div>
+        ) : null}
       </Panel>
       <Panel title={t("order.deliverTo")}>
         <address style={{ fontStyle: "normal", fontSize: 13.5, lineHeight: 1.6 }}>
@@ -141,6 +153,7 @@ function ShippingPanel({ order: o }: { order: OrderDetail }) {
   const [busy, setBusy] = useState(false);
   const [shipping, setShipping] = useState(false);
   const editable = o.actions.includes("checklist");
+  const { locale = "en" } = useParams<{ locale?: string }>();
 
   async function post(path: string, body: object, method = "POST") {
     setBusy(true);
@@ -179,8 +192,64 @@ function ShippingPanel({ order: o }: { order: OrderDetail }) {
         }>
         <Facts items={[[t("ship.carrier"), o.carrier], [t("ship.tracking"), o.trackingNumber], [t("ship.shipped"), when(o.shippedAtUtc)], [t("ship.delivered"), when(o.deliveredAtUtc)]]} />
       </Panel>
+      <Panel title={t("print.panelTitle")} description={t("print.panelLead")}>
+        <div className="flex flex-wrap gap-2">
+          {([["receipt", FileText, t("print.receiptLink")], ["packing-slip", Printer, t("print.slipLink")]] as const).map(([doc, Icon, label]) => (
+            <a key={doc} href={`/${locale}/shop/orders/${o.id}/${doc}`} target="_blank" rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 hover:bg-[var(--muted)]" style={{ fontSize: 13, fontWeight: 600, borderColor: "var(--border)" }}>
+              <Icon className="size-4" aria-hidden />{label}
+            </a>
+          ))}
+        </div>
+      </Panel>
       {shipping ? <ShipDrawer order={o} onClose={() => setShipping(false)} /> : null}
     </div>
+  );
+}
+
+/** Staff weigh the parcel, check the day's postal rate and set the real shipping cost; the customer then gets the final total and how to pay. */
+function ConfirmShipping({ order: o, change = false }: { order: OrderDetail; change?: boolean }) {
+  const t = useTranslations("shop");
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [cost, setCost] = useState((o.shippingCents / 100).toFixed(2));
+  const [note, setNote] = useState("");
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [busy, setBusy] = useState(false);
+  const cents = /^\d{1,4}([.,]\d{1,2})?$/.test(cost.trim()) ? Math.round(Number(cost.trim().replace(",", ".")) * 100) : null;
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (cents === null) { setErrors({ shippingCents: [t("confirm.costInvalid")] }); return; }
+    setBusy(true);
+    const result = await sendJson(`/api/shop/orders/${o.id}/shipping`, { version: o.version, shippingCents: cents, note });
+    setBusy(false);
+    if (result.success) { toast.success(result.message); setOpen(false); router.refresh(); } else { setErrors(result.errors ?? {}); toast.error(result.message); }
+  }
+  return (
+    <>
+      <Button variant={change ? "ghost" : "primary"} icon={<Scale className="size-4" />} onClick={() => setOpen(true)}>{change ? t("confirm.change") : t("confirm.button")}</Button>
+      {open ? (
+        <FormDrawer onClose={() => setOpen(false)} title={t("confirm.title")} subtitle={t("confirm.lead", { name: o.name })} icon={<Scale className="size-4" />} width={520}
+          onSubmit={submit} submitLabel={busy ? t("saving") : t("confirm.submit", { name: o.name.split(" ")[0] ?? o.name })} cancelLabel={t("cancel")} pending={busy} submitDisabled={!cost.trim()}>
+          <FormSection title={t("confirm.parcel")}>
+            <Facts items={[
+              [t("confirm.to"), `${flag(o.address.country)} ${o.address.country}`],
+              [t("confirm.method"), t(`method.${o.method}`)],
+              [t("confirm.weight"), grams(o.weightGrams)],
+              [t("confirm.estimate"), money(o.shippingCents)],
+            ]} />
+            <Hint>{t("confirm.weightHint")}</Hint>
+          </FormSection>
+          <FormSection title={t("confirm.today")}>
+            <Field label={t("confirm.cost")} name="shippingCents" value={cost} onChange={(v) => { setCost(v); setErrors({}); }} inputMode="decimal" placeholder="42.00" autoFocus
+              hint={cents === null ? t("confirm.costHint") : t("confirm.newTotal", { total: money(o.subtotalCents + cents), due: money(Math.max(0, o.subtotalCents + cents - o.paidCents)) })} error={errors.shippingCents?.[0]} />
+            <FormField label={t("confirm.note")} htmlFor="confirm-note" hint={t("confirm.noteHint")} error={errors.note?.[0]}>
+              <Textarea id="confirm-note" rows={3} maxLength={500} value={note} placeholder={t("confirm.notePlaceholder")} onChange={(e) => setNote(e.target.value)} />
+            </FormField>
+          </FormSection>
+        </FormDrawer>
+      ) : null}
+    </>
   );
 }
 

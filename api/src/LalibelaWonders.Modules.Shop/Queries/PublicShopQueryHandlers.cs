@@ -135,11 +135,11 @@ internal sealed class PublicShopQueryHandlers(ShopStore store, Shipping shipping
         var o = await store.Db.Orders.AsNoTracking().AsSplitQuery().Include(x => x.Lines).Include(x => x.History).FirstOrDefaultAsync(x => x.TrackingTokenHash == hash, ct);
         if (o is null) return ApiResults.NotFound("No such order.");
         var l = Lang(locale) ?? o.Locale;
-        var instructions = o.Status == OrderStatus.Placed ? (await ledger.InstructionsAsync("shop", l, ct))?.AsText(l, o.Reference) : null;
+        var instructions = o.Status == OrderStatus.Placed && o.ShippingConfirmedAtUtc is not null ? (await ledger.InstructionsAsync("shop", l, ct))?.AsText(l, o.Reference) : null;
         return ApiResults.Ok(new PublicOrder(o.Reference, o.Status, l, o.CreatedAtUtc,
             [.. o.Lines.Select(x => new PublicOrderLine(x.Title, x.Option, x.Quantity, x.UnitCents, x.UnitCents * x.Quantity))],
             o.SubtotalCents, o.ShippingCents, o.TotalCents, o.PaidCents, o.Method, o.DaysMin, o.DaysMax, o.Address.Name, o.Address.City, o.Address.Country,
-            o.Carrier, o.TrackingNumber, o.ReservedUntilUtc, instructions,
+            o.Carrier, o.TrackingNumber, o.ReservedUntilUtc, o.ShippingConfirmedAtUtc is not null, instructions,
             [.. o.History.OrderBy(h => h.AtUtc).Select(h => new OrderChangeDto(h.FromStatus, h.ToStatus, null, null, h.AtUtc))]));
     }
 }

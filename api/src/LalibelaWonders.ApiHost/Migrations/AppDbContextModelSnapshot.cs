@@ -2902,6 +2902,14 @@ namespace LalibelaWonders.ApiHost.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("shipping_cents");
 
+                    b.Property<DateTimeOffset?>("ShippingConfirmedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("shipping_confirmed_at_utc");
+
+                    b.Property<Guid?>("ShippingConfirmedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shipping_confirmed_by");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)

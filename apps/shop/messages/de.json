@@ -122,7 +122,7 @@
     "shipping": "Versand",
     "shippingLater": "An der Kasse, je nach Land",
     "checkout": "Zur Kasse",
-    "payNote": "Online wird nichts abgebucht: Sie überweisen, sobald wir Ihnen die Daten senden.",
+    "payNote": "Online wird nichts abgebucht: Wir bestätigen die Versandkosten per E-Mail, dann zahlen Sie per Überweisung.",
     "title": "Ihr Warenkorb",
     "lead": "In diesem Browser gespeichert. Die Preise werden an der Kasse noch einmal geprüft."
   },
@@ -165,7 +165,7 @@
     "namePlaceholder": "z. B. Anna Schmidt",
     "email": "E-Mail",
     "emailPlaceholder": "name@beispiel.de",
-    "emailHint": "Hierhin senden wir Zahlungsdaten und Neuigkeiten.",
+    "emailHint": "Hierhin schicken wir den Endbetrag, die Zahlungsangaben und Neuigkeiten.",
     "phone": "Telefon oder WhatsApp (optional)",
     "phonePlaceholder": "+49 30 1234567",
     "phoneHint": "Für den Kurier, mit Ländervorwahl.",
@@ -199,35 +199,35 @@
     "consent": "Ich stimme den Verkaufsbedingungen zu und dass Lalibela Wonders mich zu dieser Bestellung kontaktiert.",
     "summary": "Ihre Bestellung",
     "subtotal": "{count, plural, one {# Stück} other {# Stücke}}",
-    "shipping": "Versand",
+    "shipping": "Voraussichtlicher Versand",
     "shippingTbd": "Nach Wahl des Landes",
-    "total": "Gesamt",
+    "total": "Voraussichtlich gesamt",
     "pricesChanged": "Einige Preise haben sich geändert, seit Sie die Stücke hinzugefügt haben; oben steht der aktuelle Betrag.",
     "placing": "Bestellung wird aufgegeben…",
     "place": "Bestellung aufgeben",
-    "payNote": "Sie überweisen, sobald wir Ihnen die Daten senden; Ihre Stücke sind 72 Stunden reserviert.",
+    "payNote": "Die Versandkosten sind geschätzt: Wir wiegen Ihr Paket, prüfen den heutigen Posttarif und schicken Ihnen den Endbetrag, meist innerhalb eines Werktags. Erst dann zahlen Sie per Überweisung.",
     "title": "Kasse",
-    "lead": "Kein Konto nötig. Die Zahlungsdaten kommen sofort per E-Mail.",
-    "youLead": "An Sie gehen die Zahlungsdaten und Neuigkeiten.",
+    "lead": "Kein Konto nötig. Wir bestätigen den Endbetrag per E-Mail, bevor Sie zahlen.",
+    "youLead": "Wir schicken Ihnen den Endbetrag, die Zahlungsangaben und Neuigkeiten.",
     "whereLead": "Jedes Land. Danach richtet sich der Versandpreis.",
     "someoneElseHint": "(ein Geschenk oder Familie in Äthiopien)",
-    "howLead": "Preise für dieses Paket in Ihr Land.",
+    "howLead": "Voraussichtliche Preise für dieses Paket in Ihr Land. Die Posttarife ändern sich täglich, daher bestätigen wir die genauen Kosten per E-Mail, bevor Sie zahlen.",
     "pickCountry": "Oben ein Land wählen",
     "tooHeavy": "Dieses Paket ist schwerer als unsere üblichen Tarife. Bestellen Sie weniger oder schreiben Sie uns per WhatsApp, wir machen Ihnen ein Angebot.",
     "addNote": "Eine Nachricht an uns hinzufügen (optional)",
     "editCart": "Warenkorb ändern",
     "assureNoCard": "Keine Kartendaten: Sie überweisen nach der Bestellung",
-    "assureHeld": "Ihre Stücke sind 72 Stunden reserviert",
+    "assureHeld": "Genaue Versandkosten per E-Mail, bevor Sie zahlen",
     "assureReceipt": "Neu und handgemacht, mit Quittung für den Zoll",
     "progress": "Schritte zur Bestellung",
     "stepCart": "Warenkorb",
     "stepDetails": "Ihre Angaben",
-    "stepPay": "Überweisen"
+    "stepPay": "Bestätigen und zahlen"
   },
   "order": {
     "reference": "Bestellung {reference}",
     "thanksTitle": "Danke, Ihre Bestellung ist aufgegeben!",
-    "thanksText": "Danke, {name}. Wir haben Ihnen per E-Mail geschrieben, wie Sie zahlen; Ihre Stücke sind bis dahin reserviert.",
+    "thanksText": "Danke, {name}. Wir wiegen Ihr Paket, prüfen den heutigen Posttarif und schicken Ihnen den Endbetrag und die Zahlungsangaben, meist innerhalb eines Werktags.",
     "title": "Ihre Bestellung",
     "lead": "Aufgegeben am {date}.",
     "cancelledTitle": "Diese Bestellung ist storniert",
@@ -238,7 +238,8 @@
       "cleared": "In Vorbereitung",
       "packed": "Verpackt",
       "shipped": "Unterwegs",
-      "delivered": "Zugestellt"
+      "delivered": "Zugestellt",
+      "quote": "Wir bestätigen die Versandkosten"
     },
     "statusText": {
       "placed": "Zahlen Sie wie unten beschrieben, dann bereiten wir alles vor.",
@@ -246,7 +247,8 @@
       "cleared": "Alles ist geprüft; es wird in Kürze verpackt.",
       "packed": "Verpackt und bereit für den Kurier.",
       "shipped": "In der Regel {days} Werktage bis zur Zustellung.",
-      "delivered": "Wir hoffen, es gefällt Ihnen. Danke, dass Sie die Kunsthandwerker Lalibelas unterstützen."
+      "delivered": "Wir hoffen, es gefällt Ihnen. Danke, dass Sie die Kunsthandwerker Lalibelas unterstützen.",
+      "quote": "Die Posttarife ab Äthiopien ändern sich täglich. Wir wiegen daher Ihr Paket und prüfen den heutigen Tarif. Den Endbetrag und die Zahlungsangaben erhalten Sie per E-Mail, meist innerhalb eines Werktags. Bitte zahlen Sie erst dann."
     },
     "step": {
       "placed": "Bestellt",
@@ -275,7 +277,9 @@
     "questionsText": "Schreiben Sie uns per WhatsApp mit Ihrer Bestellnummer; meist antworten wir innerhalb weniger Stunden.",
     "whatsapp": "Per WhatsApp schreiben",
     "whatsappHello": "Hallo! Ich habe eine Frage zu meiner Bestellung {reference}.",
-    "keepShopping": "Weiter stöbern"
+    "keepShopping": "Weiter stöbern",
+    "shippingEstimate": "{method}-Versand, {min}–{max} Tage (geschätzt)",
+    "totalEstimate": "Voraussichtlich gesamt"
   },
   "currency": {
     "label": "Währung",

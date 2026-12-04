@@ -51,7 +51,8 @@ export function OrdersList({ locale, rows, total, state }: { locale: string; row
       render: (r) => (
         <span className="flex flex-col gap-0.5">
           <StatusBadge status={r.status === "placed" ? "queued" : r.status === "paid" ? "pending" : r.status} label={t(`status.${r.status}`)} />
-          {r.status === "placed" ? <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{t("order.heldUntil", { date: new Date(r.reservedUntilUtc).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" }) })}</span> : null}
+          {r.status === "placed" && !r.shippingConfirmed ? <span style={{ fontSize: 11, fontWeight: 600, color: "#9a6700" }}>{t("order.toConfirm")}</span>
+            : r.status === "placed" ? <span style={{ fontSize: 11, color: "var(--muted-foreground)" }}>{t("order.heldUntil", { date: new Date(r.reservedUntilUtc).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" }) })}</span> : null}
         </span>
       ),
     },

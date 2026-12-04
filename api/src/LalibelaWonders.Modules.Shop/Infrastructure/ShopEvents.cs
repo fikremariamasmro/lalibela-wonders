@@ -11,15 +11,25 @@ internal sealed class ShopEvents : INotificationCatalog
 
     public IEnumerable<NotificationEventDefinition> Events =>
     [
-        new(ShopNotifications.OrderPlaced, "The order confirmation, with payment instructions", Email,
-            ["name", "reference", "lines", "subtotal", "shipping", "total", "method", "instructions", "reservedUntil", "track", "whatsapp"], new Dictionary<string, NotificationTexts>
+        new(ShopNotifications.OrderPlaced, "The order confirmation; shipping is an estimate until staff confirm it", Email,
+            ["name", "reference", "lines", "subtotal", "shipping", "total", "method", "track", "whatsapp"], new Dictionary<string, NotificationTexts>
         {
-            ["en"] = new("Your order {{reference}}: how to pay", "Thank you for your order",
-                "Hello {{name}},\n\nthank you for your order {{reference}} from Lalibela Wonders. Every piece is new, handmade work from Ethiopia.\n\n{{lines}}\nSubtotal: {{subtotal}}\nShipping ({{method}}): {{shipping}}\nTotal: {{total}}\n\nTo complete it, please pay {{total}} by bank transfer. We keep your pieces for you until {{reservedUntil}}.\n\n{{instructions}}\n\nWe send them as soon as the payment arrives. Follow your order here: {{track}}\n\nQuestions? Reply to this email or message us on WhatsApp: {{whatsapp}}.", "Follow your order"),
-            ["de"] = new("Ihre Bestellung {{reference}}: so bezahlen Sie", "Vielen Dank für Ihre Bestellung",
-                "Hallo {{name}},\n\nvielen Dank für Ihre Bestellung {{reference}} bei Lalibela Wonders. Jedes Stück ist neue Handarbeit aus Äthiopien.\n\n{{lines}}\nZwischensumme: {{subtotal}}\nVersand ({{method}}): {{shipping}}\nGesamt: {{total}}\n\nBitte überweisen Sie {{total}}. Wir reservieren Ihre Stücke bis {{reservedUntil}}.\n\n{{instructions}}\n\nSobald die Zahlung eingeht, schicken wir sie los. Ihre Bestellung verfolgen: {{track}}\n\nFragen? Antworten Sie auf diese E-Mail oder schreiben Sie uns auf WhatsApp: {{whatsapp}}.", "Bestellung verfolgen"),
-            ["fr"] = new("Votre commande {{reference}} : comment payer", "Merci pour votre commande",
-                "Bonjour {{name}},\n\nmerci pour votre commande {{reference}} chez Lalibela Wonders. Chaque pièce est un travail artisanal neuf d'Éthiopie.\n\n{{lines}}\nSous-total : {{subtotal}}\nLivraison ({{method}}) : {{shipping}}\nTotal : {{total}}\n\nPour la finaliser, merci de régler {{total}} par virement. Nous gardons vos pièces jusqu'au {{reservedUntil}}.\n\n{{instructions}}\n\nNous les expédions dès réception du paiement. Suivre votre commande : {{track}}\n\nDes questions ? Répondez à cet e-mail ou écrivez-nous sur WhatsApp : {{whatsapp}}.", "Suivre la commande"),
+            ["en"] = new("We have your order {{reference}}", "Thank you for your order",
+                "Hello {{name}},\n\nthank you for your order {{reference}} from Lalibela Wonders. Every piece is new, handmade work from Ethiopia, and we're keeping yours for you.\n\n{{lines}}\nSubtotal: {{subtotal}}\nEstimated shipping ({{method}}): {{shipping}}\nEstimated total: {{total}}\n\nPostal rates from Ethiopia change from day to day, so we now weigh your parcel and check today's rate. Usually within one working day we email you the final total and how to pay. Please don't pay before then.\n\nFollow your order here: {{track}}\n\nQuestions? Reply to this email or message us on WhatsApp: {{whatsapp}}.", "Follow your order"),
+            ["de"] = new("Wir haben Ihre Bestellung {{reference}}", "Vielen Dank für Ihre Bestellung",
+                "Hallo {{name}},\n\nvielen Dank für Ihre Bestellung {{reference}} bei Lalibela Wonders. Jedes Stück ist neue Handarbeit aus Äthiopien, und wir reservieren Ihre Stücke für Sie.\n\n{{lines}}\nZwischensumme: {{subtotal}}\nVoraussichtlicher Versand ({{method}}): {{shipping}}\nVoraussichtlich gesamt: {{total}}\n\nDie Posttarife ab Äthiopien ändern sich täglich. Wir wiegen daher Ihr Paket und prüfen den heutigen Tarif. Meist innerhalb eines Werktags schicken wir Ihnen den endgültigen Betrag und die Zahlungsangaben. Bitte zahlen Sie erst dann.\n\nIhre Bestellung verfolgen: {{track}}\n\nFragen? Antworten Sie auf diese E-Mail oder schreiben Sie uns auf WhatsApp: {{whatsapp}}.", "Bestellung verfolgen"),
+            ["fr"] = new("Nous avons bien reçu votre commande {{reference}}", "Merci pour votre commande",
+                "Bonjour {{name}},\n\nmerci pour votre commande {{reference}} chez Lalibela Wonders. Chaque pièce est un travail artisanal neuf d'Éthiopie, et nous vous les réservons.\n\n{{lines}}\nSous-total : {{subtotal}}\nLivraison estimée ({{method}}) : {{shipping}}\nTotal estimé : {{total}}\n\nLes tarifs postaux depuis l'Éthiopie changent d'un jour à l'autre : nous pesons donc votre colis et vérifions le tarif du jour. En général sous un jour ouvré, nous vous envoyons le total définitif et les modalités de paiement. Merci de ne pas payer avant.\n\nSuivre votre commande : {{track}}\n\nDes questions ? Répondez à cet e-mail ou écrivez-nous sur WhatsApp : {{whatsapp}}.", "Suivre la commande"),
+        }, Mandatory: true, Sensitive: true, LinkField: "track"),
+        new(ShopNotifications.ShippingConfirmed, "The final total with today's shipping cost, and how to pay", Email,
+            ["name", "reference", "lines", "subtotal", "shipping", "total", "due", "method", "note", "instructions", "reservedUntil", "track", "whatsapp"], new Dictionary<string, NotificationTexts>
+        {
+            ["en"] = new("Your order {{reference}}: final total and how to pay", "Your final total: {{due}} to pay",
+                "Hello {{name}},\n\nwe have weighed your parcel and checked today's postal rate for order {{reference}}.\n\n{{lines}}\nSubtotal: {{subtotal}}\nShipping ({{method}}): {{shipping}}\nTotal: {{total}}\n\n{{note}}\n\nTo complete your order, please pay {{due}} by bank transfer. We keep your pieces for you until {{reservedUntil}}.\n\n{{instructions}}\n\nWe send them as soon as the payment arrives. Your order: {{track}}\n\nQuestions? WhatsApp: {{whatsapp}}.", "Follow your order"),
+            ["de"] = new("Ihre Bestellung {{reference}}: Endbetrag und Zahlung", "Ihr Endbetrag: {{due}}",
+                "Hallo {{name}},\n\nwir haben Ihr Paket gewogen und den heutigen Posttarif für die Bestellung {{reference}} geprüft.\n\n{{lines}}\nZwischensumme: {{subtotal}}\nVersand ({{method}}): {{shipping}}\nGesamt: {{total}}\n\n{{note}}\n\nBitte überweisen Sie {{due}}, um die Bestellung abzuschließen. Wir reservieren Ihre Stücke bis {{reservedUntil}}.\n\n{{instructions}}\n\nSobald die Zahlung eingeht, schicken wir sie los. Ihre Bestellung: {{track}}\n\nFragen? WhatsApp: {{whatsapp}}.", "Bestellung verfolgen"),
+            ["fr"] = new("Votre commande {{reference}} : total définitif et paiement", "Votre total définitif : {{due}}",
+                "Bonjour {{name}},\n\nnous avons pesé votre colis et vérifié le tarif postal du jour pour la commande {{reference}}.\n\n{{lines}}\nSous-total : {{subtotal}}\nLivraison ({{method}}) : {{shipping}}\nTotal : {{total}}\n\n{{note}}\n\nPour finaliser votre commande, merci de régler {{due}} par virement. Nous gardons vos pièces jusqu'au {{reservedUntil}}.\n\n{{instructions}}\n\nNous les expédions dès réception du paiement. Votre commande : {{track}}\n\nDes questions ? WhatsApp : {{whatsapp}}.", "Suivre la commande"),
         }, Mandatory: true, Sensitive: true, LinkField: "track"),
         new(ShopNotifications.PaymentReminder, "A day before an unpaid order's reservation ends", Email,
             ["name", "reference", "total", "instructions", "reservedUntil", "track", "whatsapp"], new Dictionary<string, NotificationTexts>
@@ -49,6 +59,15 @@ internal sealed class ShopEvents : INotificationCatalog
             ["fr"] = new("Votre commande {{reference}} est en route", "Vos pièces sont en route",
                 "Bonjour {{name}},\n\nvotre commande {{reference}} a quitté Lalibela avec {{carrier}}. Numéro de suivi : {{tracking}}.\n\nVotre commande : {{track}}\n\nNous espérons qu'elles vous plairont.", "Suivre la commande"),
         }, Mandatory: true, Sensitive: true, LinkField: "track"),
+        new(ShopNotifications.OrderDelivered, "The order has arrived: thanks, and how to reach us", Email, ["name", "reference", "track", "whatsapp"], new Dictionary<string, NotificationTexts>
+        {
+            ["en"] = new("Your order {{reference}} has arrived", "Your pieces have arrived",
+                "Hello {{name}},\n\nyour order {{reference}} has been delivered. Thank you for supporting the makers of Lalibela.\n\nIf anything isn't right, write to us on WhatsApp ({{whatsapp}}) and we'll put it right. We'd love to see a photo of your piece at home, too.\n\nYour order: {{track}}", "See your order"),
+            ["de"] = new("Ihre Bestellung {{reference}} ist angekommen", "Ihre Stücke sind angekommen",
+                "Hallo {{name}},\n\nIhre Bestellung {{reference}} wurde zugestellt. Danke, dass Sie die Kunsthandwerker Lalibelas unterstützen.\n\nWenn etwas nicht stimmt, schreiben Sie uns per WhatsApp ({{whatsapp}}), wir kümmern uns darum. Über ein Foto Ihres Stücks bei Ihnen zu Hause freuen wir uns sehr.\n\nIhre Bestellung: {{track}}", "Bestellung ansehen"),
+            ["fr"] = new("Votre commande {{reference}} est arrivée", "Vos pièces sont arrivées",
+                "Bonjour {{name}},\n\nvotre commande {{reference}} a été livrée. Merci de soutenir les artisans de Lalibela.\n\nSi quelque chose ne va pas, écrivez-nous sur WhatsApp ({{whatsapp}}) et nous arrangerons cela. Nous serions ravis de voir une photo de votre pièce chez vous.\n\nVotre commande : {{track}}", "Voir la commande"),
+        }, Mandatory: true, Sensitive: true, LinkField: "track"),
         new(ShopNotifications.OrderCancelled, "The order is cancelled", Email, ["name", "reference", "reason", "shop", "whatsapp"], new Dictionary<string, NotificationTexts>
         {
             ["en"] = new("Your order {{reference}} is cancelled", "Your order is cancelled",
@@ -59,8 +78,8 @@ internal sealed class ShopEvents : INotificationCatalog
                 "Bonjour {{name}},\n\nvotre commande {{reference}} est annulée : {{reason}}\n\nSi vous avez déjà payé, nous vous rembourserons. Vous pouvez commander à nouveau : {{shop}}\n\nDes questions ? WhatsApp : {{whatsapp}}."),
         }, Mandatory: true),
         new(ShopNotifications.OrderNew, "A new shop order", Staff(push: true), ["reference", "name", "total", "country", "link"],
-            new Dictionary<string, NotificationTexts> { ["en"] = new("New order {{reference}}: {{total}}", "New order: {{total}}",
-                "{{name}} ({{country}}) ordered for {{total}}. Payment instructions are sent; record the payment when it arrives.", "Open the order") }, LinkField: "link"),
+            new Dictionary<string, NotificationTexts> { ["en"] = new("New order {{reference}}: confirm the shipping", "New order: confirm the shipping",
+                "{{name}} ({{country}}) ordered for {{total}} with estimated shipping. Weigh the parcel, check today's postal rate and confirm the shipping cost: then the customer gets the final total and how to pay.", "Open the order") }, LinkField: "link"),
         new(ShopNotifications.OrderReady, "A shop order is paid: clear and pack it", Staff(push: true), ["reference", "name", "link"],
             new Dictionary<string, NotificationTexts> { ["en"] = new("Order {{reference}} is paid", "Order paid: pack it",
                 "{{name}}'s order {{reference}} is paid. Tick the export checklist, pack and ship it.", "Open the order") }, LinkField: "link"),

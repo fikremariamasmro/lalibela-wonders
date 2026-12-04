@@ -25,5 +25,6 @@ Base path `/api/v1`. Staff routes need sign-in and the permission shown; public 
 | GET | `/orders?status=&search=&page=&pageSize=` | `shop.orders.view` | Orders |
 | GET | `/orders/summary` | `shop.orders.view` | Counts for the overview |
 | GET | `/orders/{id}` | `shop.orders.view` | One order, with lines, history and actions |
+| POST | `/orders/{id}/shipping` | `shop.orders.manage` | `{ version, shippingCents (0–500,000), note? (≤ 500) }`; only while `placed`; sets the real shipping cost, replaces the Payments request, restarts the reservation, emails `shop.shipping_confirmed` (or settles the order if already paid) |
 | PUT | `/orders/{id}/checklist` | `shop.orders.manage` | `{ version, items }`; all ticked → `cleared` |
 | POST | `/orders/{id}/(pack|ship|deliver|cancel)` | `shop.orders.manage` | Ship: `{ carrier, trackingNumber }`; cancel: `{ reason }` |

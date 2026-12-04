@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ExternalLink, PackageCheck, PackageX, ShoppingCart, Wallet } from "lucide-react";
+import { ExternalLink, PackageCheck, PackageX, Scale, ShoppingCart, Wallet } from "lucide-react";
 import { Badge, StatCard } from "@lalibela/ui";
 import { publicUrl } from "@lalibela/site-config";
 import { Alert } from "@/components/form-bits";
@@ -46,7 +46,8 @@ export async function ShopOverviewScreen({ params }: { params: Params }) {
       {c ? (
         <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
           <StatCard label={t("overview.toPack")} value={c.toPack} sublabel={t("overview.toPackHint")} color="amber" icon={<PackageCheck className="size-5" />} href={`/${locale}/shop/orders?status=paid`} />
-          <StatCard label={t("overview.awaiting")} value={c.byStatus.placed ?? 0} sublabel={t("overview.awaitingHint")} color="violet" icon={<ShoppingCart className="size-5" />} href={`/${locale}/shop/orders?status=placed`} />
+          <StatCard label={t("overview.toConfirm")} value={c.toConfirm} sublabel={t("overview.toConfirmHint")} color="blue" icon={<Scale className="size-5" />} href={`/${locale}/shop/orders?status=placed`} />
+          <StatCard label={t("overview.awaiting")} value={(c.byStatus.placed ?? 0) - c.toConfirm} sublabel={t("overview.awaitingHint")} color="violet" icon={<ShoppingCart className="size-5" />} href={`/${locale}/shop/orders?status=placed`} />
           <StatCard label={t("overview.month")} value={money(c.paidThisMonthCents)} sublabel={t("overview.newToday", { count: c.newToday })} color="green" icon={<Wallet className="size-5" />} />
           <StatCard label={t("overview.lowStock")} value={c.lowStock} sublabel={t("overview.lowStockHint")} color="red" icon={<PackageX className="size-5" />} href={`/${locale}/shop/products`} />
         </div>
