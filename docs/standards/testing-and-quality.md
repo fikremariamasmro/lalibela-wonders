@@ -32,14 +32,18 @@ A change is done only when it is merged, deployed to staging, checked by a perso
 `e2e/` holds Playwright tests that drive a running stack the way people do. `tests/booking-flow.spec.ts` sends an
 enquiry from a German tour page (with a validation round and the searchable country list), then signs in to the admin,
 makes sure payment instructions exist, sends a quote, records the deposit, waits for the worker to move the booking to
-"Deposit paid" and confirms it.
+"Deposit paid" and confirms it. `tests/shop-flow.spec.ts` sets up a new published piece with stock and a zone that ships
+to Germany through the staff API, then a German customer buys two on the shop (cart, a validation round, checkout),
+and staff record the payment, wait for the worker to mark the order paid, tick the export checklist, pack, ship and
+deliver it; the customer's order page then shows it delivered with the tracking number. It needs a ready shop photo
+with a description in the media library, else it is skipped. The tests run one at a time: they share the stack's data.
 
 ```bash
 docker compose up -d --build          # the stack under test
 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… pnpm e2e
 ```
 
-`E2E_WEB_URL` and `E2E_ADMIN_URL` point it at another environment (the test server before a release); without an
+`E2E_WEB_URL`, `E2E_SHOP_URL`, `E2E_ADMIN_URL` and `E2E_API_URL` point it at another environment (the test server before a release); without an
 admin account the test is skipped. Playwright is pinned to the version whose browsers the machines already have.
 A report lands in `e2e/report/` (not committed). CI runs it once the test environment has an e2e account; until
 then it is run before each release.
