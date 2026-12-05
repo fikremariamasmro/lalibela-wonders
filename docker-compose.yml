@@ -24,13 +24,9 @@ x-dotnet-env: &dotnet-env
   Web__PublicUrl: ${WEB_PUBLIC_URL:-http://localhost:7203}
   Shop__PublicUrl: ${SHOP_PUBLIC_URL:-http://localhost:7204}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL:-http://localhost:7206}
-  # Images go to the local RustFS (S3 API); browsers load them from its published port (ADR 0014).
-  Storage__ServiceUrl: http://rustfs:9000
-  Storage__Bucket: ${STORAGE_BUCKET:-lw-media}
-  Storage__AccessKey: ${STORAGE_ACCESS_KEY:-lalibela}
-  Storage__SecretKey: ${STORAGE_SECRET_KEY:-lalibela-rustfs-dev-only}
-  Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:-http://localhost:7208/lw-media}
-  Storage__CreateBucket: "true"
+  # Pictures are kept on a volume the API and worker share; the API serves them on the files port, 7208 (ADR 0014).
+  Storage__Root: /app/files
+  Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:-http://localhost:7208}
   # The worker tells the public apps which cached pages changed (docs/standards/revalidation.md).
   Revalidation__Secret: ${REVALIDATE_SECRET:-lalibela-revalidate-dev-only-0123456789}
   Revalidation__Targets__0: http://web:3000
@@ -85,19 +81,6 @@ services:
       - "127.0.0.1:${MAILPIT_UI_PORT:-7225}:8025"
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
 
-  # Local stand-in for Cloudflare R2 (S3 API on 7208, console on 7209). The API creates the bucket.
-  rustfs:
-    image: rustfs/rustfs:1.0.7
-    environment:
-      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-lalibela}
-      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:-lalibela-rustfs-dev-only}
-      RUSTFS_CONSOLE_ENABLE: "true"
-    ports:
-      - "127.0.0.1:${STORAGE_PORT:-7208}:9000"
-      - "127.0.0.1:${STORAGE_CONSOLE_PORT:-7209}:9001"
-    volumes:
-      - rustfs_dev:/data
-
   api:
     build:
       context: .
@@ -107,8 +90,6 @@ services:
       postgres:
         condition: service_healthy
       mailpit:
-        condition: service_started
-      rustfs:
         condition: service_started
     environment:
       <<: *dotnet-env
@@ -127,8 +108,11 @@ services:
       ReverseProxy__KnownNetworks__0: 172.16.0.0/12
     ports:
       - "127.0.0.1:${API_PORT:-7202}:8080"
+      # The files origin: the same API, which answers only pictures on this address.
+      - "127.0.0.1:${FILES_PORT:-7208}:8080"
     volumes:
       - dp_keys_dev:/app/dp-keys
+      - files_dev:/app/files
 
   worker:
     build:
@@ -142,6 +126,7 @@ services:
       - "127.0.0.1:${WORKER_PORT:-7207}:8080"
     volumes:
       - dp_keys_dev:/app/dp-keys
+      - files_dev:/app/files
 
   web:
     <<: *web
@@ -177,5 +162,5 @@ services:
 
 volumes:
   postgres_dev:
-  rustfs_dev:
+  files_dev:
   dp_keys_dev:

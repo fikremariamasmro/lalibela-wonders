@@ -12,10 +12,10 @@ runs with. The pattern follows BranaPay.
 | `.env` comes from | `.env.example` copied to `.env` | `ENV_FILE` secret of the `test` environment | `ENV_FILE` secret of the `production` environment |
 | `ASPNETCORE_ENVIRONMENT` | `Development` | `Production` | `Production` |
 | Badge on every app | **DEV** (purple) | **TEST** (amber) | none |
-| Search engines | `noindex` | `noindex` + basic auth | indexed |
+| Search engines | `noindex` | `noindex` + a password on the public sites | indexed, IndexNow |
 | Email | **Mailpit** local mailbox — nothing leaves the machine | Zoho SMTP; every email goes to `EMAIL_DEV_RECIPIENT` only, unless it is empty | Zoho SMTP, real recipients |
 | Two-factor sign-in (`IDENTITY_TWO_FACTOR`, `IDENTITY_EMAIL_CODES`) | `off`: password only | `optional`: each user turns it on in My account, authenticator or emailed code (with `EMAIL_DEV_RECIPIENT` set, codes go there) | `required`: authenticator app only |
-| Media storage | **RustFS** container, bucket `lw-media` (public read), named volume `rustfs_dev` | Cloudflare R2 bucket `lw-test`, served at `img.staging.lalibelawonderstours.com` | Cloudflare R2 bucket `lw-prod`, served at `img.lalibelawonderstours.com` |
+| Pictures | Volume `files_dev`, served by the API at http://localhost:7208 | Volume `files` on the test server, served at `files-test.lalibelawonderstours.com` | Volume `files` on the production server, served at `files.lalibelawonderstours.com`, mirrored nightly off-site |
 | Database | Postgres container, named volume `postgres_dev` (`docker compose down -v` resets it) | Postgres container, named volume | Postgres container, named volume, nightly off-site backup |
 | Seed data | `SEED_MODE=Demo` (v1 content, demo enquiries) | `SEED_MODE=Demo` | `SEED_MODE=System` (roles and the bootstrap admin only) |
 | Turnstile | Cloudflare's always-pass test keys | Test keys | Real keys |
@@ -30,18 +30,22 @@ anonymisation.
 
 ## Hosts and ports
 
-| Service | Local URL | Local port | Server port (bound to 127.0.0.1) | Test host | Production host |
+DNS is at NameSilo (`A` records). The API has no public host; the apps reach it inside Docker.
+
+| Service | Local URL | Local port | Server port (bound to 127.0.0.1) | Test host (196.188.249.105) | Production host (196.189.119.52) |
 |---|---|---|---|---|---|
 | Postgres | — | 7201 | 6801 | — | — |
-| API | http://localhost:7202 | 7202 | 6802 | `api.staging.lalibelawonderstours.com` | `api.lalibelawonderstours.com` |
-| Tours (`web`) | http://localhost:7203 | 7203 | 6803 | `staging.lalibelawonderstours.com` | `lalibelawonderstours.com` |
-| Shop | http://localhost:7204 | 7204 | 6804 | `shop.staging.lalibelawonderstours.com` | `shop.lalibelawonderstours.com` |
-| Media | http://localhost:7205 | 7205 | 6805 | `media.staging.lalibelawonderstours.com` | `media.lalibelawonderstours.com` |
-| Admin | http://localhost:7206 | 7206 | 6806 | `admin.staging.lalibelawonderstours.com` | `admin.lalibelawonderstours.com` |
+| API | http://localhost:7202 | 7202 | 6802 | — (SSH tunnel) | — (SSH tunnel) |
+| Tours (`web`) | http://localhost:7203 | 7203 | 6803 | `test.lalibelawonderstours.com` | `lalibelawonderstours.com` (and `www.` → it) |
+| Shop | http://localhost:7204 | 7204 | 6804 | `shop-test.lalibelawonderstours.com` | `shop.lalibelawonderstours.com` |
+| Media | http://localhost:7205 | 7205 | 6805 | `media-test.lalibelawonderstours.com` | `media.lalibelawonderstours.com` |
+| Portal (`admin`) | http://localhost:7206 | 7206 | 6806 | `portal-test.lalibelawonderstours.com` | `portal.lalibelawonderstours.com` |
 | Worker (health) | http://localhost:7207 | 7207 | 6807 | — | — |
+| Files (pictures: the API's second port) | http://localhost:7208 | 7208 | 6808 | `files-test.lalibelawonderstours.com` | `files.lalibelawonderstours.com` |
 | Mailpit (inbox UI) | http://localhost:7225 | 7225 | — | — | — |
-| RustFS (images, S3 API) | http://localhost:7208 | 7208 | — (R2) | `img.staging.lalibelawonderstours.com` | `img.lalibelawonderstours.com` |
-| RustFS console | http://localhost:7209 | 7209 | — | — | — |
+
+Test and production share the domain, so test's language cookie stays on each host (`COOKIE_DOMAIN` empty) and
+production's is shared by its sites (`.lalibelawonderstours.com`).
 
 Local ports use 72xx so this stack runs beside a local BranaPay stack (60xx, Mailpit on 8025).
 Server ports use 68xx, clear of the other stacks on BranaPay's servers (BranaPay 64xx, Tasa 66xx, Kulfo 67xx, others 60xx and 70xx); `deploy.yml` refuses to deploy if another

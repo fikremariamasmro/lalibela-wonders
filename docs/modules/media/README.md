@@ -24,7 +24,7 @@ Out of scope:
 - API project: `api/src/LalibelaWonders.Modules.Media`; storage adapter `api/src/LalibelaWonders.Storage.S3`
 - Admin feature: `apps/admin/src/app/[locale]/(app)/media`
 - Public surface: none directly; images appear through the modules that attach them
-- Postgres schema: `media` · Object storage: R2 (RustFS locally)
+- Postgres schema: `media` · Pictures: the server's `files` volume, served on the files host
 - Owner: tech lead
 - Status: built (Phase 1.2)
 

@@ -58,7 +58,7 @@ fi
 # Uptime: each public address the way a visitor or the team reaches it (docs/standards/observability.md).
 env_val() { { grep -E "^$1=" .env 2>/dev/null || true; } | tail -n 1 | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
 web="$(env_val WEB_PUBLIC_URL)"; shop="$(env_val SHOP_PUBLIC_URL)"; media="$(env_val MEDIA_PUBLIC_URL)"
-admin="$(env_val ADMIN_PUBLIC_URL)"; api="$(env_val API_PUBLIC_URL)"
+admin="$(env_val ADMIN_PUBLIC_URL)"; files="$(env_val STORAGE_PUBLIC_BASE_URL)"
 check_url() {
   local key="$1" url="$2" code
   [ -n "$url" ] || return 0
@@ -70,11 +70,11 @@ check_url tours "${web:+$web/en/tours}"
 check_url shop "${shop:+$shop/en}"
 check_url media "${media:+$media/en}"
 check_url admin "${admin:+$admin/en/sign-in}"
-check_url api "${api:+$api/health}"
+check_url files "${files:+$files/health}"
 
 # Certificates: a warning two weeks before one expires (renewal should have happened a month before).
 cert_days="$(setting CERT_WARN_DAYS)"; cert_days="${cert_days:-14}"
-for url in "$web" "$shop" "$media" "$admin" "$api"; do
+for url in "$web" "$shop" "$media" "$admin" "$files"; do
   case "$url" in https://*) ;; *) continue;; esac
   host_name="${url#https://}"; host_name="${host_name%%/*}"
   end="$(echo | openssl s_client -servername "$host_name" -connect "$host_name:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)"

@@ -15,23 +15,18 @@ public sealed class StartupSecretsTests
         ("Jwt:SigningKey", "k3Y-9f2Lq8Vx1Rt7Wm4Zp6Ns0Bc5Hd3Jg"),
         ("DataProtection:KeyPath", "/app/dp-keys"),
         ("LW_ENVIRONMENT", "production"),
-        ("Storage:ServiceUrl", "https://0123456789abcdef.r2.cloudflarestorage.com"),
-        ("Storage:SecretKey", "r2-Yt6Wq1Lm9Zx3Vb8Np2Kc"),
-        ("Storage:PublicBaseUrl", "https://img.lalibelawonderstours.com"),
+        ("Storage:Root", "/app/files"),
+        ("Storage:PublicBaseUrl", "https://files.lalibelawonderstours.com"),
     ];
 
     private static IConfiguration Without(string key, params (string, string?)[] extra) => Config([.. Good.Where(g => g.Item1 != key), .. extra]);
 
     [Theory]
-    [InlineData("Storage:ServiceUrl", null, "Storage:ServiceUrl is missing")]
-    [InlineData("Storage:SecretKey", "lalibela-rustfs-dev-only", "Storage:SecretKey")]
-    [InlineData("Storage:PublicBaseUrl", "http://localhost:7208/lw-media", "Storage:PublicBaseUrl")]
-    public void Storage_must_be_the_real_r2_bucket(string key, string? value, string problem) =>
+    [InlineData("Storage:Root", null, "Storage:Root")]
+    [InlineData("Storage:Root", "/tmp/files", "Storage:Root")]
+    [InlineData("Storage:PublicBaseUrl", "http://localhost:7208", "Storage:PublicBaseUrl")]
+    public void Storage_must_be_a_kept_disk_served_over_https(string key, string? value, string problem) =>
         Assert.Contains(StartupSecrets.Problems(Without(key, (key, value)), issuesTokens: false), p => p.Contains(problem));
-
-    [Fact]
-    public void Creating_the_bucket_is_for_the_local_stack_only() =>
-        Assert.Contains(StartupSecrets.Problems(Config([.. Good, ("Storage:CreateBucket", "true")]), issuesTokens: false), p => p.Contains("CreateBucket"));
 
     [Fact]
     public void The_worker_needs_a_real_revalidation_secret_and_targets()

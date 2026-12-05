@@ -17,13 +17,13 @@
    cover image are set per attachment.
 
 Variants are immutable and served with `Cache-Control: public, max-age=31536000, immutable`
-through Cloudflare (`img.lalibelawonderstours.com`; `img.staging.` on test; RustFS on
-`http://localhost:7208` locally). Pages render a `<picture>` from the stored variants
+by the API on the files host (`files.lalibelawonderstours.com`; `files-test.` on test;
+`http://localhost:7208` locally), from a volume on the server. Pages render a `<picture>` from the stored variants
 (`@lalibela/ui` `ResponsiveImage`) instead of resizing on the Next.js server. The three image hosts
-are fixed names in `@lalibela/site-config` and listed in every app's `img-src`.
+are fixed names in `@lalibela/web-security` and listed in every app's `img-src`.
 
 Video is hosted on YouTube and embedded (privacy-enhanced `youtube-nocookie.com`, facade until
-clicked); only short muted loops are stored in R2.
+clicked); only short muted loops are stored with the pictures.
 
 ## One-time import of the resource library
 `scripts/import-resources/` (Node: `heic-decode` for HEIC, `sharp` for JPEG encoding) reads

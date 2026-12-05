@@ -69,8 +69,7 @@ Business Profile exactly (from site settings, one source).
 ## AI assistants
 - **Let them in.** `robots.ts` allows Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User,
   PerplexityBot, ClaudeBot, Claude-SearchBot, Applebot; training crawlers (GPTBot,
-  Google-Extended, CCBot) allowed by default (being known to models is the goal). Check that
-  Cloudflare's AI-crawler blocking is off for these.
+  Google-Extended, CCBot) allowed by default (being known to models is the goal).
 - **`/llms.txt`** generated from published content (BranaPay route pattern): what the business is,
   key tours, guides, contact. The shop's lists how buying and shipping work (staff confirm the postage before
   payment), each kind of craft, every piece in stock with its price, and the makers; the tours site's links to it.

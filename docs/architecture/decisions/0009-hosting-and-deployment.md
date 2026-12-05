@@ -18,8 +18,8 @@ operational skills and scripts.
 - Production waits for approval on the GitHub `production` environment. Rollback is "Run
   workflow" with an older `sha-` tag.
 - All container ports bind to `127.0.0.1`; nginx terminates TLS and routes apex → web,
-  `shop.` → shop, `media.` → media, `admin.` → admin, `api.` → API, and `www.` → apex (301).
-  Cloudflare in front.
+  `shop.` → shop, `media.` → media, `portal.` → admin, `files.` → the API's files port, and `www.` → apex (301).
+  The API has no public host. (Amended 2026-12-05: no Cloudflare in front; DNS at Zergaw.)
 - Postgres 17 runs in the stack with a named volume, reachable only from the host; nightly
   encrypted `pg_dump` off-site (30 days) and a quarterly restore test. Managed Postgres is an
   option if the budget allows.

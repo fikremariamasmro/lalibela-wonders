@@ -16,7 +16,6 @@ namespace LalibelaWonders.IntegrationTests.Media;
 public sealed class MediaTests(ApiFixture api)
 {
     private readonly IdentityClient identity = new(api);
-    private static readonly HttpClient Browser = new();
 
     private async Task<(HttpResponseMessage Response, JsonElement Body)> UploadAsync(string token, byte[] bytes, string name = "photo.jpg",
         string contentType = "image/jpeg", string? alt = null, string? tags = null, string? scope = "travel")
@@ -78,7 +77,8 @@ public sealed class MediaTests(ApiFixture api)
             Assert.Equal((1000, 1400), (stored.Width, stored.Height));
         }
         // ...and isn't public.
-        Assert.Equal(HttpStatusCode.Forbidden, (await Browser.GetAsync($"{api.StorageUrl}/{ApiFixture.StorageBucket}/originals/{id}.jpg")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.BrowseAsync($"{ApiFixture.FilesUrl}/originals/{id}.jpg")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.BrowseAsync($"{ApiFixture.FilesUrl}/v/../originals/{id}.jpg")).StatusCode);
 
         await api.PumpOutboxAsync();
         var ready = await GetAsync(editor.AccessToken, id);
@@ -88,9 +88,13 @@ public sealed class MediaTests(ApiFixture api)
         Assert.Matches("^#[0-9a-f]{6}$", ready.GetProperty("color").GetString());
 
         var avif = variants.First(v => v.GetProperty("format").GetString() == "avif" && v.GetProperty("width").GetInt32() == 640);
-        var served = await Browser.GetAsync(avif.GetProperty("url").GetString());
+        var served = await api.BrowseAsync(avif.GetProperty("url").GetString()!);
         Assert.Equal(HttpStatusCode.OK, served.StatusCode);
         Assert.Equal("image/avif", served.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("cross-origin", served.Headers.GetValues("Cross-Origin-Resource-Policy").Single());
+        // The two origins stay apart: no API on the files host, no pictures on the API's.
+        Assert.Equal(HttpStatusCode.NotFound, (await api.BrowseAsync($"{ApiFixture.FilesUrl}/api/v1/meta")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await api.Factory.CreateClient().GetAsync(new Uri(avif.GetProperty("url").GetString()!).PathAndQuery)).StatusCode);
         Assert.Contains("immutable", served.Headers.CacheControl?.ToString() ?? served.Content.Headers.GetValues("Cache-Control").FirstOrDefault() ?? "");
         Assert.Contains($"/v/{id}/1/640.avif", avif.GetProperty("url").GetString());
 
@@ -250,6 +254,6 @@ public sealed class MediaTests(ApiFixture api)
         var ready = await GetAsync(editor.AccessToken, id);
         Assert.Equal("ready", ready.GetProperty("status").GetString());
         Assert.All(ready.GetProperty("variants").EnumerateArray(), v => Assert.Contains($"/v/{id}/2/", v.GetProperty("url").GetString()));
-        Assert.Equal(HttpStatusCode.OK, (await Browser.GetAsync($"{api.StorageUrl}/{ApiFixture.StorageBucket}/v/{id}/1/640.webp")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.BrowseAsync($"{ApiFixture.FilesUrl}/v/{id}/1/640.webp")).StatusCode);
     }
 }

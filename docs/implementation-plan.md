@@ -104,7 +104,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] Docker: three Dockerfiles (plus the migrator target), `docker-compose.yml` (Postgres, Mailpit local mailbox, API, worker, four apps), `docker-compose.prod.yml`
 - [x] CI: api, web, security, docs-check jobs; image matrix to GHCR; deploy workflow; Dependabot; CodeQL
 - [ ] Push the repository and run CI on GitHub for the first time; register the runners and fill the `test` environment's `DEPLOY_DIR` and `ENV_FILE`
-- [ ] Test environment hosts on BranaPay's test server: `staging.`, `shop.staging.`, `media.staging.`, `admin.staging.`, `api.staging.` — basic auth, `noindex`, TEST badge
+- [ ] Test environment hosts on the test server (DNS done 2026-12-05): `test.`, `portal-test.`, `shop-test.`, `media-test.`, `files-test.`; no public API — password on the public sites, `noindex`, TEST badge
 - [ ] Wireframes: tours home, tour list, tour detail, booking, admin shell
 
 ### 1.2 Media, Catalog, Content — weeks 3–5

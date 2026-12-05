@@ -1,0 +1,25 @@
+# Findings gitleaks reports that aren't secrets, each with its reason (BranaPay's way). A fingerprint is
+# <commit>:<file>:<rule>:<line>; add one only after checking the value is a test or published development value.
+
+# a made-up value in a test
+b42712689955df9310201be5d094cef3e73e1c98:api/tests/LalibelaWonders.UnitTests/Revalidation/IndexNowJobTests.cs:generic-api-key:12
+# a made-up value in a test
+28e423641cefc65cc24b004f6cc66f28b9da54f9:api/tests/LalibelaWonders.UnitTests/StartupSecretsTests.cs:generic-api-key:45
+# a made-up value in a test
+28e423641cefc65cc24b004f6cc66f28b9da54f9:packages/site-config/src/revalidate.test.ts:generic-api-key:6
+# a made-up value in a test
+1e2d3f8d91163e4f4e11da9c3265824d5c742764:api/tests/LalibelaWonders.UnitTests/StartupSecretsTests.cs:generic-api-key:19
+# a made-up value in a test
+7d0c14ed3efb05fec3a9de4bbf962d8f81d4c25a:api/tests/LalibelaWonders.IntegrationTests/Audit/AuditSearchTests.cs:generic-api-key:178
+# the published development Web Push key pair (refused outside development by StartupSecrets)
+5c02d5ba1fe7902ceef94e705bf9db7da09f0447:.env.example:generic-api-key:51
+# development-only settings (published dev keys, never used on a server)
+5c02d5ba1fe7902ceef94e705bf9db7da09f0447:api/src/LalibelaWonders.ApiHost/appsettings.Development.json:generic-api-key:39
+# the published development Web Push key, listed so servers refuse it
+5c02d5ba1fe7902ceef94e705bf9db7da09f0447:api/src/LalibelaWonders.Shared/Configuration/StartupSecrets.cs:generic-api-key:19
+# development-only settings (published dev keys, never used on a server)
+5c02d5ba1fe7902ceef94e705bf9db7da09f0447:api/src/LalibelaWonders.Worker/appsettings.Development.json:generic-api-key:17
+# a made-up value in a test
+713352dda03e5f5cfe1e64199148092da0afe032:api/tests/LalibelaWonders.IntegrationTests/ApiFixture.cs:generic-api-key:35
+# a made-up value in a test
+1d8587aef2e768b084cb10c961f0d7f1fc2f1f2c:api/tests/LalibelaWonders.UnitTests/StartupSecretsTests.cs:generic-api-key:15

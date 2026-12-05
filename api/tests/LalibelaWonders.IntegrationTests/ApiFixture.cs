@@ -9,8 +9,6 @@ using LalibelaWonders.Shared.Revalidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using DotNet.Testcontainers.Builders;
-using DotNet.Testcontainers.Containers;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -27,17 +25,18 @@ public sealed class ApiFixture : IAsyncLifetime
         .WithPassword("lalibela_test_only")
         .Build();
 
-    public const string StorageBucket = "lw-test-media";
+    /// <summary>The files host the API answers pictures on, and the folder they are kept in for this run.</summary>
+    public const string FilesUrl = "http://files.test.example";
+    private readonly string storageRoot = Path.Combine(Path.GetTempPath(), $"lw-tests-files-{Guid.NewGuid():N}");
 
-    private readonly IContainer storage = new ContainerBuilder("rustfs/rustfs:1.0.7")
-        .WithEnvironment("RUSTFS_ACCESS_KEY", "lalibela")
-        .WithEnvironment("RUSTFS_SECRET_KEY", "lalibela-rustfs-tests-only")
-        .WithPortBinding(9000, true)
-        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(9000).ForPath("/health")))
-        .Build();
-
-    /// <summary>The S3 endpoint from the host, which is also where a browser would load public files.</summary>
-    public string StorageUrl => $"http://{storage.Hostname}:{storage.GetMappedPublicPort(9000)}";
+    /// <summary>A public address loaded the way a browser would: through the API, on the host the address names.</summary>
+    public async Task<HttpResponseMessage> BrowseAsync(string url)
+    {
+        var uri = new Uri(url);
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri.PathAndQuery);
+        request.Headers.Host = uri.Authority;
+        return await Factory.CreateClient().SendAsync(request);
+    }
 
     public WebApplicationFactory<Program> Factory { get; private set; } = null!;
 
@@ -79,7 +78,7 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await Task.WhenAll(container.StartAsync(), storage.StartAsync());
+        await container.StartAsync();
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
             host.UseEnvironment("Development");
@@ -97,12 +96,8 @@ public sealed class ApiFixture : IAsyncLifetime
             host.UseSetting("Email:MaxPerMinute", "100000");
             host.UseSetting("Email:MaxPerDay", "0");
             host.UseSetting("WebPush:PublicKey", "BTestPublicKeyForTheIntegrationTests");
-            host.UseSetting("Storage:ServiceUrl", StorageUrl);
-            host.UseSetting("Storage:Bucket", StorageBucket);
-            host.UseSetting("Storage:AccessKey", "lalibela");
-            host.UseSetting("Storage:SecretKey", "lalibela-rustfs-tests-only");
-            host.UseSetting("Storage:PublicBaseUrl", $"{StorageUrl}/{StorageBucket}");
-            host.UseSetting("Storage:CreateBucket", "true");
+            host.UseSetting("Storage:Root", storageRoot);
+            host.UseSetting("Storage:PublicBaseUrl", FilesUrl);
             host.ConfigureServices(services =>
             {
                 services.AddSingleton(Email);
@@ -131,7 +126,7 @@ public sealed class ApiFixture : IAsyncLifetime
     {
         await Factory.DisposeAsync();
         await container.DisposeAsync();
-        await storage.DisposeAsync();
+        if (Directory.Exists(storageRoot)) Directory.Delete(storageRoot, recursive: true);
     }
 }
 

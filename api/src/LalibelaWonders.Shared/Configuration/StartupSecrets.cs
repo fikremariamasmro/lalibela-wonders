@@ -55,15 +55,12 @@ public static class StartupSecrets
         if (configuration["Email:Smtp:Password"] is { Length: > 0 } smtpPassword)
             Check(problems, "Email:Smtp:Password", smtpPassword, minLength: 1);
 
-        if (string.IsNullOrWhiteSpace(configuration["Storage:ServiceUrl"])) problems.Add("Storage:ServiceUrl is missing (the R2 endpoint).");
-        else
-        {
-            Check(problems, "Storage:SecretKey", configuration["Storage:SecretKey"], minLength: 16);
-            if (!(configuration["Storage:PublicBaseUrl"] ?? "").StartsWith("https://", StringComparison.Ordinal))
-                problems.Add("Storage:PublicBaseUrl must be the https address images are served from.");
-            if (bool.TryParse(configuration["Storage:CreateBucket"], out var create) && create)
-                problems.Add("Storage:CreateBucket is for the local RustFS only; R2 buckets are created by hand.");
-        }
+        // Pictures live on the server's disk (a volume shared by the API and the worker) and are served on the files host.
+        var storageRoot = configuration["Storage:Root"];
+        if (string.IsNullOrWhiteSpace(storageRoot) || storageRoot.StartsWith("/tmp", StringComparison.Ordinal))
+            problems.Add("Storage:Root must point at persistent storage shared by the API and worker.");
+        if (!(configuration["Storage:PublicBaseUrl"] ?? "").StartsWith("https://", StringComparison.Ordinal))
+            problems.Add("Storage:PublicBaseUrl must be the https address of the files host.");
 
         // Two-factor: off is for a developer's machine only, and optional isn't for production (docs/modules/identity).
         var twoFactor = configuration["Identity:TwoFactor"]?.Trim().ToLowerInvariant();

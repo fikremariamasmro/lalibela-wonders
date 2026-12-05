@@ -44,7 +44,7 @@ Versions are the target at the start of Phase 1; Dependabot keeps them current
 | Containers | Docker multi-stage images: `Dockerfile.api`, `Dockerfile.worker`, `Dockerfile.web` (one file, `APP=web|shop|media|admin`) |
 | Registry | GitHub Container Registry, tagged `sha-<commit>`, branch and `latest` |
 | Hosting | BranaPay's test and production servers: Docker Compose (own project per product) behind nginx (TLS), self-hosted GitHub runner per environment ([ADR 0009](../architecture/decisions/0009-hosting-and-deployment.md)) |
-| Edge | Cloudflare: DNS, CDN, WAF, Turnstile, AI-crawler settings |
+| Edge | nginx on our servers (TLS, compression); DNS at Zergaw; Cloudflare only for Turnstile |
 | Object storage | Cloudflare R2 (S3 API) for media originals and variants; RustFS (S3-compatible) in the local stack ([ADR 0014](../architecture/decisions/0014-images-and-object-storage.md)) |
 | CI/CD | GitHub Actions: `ci.yml`, `deploy.yml`, `pull-request-target.yml`, `codeql.yml`; Dependabot |
 | Security scans | CodeQL, `scripts/security-audit.sh` (dotnet + pnpm audit), Trivy image scan, OWASP ZAP baseline, gitleaks |

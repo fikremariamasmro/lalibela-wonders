@@ -25,11 +25,9 @@ x-dotnet-env: &dotnet-env
   WebPush__PublicKey: ${WEBPUSH_PUBLIC_KEY}
   WebPush__PrivateKey: ${WEBPUSH_PRIVATE_KEY}
   WebPush__Subject: ${WEBPUSH_SUBJECT:-mailto:hello@lalibelawonderstours.com}
-  Storage__ServiceUrl: ${STORAGE_SERVICE_URL:?STORAGE_SERVICE_URL is required (the R2 endpoint)}
-  Storage__Bucket: ${STORAGE_BUCKET:?STORAGE_BUCKET is required}
-  Storage__AccessKey: ${STORAGE_ACCESS_KEY:?STORAGE_ACCESS_KEY is required}
-  Storage__SecretKey: ${STORAGE_SECRET_KEY:?STORAGE_SECRET_KEY is required}
-  Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:?STORAGE_PUBLIC_BASE_URL is required}
+  # Pictures: a volume the API and worker share, served by the API on the files host (files.<domain>).
+  Storage__Root: /app/files
+  Storage__PublicBaseUrl: ${STORAGE_PUBLIC_BASE_URL:?STORAGE_PUBLIC_BASE_URL is required (https://files.<domain>)}
   Web__PublicUrl: ${WEB_PUBLIC_URL}
   Shop__PublicUrl: ${SHOP_PUBLIC_URL}
   Admin__PublicUrl: ${ADMIN_PUBLIC_URL}
@@ -125,8 +123,11 @@ services:
       ReverseProxy__KnownProxies__0: ${API_TRUSTED_PROXY:-127.0.0.1}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-6802}:8080"
+      # nginx's files site (files.<domain>) comes here too: the API answers only pictures on that host.
+      - "${BIND_ADDRESS:-127.0.0.1}:${FILES_PORT:-6808}:8080"
     volumes:
       - dp_keys:/app/dp-keys
+      - files:/app/files
 
   worker:
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/worker:${IMAGE_TAG:-latest}
@@ -139,6 +140,7 @@ services:
       - "${BIND_ADDRESS:-127.0.0.1}:${WORKER_PORT:-6807}:8080"
     volumes:
       - dp_keys:/app/dp-keys
+      - files:/app/files
 
   web:
     <<: *web
@@ -175,3 +177,5 @@ services:
 volumes:
   postgres_data:
   dp_keys:
+  # Every picture, original and resized: back it up with the database (scripts/deploy/backup.sh).
+  files:

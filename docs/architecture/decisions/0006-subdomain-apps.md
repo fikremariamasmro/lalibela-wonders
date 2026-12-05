@@ -10,8 +10,9 @@ on subdomains, like BranaPay's apps, for independent deployment and clearer divi
 ## Decision
 - Hosts: apex `lalibelawonderstours.com` (tours, `apps/web`), `shop.` (`apps/shop`), `media.`
   (`apps/media`), `admin.` (`apps/admin`), `api.` (API). `www.` and `lalibelawonders.com` 301 to the apex.
-- Test environment mirrors them under `staging.` (`staging.`, `shop.staging.`, `media.staging.`,
-  `admin.staging.`, `api.staging.`).
+- Test environment mirrors them with a `-test` suffix (`test.`, `shop-test.`, `media-test.`, `portal-test.`,
+  `files-test.`). Amended 2026-12-05: the admin's host is `portal.`; pictures are served on `files.`; the API has no
+  public host (the apps reach it inside Docker).
 - Each public app has its own `sitemap.xml`, `robots.txt`, `llms.txt`, manifest and canonical URLs on its own host.
 
 ## Making subdomains work for search

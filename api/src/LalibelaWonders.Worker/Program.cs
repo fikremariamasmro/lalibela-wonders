@@ -13,7 +13,7 @@ using LalibelaWonders.Senders.Revalidation;
 using LalibelaWonders.Senders.Smtp;
 using LalibelaWonders.Senders.WebPush;
 using LalibelaWonders.Shared;
-using LalibelaWonders.Storage.S3;
+using LalibelaWonders.Storage.Files;
 using LalibelaWonders.Shared.Configuration;
 using LalibelaWonders.Shared.Outbox;
 using LalibelaWonders.Shared.Persistence;
@@ -66,7 +66,7 @@ foreach (var module in modules)
 // Senders, configured from the environment; a channel without one waits (docs/modules/notifications).
 builder.Services.AddSmtpSender(builder.Configuration);
 builder.Services.AddWebPushSender(builder.Configuration);
-builder.Services.AddS3Storage(builder.Configuration);
+builder.Services.AddFileStorage(builder.Configuration);
 // Tells the public apps which cached pages changed (docs/standards/revalidation.md).
 builder.Services.AddPageRevalidation(builder.Configuration);
 builder.Services.AddIndexNow(builder.Configuration);

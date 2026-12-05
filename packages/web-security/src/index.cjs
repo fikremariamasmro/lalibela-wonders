@@ -11,10 +11,10 @@ function createNonce() {
 const ORIGIN = /^(https:\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d{1,5})?|http:\/\/localhost(:\d{1,5})?)$/;
 
 /**
- * Where images are served from (ADR 0014): production, test, and the local RustFS. Fixed names, not
+ * Where images are served from (ADR 0014): the files hosts of production and test, and the local API's files port. Fixed names, not
  * settings, so every app's static policy can list them in img-src.
  */
-const IMAGE_ORIGINS = Object.freeze(["https://img.lalibelawonderstours.com", "https://img.staging.lalibelawonderstours.com", "http://localhost:7208"]);
+const IMAGE_ORIGINS = Object.freeze(["https://files.lalibelawonderstours.com", "https://files-test.lalibelawonderstours.com", "http://localhost:7208"]);
 
 /**
  * The Content Security Policy for a page.

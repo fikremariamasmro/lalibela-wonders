@@ -20,7 +20,7 @@ COPY api/src/LalibelaWonders.Modules.Content/LalibelaWonders.Modules.Content.csp
 COPY api/src/LalibelaWonders.Modules.Bookings/LalibelaWonders.Modules.Bookings.csproj api/src/LalibelaWonders.Modules.Bookings/
 COPY api/src/LalibelaWonders.Modules.Payments/LalibelaWonders.Modules.Payments.csproj api/src/LalibelaWonders.Modules.Payments/
 COPY api/src/LalibelaWonders.Modules.Shop/LalibelaWonders.Modules.Shop.csproj api/src/LalibelaWonders.Modules.Shop/
-COPY api/src/LalibelaWonders.Storage.S3/LalibelaWonders.Storage.S3.csproj api/src/LalibelaWonders.Storage.S3/
+COPY api/src/LalibelaWonders.Storage.Files/LalibelaWonders.Storage.Files.csproj api/src/LalibelaWonders.Storage.Files/
 COPY api/src/LalibelaWonders.Senders.Revalidation/LalibelaWonders.Senders.Revalidation.csproj api/src/LalibelaWonders.Senders.Revalidation/
 COPY api/src/LalibelaWonders.ApiHost/LalibelaWonders.ApiHost.csproj api/src/LalibelaWonders.ApiHost/
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages,sharing=locked \
@@ -57,7 +57,7 @@ RUN apk add --no-cache wget krb5-libs icu-libs icu-data-full
 WORKDIR /app
 COPY --from=build /app/publish .
 # Created and owned here, so a named volume mounted at this path starts writable by the non-root user.
-RUN mkdir -p /app/dp-keys && chown app:app /app/dp-keys
+RUN mkdir -p /app/dp-keys /app/files && chown app:app /app/dp-keys /app/files
 USER app
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080

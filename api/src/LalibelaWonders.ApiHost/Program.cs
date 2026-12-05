@@ -10,7 +10,7 @@ using LalibelaWonders.Shared.Contracts;
 using LalibelaWonders.Shared.Hosting;
 using LalibelaWonders.Shared.Persistence;
 using LalibelaWonders.Senders.Revalidation;
-using LalibelaWonders.Storage.S3;
+using LalibelaWonders.Storage.Files;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -74,7 +74,7 @@ var modules = HostModules.Create();
 foreach (var module in modules) module.AddServices(builder.Services, builder.Configuration);
 HostModules.RegisterSchemas();
 // Object storage for media: R2 on the servers, RustFS locally (ADR 0014).
-builder.Services.AddS3Storage(builder.Configuration);
+builder.Services.AddFileStorage(builder.Configuration);
 // The modules' outbox handlers need it to be constructible here too (the worker is what runs them).
 builder.Services.AddPageRevalidation(builder.Configuration);
 
@@ -90,6 +90,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationMiddleware>();
 app.UseMiddleware<SecurityHeaders>();
+// The files host answers pictures only, and pictures answer nowhere else (BranaPay's files origin).
+app.UseFilesOrigin();
 app.UseExceptionHandler();
 app.UseStatusCodePages(async context =>
 {
@@ -111,7 +113,10 @@ app.UseRateLimiter();
 
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
-app.MapGet("/robots.txt", () => Results.Text(SecurityHeaders.RobotsTxt, "text/plain")).ExcludeFromDescription();
+app.MapGet("/robots.txt", (HttpContext context, IConfiguration configuration) => Results.Text(
+    context.Items.ContainsKey(FilesOrigin.ItemKey) && AppEnvironment.From(configuration) == DeploymentKind.Production ? SecurityHeaders.FilesRobotsTxt : SecurityHeaders.RobotsTxt,
+    "text/plain")).ExcludeFromDescription();
+app.MapFilesOrigin();
 app.MapGet("/api/v1/meta", (IConfiguration configuration) => ApiResults.Ok(new
 {
     name = "Lalibela Wonders API",

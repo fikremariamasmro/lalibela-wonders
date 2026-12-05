@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- 2026-12-05: Pictures kept on the server instead of Cloudflare R2 (BranaPay's way; ADR 0014 amended). `LalibelaWonders.Storage.Files` replaces `Storage.S3`: a `files` volume shared by the API and the worker, atomic writes, keys checked so none leaves the folder. The API serves the files host (`files.`, `files-test.`, `localhost:7208`) with `/v/…` only (allowlisted types, a year's immutable cache, `Cross-Origin-Resource-Policy: cross-origin`, indexable in production) and `/v/…` nowhere else. RustFS and AWSSDK.S3 removed; local pictures copied across once. Backups mirror the volume (new files only) and copy it off-site; restore puts back missing pictures.
 - 2026-12-01: Images belong to a business (`scope`: travel, shop, news; required at upload; migration `AddMediaScope` puts product photos in shop and the rest in travel). Duplicates are per business. The admin's shared Media library is replaced by a Photos tab in each module, showing only that business's images; `/media` links redirect. The library uses the shared table with numbered pages (`page`, `pageSize`, `sort`, and `total` on every list).
 - 2026-11-29: Full module documentation (domain, data, API, permissions, workflows); ADR 0014 (libvips, S3-compatible storage, RustFS locally).
 - 2026-11-30: Module built (Phase 1.2).

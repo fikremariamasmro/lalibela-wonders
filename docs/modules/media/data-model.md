@@ -20,8 +20,8 @@ Standard columns: `created_at_utc`, `updated_at_utc`, `row_version` (Postgres `x
 - `texts` is searched with `ILIKE` on alt and caption, together with `original_name`. That is enough for a library of a few thousand images.
 
 ## Storage
-- Bucket per environment: `lw-media` (RustFS, local), `lw-test`, `lw-prod` (R2). Variants are public; originals sit under a prefix the public domain doesn't serve. In production, Cloudflare rules serve only `v/*`.
-- R2 bucket versioning on, and the nightly backup copies `originals/`, so every image can be regenerated.
+- A `files` volume per environment (`files_dev` locally), shared by the API and the worker ([ADR 0014](../../architecture/decisions/0014-images-and-object-storage.md)). Variants are public; originals sit under `originals/`, which the files host never serves (it answers `v/*` only).
+- `backup.sh` mirrors the volume (new files only) and the nightly backup copies the mirror off-site, so every original survives and every variant can be regenerated.
 
 ## Personal data
 - EXIF, GPS, camera serial numbers and other metadata are removed before anything is stored.

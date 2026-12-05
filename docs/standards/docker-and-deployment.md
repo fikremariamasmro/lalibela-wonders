@@ -14,7 +14,8 @@ Rules:
 - `.dockerignore` excludes `.git`, `node_modules`, `.next`, `bin`, `obj`, `.env*`, test output, `docs`.
 - Images contain no environment settings; everything comes from `.env` at run time, except
   `NEXT_PUBLIC_*` values that must be baked at build time (kept to the public app URLs from `site-config`).
-- Every image is scanned with Trivy in CI; high or critical findings with a fix fail the build.
+- Every image is scanned with Trivy in CI (its pinned Docker image, not the GitHub action) before it is pushed; high or
+  critical findings with a fix fail the build.
 - The NuGet cache mount is `sharing=locked`: the API and worker images restore in parallel and would otherwise collide.
 
 ## Local development (`docker-compose.yml`)
@@ -27,8 +28,15 @@ web, shop, media, admin; data in named volumes. Ports, hosts and per-environment
 - Images from `ghcr.io/brana-software-solution/lalibela-wonders/<image>:${IMAGE_TAG}` (CI pushes them; `deploy.yml` sets the path from the repository).
 - All ports bound to `${BIND_ADDRESS:-127.0.0.1}`; port range `68xx` to stay clear of other stacks ([Environments](environments.md#hosts-and-ports)).
 - `restart: always`, healthchecks, `depends_on: condition: service_healthy`.
-- Postgres on a named volume; Data Protection keys on a named volume owned by `app`.
-- nginx (`scripts/deploy/nginx-sites.sh`, `lalibela-proxy.conf`) terminates TLS and routes the five hosts per environment; the `www.` → apex redirect lives there.
+- Postgres on a named volume; Data Protection keys and the pictures (`files`, mounted at `/app/files`) on named volumes
+  owned by `app`, shared by the API and the worker.
+- nginx (`scripts/deploy/nginx-sites.sh`, `lalibela-proxy.conf`) terminates TLS and routes the five hosts per
+  environment (tours site, `portal`, `shop`, `media`, `files`); the `www.` → apex redirect lives there.
+- **The API has no public host.** The apps' servers call it inside Docker (`http://api:8080`) and the portal passes
+  staff requests on. It is published on `127.0.0.1:6802` only, for the smoke checks and an SSH tunnel.
+- **Pictures are kept on the server** (BranaPay's way: our own server, no storage provider). The API serves them on the
+  files host through its second port, `127.0.0.1:6808`; there it answers `/v/…` (and `/health`, `/robots.txt`) only,
+  and `/v/…` answers on no other host ([ADR 0014](../architecture/decisions/0014-images-and-object-storage.md)).
 - Runs on BranaPay's test and production servers as its own compose project (`lalibela-wonders-test`, `lalibela-wonders`), own `DEPLOY_DIR`, own `.env`, own ports; `deploy.sh` checks the ports are not taken by the other stack.
 
 ## One-time setup (per environment)
@@ -40,7 +48,7 @@ Repository: `brana-software-solution/lalibela-wonders`, on BranaPay's servers ([
 2. Settings → Environments: `test` and `production` (production with required reviewers). In each:
    variable `DEPLOY_DIR` (`/srv/lalibela-wonders-test`, `/srv/lalibela-wonders`) and secret
    `ENV_FILE`: the filled-in `.env.production.example` (with `LW_ENVIRONMENT=test` or `production`,
-   its own passwords, `JWT_SIGNING_KEY`, `REVALIDATE_SECRET`, R2 keys and Zoho password).
+   its own passwords, `JWT_SIGNING_KEY`, `REVALIDATE_SECRET`, Zoho password and `STORAGE_PUBLIC_BASE_URL`).
 3. Packages: after the first CI run, check the images in ghcr.io are linked to the repository, so
    the deploy job's token can pull them.
 
@@ -49,13 +57,12 @@ Repository: `brana-software-solution/lalibela-wonders`, on BranaPay's servers ([
    with Docker access, in its own folder beside BranaPay's, with the label `test` or `production`.
    Run it as a service (`./svc.sh install`).
 2. Create `DEPLOY_DIR`, owned by the runner's user.
-3. DNS: the five hosts ([Environments](environments.md#hosts-and-ports)) point at the server
-   (through Cloudflare); certificates with certbot, one per host or one for all (`--cert-name`).
-4. nginx: `bash scripts/deploy/nginx-sites.sh --base staging.lalibelawonderstours.com --ports 68 > /etc/nginx/conf.d/lalibela-wonders-test.conf`
-   (production: `--base lalibelawonderstours.com --www`), install `lalibela-proxy.conf` as
-   `/etc/nginx/lalibela-proxy.conf`, then `nginx -t && systemctl reload nginx`. The sites refuse
-   `/api/revalidate` from outside and allow 22 MB bodies on `api.` and `admin.` (image uploads).
-5. R2: the bucket, domain and token below.
+3. DNS (NameSilo): the hosts ([Environments](environments.md#hosts-and-ports)) as `A` records to the server;
+   certificates with certbot over HTTP, one for all (`--cert-name`).
+4. nginx: `bash scripts/deploy/nginx-sites.sh --domain lalibelawonderstours.com --suffix -test --ports 68 --cert-name lw-test --basic-auth /etc/nginx/lalibela-test.htpasswd > /etc/nginx/conf.d/lalibela-wonders-test.conf`
+   (production: no `--suffix` and no `--basic-auth`, with `--www --cert-name lw-prod`), install `lalibela-proxy.conf` as
+   `/etc/nginx/lalibela-proxy.conf`, then `nginx -t && systemctl reload nginx`. The sites refuse `/api/revalidate` from
+   outside, allow 22 MB bodies on `portal` (image uploads), and `files` only reads.
 
 Then `git push origin dev:staging` deploys test.
 
@@ -68,14 +75,18 @@ Then `git push origin dev:staging` deploys test.
 
 Migrations must be backward-compatible with the previous app version (expand, then contract in a later release) so a rollback is always safe.
 
-## Image storage on Cloudflare R2 (once per environment)
-[ADR 0014](../architecture/decisions/0014-images-and-object-storage.md). Done by hand in the Cloudflare dashboard, then recorded in the environment's `ENV_FILE`.
-1. Create the bucket: `lw-test` for test, `lw-prod` for production. Turn on object versioning.
-2. Connect the custom domain: `img.staging.lalibelawonderstours.com` or `img.lalibelawonderstours.com`.
-3. Add a WAF rule on that host that blocks every path not starting with `/v/`. Originals stay private even though the domain is public.
-4. Create an R2 API token with Object Read & Write on that bucket only. Put its keys in `STORAGE_ACCESS_KEY` and `STORAGE_SECRET_KEY`. Put the account's S3 endpoint in `STORAGE_SERVICE_URL`, and the custom domain in `STORAGE_PUBLIC_BASE_URL`.
-5. The reverse proxy in front of the admin and the API must accept request bodies of at least 21 MB (image uploads).
-6. After the first deploy, upload one image in the admin and open its 640 px WebP. That checks R2's signing settings end to end.
+## Pictures on the server (once per environment)
+[ADR 0014](../architecture/decisions/0014-images-and-object-storage.md). Nothing to create by hand: the `files` volume
+appears with the first deploy. Set `STORAGE_PUBLIC_BASE_URL` to the files host (`https://files-test.…`,
+`https://files.…`). After the first deploy, upload one picture in the portal and open its 640 px WebP on the files host.
+
+## Reaching the API (content imports)
+The import scripts (`scripts/import-*`) need the API, which has no public host. Open a tunnel first, a different local
+port per environment so each keeps its own import manifest (`manifests/<api host>.json`):
+```sh
+ssh -N -L 16802:127.0.0.1:6802 <user>@<test server>        # then --api http://localhost:16802
+ssh -N -L 26802:127.0.0.1:6802 <user>@<production server>  # then --api http://localhost:26802
+```
 
 ## Operations scripts
 All in `scripts/deploy/`, run from the deploy directory (where `.env` and `docker-compose.prod.yml` are).
@@ -83,11 +94,11 @@ All in `scripts/deploy/`, run from the deploy directory (where `.env` and `docke
 | Script | What | When |
 |---|---|---|
 | `deploy.sh` | Pull, back up, migrate, start, check health, roll back on failure | Every deploy (CI) |
-| `backup.sh` | `backups/<time>/`: `database.dump` (pg_dump custom format) and `dp-keys.tar.gz` (the data-protection key ring); keeps 14 days | Before every deploy, and nightly through `offsite-backup.sh` |
-| `offsite-backup.sh` | `backup.sh`, checks the dump reads back, copies it to an rclone remote (an encrypted "crypt" remote over R2), keeps 30 dailies and 400 days of monthlies, reports to Telegram | Nightly, cron |
+| `backup.sh` | `backups/<time>/`: `database.dump` (pg_dump custom format) and `dp-keys.tar.gz` (the data-protection key ring); keeps 14 days. The pictures: one mirror, `backups/files/`, where only new pictures are copied | Before every deploy, and nightly through `offsite-backup.sh` |
+| `offsite-backup.sh` | `backup.sh`, checks the dump reads back, copies it and the pictures' mirror (to `<host>-files`, only new ones) to an rclone remote (an encrypted "crypt" remote), keeps 30 dailies and 400 days of monthlies, reports to Telegram | Nightly, cron |
 | `restore-test.sh <folder>` | Restores a backup into a throwaway PostgreSQL, counts the rows people rely on, checks the key ring | Quarterly and after any backup change; note the result in `docs/releases/` |
-| `restore.sh <folder>` | Puts a backup back: asks for the database name, backs up what is there, stops the apps, restores the database and key ring, starts again | Only to recover |
-| `server-check.sh` | Disk, memory, containers, each public address (home, tours, shop, media, admin sign-in, API health) and certificate expiry; Telegram on a change only; pings `SERVER_CHECK_URL` so a dead server is noticed too | Every 5 minutes, cron |
+| `restore.sh <folder>` | Puts a backup back: asks for the database name, backs up what is there, stops the apps, restores the database and key ring, puts back any picture missing from the mirror, starts again | Only to recover |
+| `server-check.sh` | Disk, memory, containers, each public address (home, tours, shop, media, portal sign-in, files health) and certificate expiry; Telegram on a change only; pings `SERVER_CHECK_URL` so a dead server is noticed too | Every 5 minutes, cron |
 | `nginx-sites.sh` | The reverse proxy's sites | When hosts change |
 
 Cron on each server (production; the test server the same with its own folder):
@@ -101,16 +112,17 @@ Cron on each server (production; the test server the same with its own folder):
 `TELEGRAM_CHAT_ID` (the same group as BranaPay's alerts or its own), `HEALTHCHECK_URL` (pinged after a good backup),
 `SERVER_CHECK_URL` (pinged every check), `DISK_WARN_PERCENT`, `MEMORY_WARN_PERCENT`, `CERT_WARN_DAYS`.
 
-**Backups and restore.** Images live in R2 with object versioning on (see above), so a deleted or overwritten
-original can be recovered from R2 itself for 30 days; the database holds which images exist. A full recovery is:
-new server → `deploy.sh` with the same `.env` → `rclone copy` the latest backup folder back → `restore.sh` on it.
+**Backups and restore.** Pictures live on the `files` volume; `backups/files/` mirrors it (nothing is removed from the
+mirror, so a deleted picture can still be found there) and goes off-site with the nightly backup. The database holds
+which pictures exist. A full recovery is: new server → `deploy.sh` with the same `.env` → `rclone copy` the latest
+backup folder and `<host>-files` (into `backups/files`) back → `restore.sh` on the folder.
 The restore test was first run on 2 December 2026 against the local stack: 408 KB backup, restored in 1 s, all
 tables present, one key in the ring; `restore.sh` round trip brought every app back healthy.
 
 ## Environment keys (minimum)
 The full list, with defaults, is `.env.example`; differences per environment are in [Environments](environments.md).
-`POSTGRES_*`, `JWT_SIGNING_KEY`, `WEB_PUBLIC_URL`, `SHOP_PUBLIC_URL`, `MEDIA_PUBLIC_URL`, `ADMIN_PUBLIC_URL`, `API_PUBLIC_URL`,
-`FILES_PUBLIC_URL`, `R2_*`, `SMTP_HOST` (Zoho), `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM_ADDRESS`,
-`WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY`, `WEBPUSH_SUBJECT`, `EMAIL_REPLY_TO`, `TURNSTILE_*`, `REVALIDATE_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`,
-`BOOTSTRAP_ADMIN_PASSWORD`, `DEPLOYMENT_BADGE` (empty in production).
+`LW_ENVIRONMENT`, `POSTGRES_*`, `JWT_SIGNING_KEY`, `WEB_PUBLIC_URL`, `SHOP_PUBLIC_URL`, `MEDIA_PUBLIC_URL`, `ADMIN_PUBLIC_URL`,
+`STORAGE_PUBLIC_BASE_URL` (the files host), `COOKIE_DOMAIN` (production only), `EMAIL_SMTP_*` (Zoho), `EMAIL_FROM_ADDRESS`,
+`WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY`, `TURNSTILE_*`, `REVALIDATE_SECRET`, `INDEXNOW_KEY` (production),
+`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`.
 `deploy.yml` refuses to deploy if a required key is empty.

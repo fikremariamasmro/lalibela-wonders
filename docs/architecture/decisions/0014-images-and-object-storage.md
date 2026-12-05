@@ -1,6 +1,6 @@
-# 0014 Images are processed with libvips and stored in S3-compatible storage
+# 0014 Images are processed with libvips and kept on the server
 
-**Status:** Accepted, 2026-11-29
+**Status:** Accepted, 2026-11-29; storage amended 2026-12-05 (see the end)
 
 ## Context
 Every tour, destination and product needs photos that load fast on Ethiopian mobile data. The
@@ -16,21 +16,31 @@ serve test and production ([ADR 0013](0013-csp-and-rendering.md)).
 - **HEIC is not decoded on the server.** The published libvips has no HEVC decoder (patents). The
   admin's file picker doesn't list HEIC, so iPhones convert photos to JPEG when uploading.
   `scripts/import-resources` decodes the library's HEIC files on a developer machine.
-- **Storage: one S3-compatible adapter** (`LalibelaWonders.Storage.S3`, AWSSDK.S3) behind Shared
-  `IObjectStorage`. Test and production use Cloudflare R2 buckets (`lw-test`, `lw-prod`) served
-  through Cloudflare at `img.staging.lalibelawonderstours.com` and `img.lalibelawonderstours.com`.
-  The local stack runs **RustFS** (Apache-2.0, S3-compatible; MinIO stopped publishing its community images in 2025) with a public-read bucket on `http://localhost:7208`, so the
-  code that talks to R2 runs on every laptop, not only on the servers.
-- **R2 compatibility settings:** checksums only when required, and no streaming payload
-  signatures. R2 rejects AWSSDK v4's defaults for both. The test server's smoke check uploads
-  and reads back one object.
+- **Storage: the server's own disk** (`LalibelaWonders.Storage.Files`) behind Shared `IObjectStorage`: a Docker
+  volume shared by the API and the worker, written atomically (temporary file, then moved into place). The same on
+  every laptop (`files_dev`), so what runs locally is what runs on the servers.
+- **The files origin** (BranaPay's pattern): the API answers the files host (`files.lalibelawonderstours.com`,
+  `files-test.…`, `localhost:7208`) with `/v/…` only, and `/v/…` on no other host. Pictures go out with a type from an
+  allowlist, `Cache-Control: public, max-age=31536000, immutable`, `Cross-Origin-Resource-Policy: cross-origin` so the
+  sites can show them, and no `noindex` in production so they can appear in image search. Originals are never served.
 - **Image hosts in the CSP:** the public apps' static policy lists the three image origins
-  (production, test, local) in `img-src`. They are fixed names in `@lalibela/site-config`, not
+  (production, test, local) in `img-src`. They are fixed names in `@lalibela/web-security`, not
   per-deployment settings, so the policy stays static.
 - **Assets are archived, never deleted.** Other modules attach images by id, and a deleted file
   would break a published page. Archived assets leave the library picker but stay served.
 
 ## Consequences
 - The worker image carries libvips (about 20 MB). The API needs it too, to check and strip uploads.
-- Variant URLs are immutable (the asset's revision is in the path), so Cloudflare and browsers cache them for a year.
+- Variant URLs are immutable (the asset's revision is in the path), so browsers cache them for a year.
+- The pictures are backed up with the database: `backup.sh` keeps a mirror where only new files are copied, and the
+  nightly backup copies it off-site.
 - A HEIC file uploaded from a desktop browser is refused with a message to export it as JPEG.
+
+## Amendment, 2026-12-05: the server's disk instead of Cloudflare R2
+The first version stored pictures in Cloudflare R2 (S3 API, AWSSDK.S3), with RustFS standing in locally, served
+through Cloudflare at `img.`. The domain's DNS stays at NameSilo, and R2 custom domains need a Cloudflare zone; the
+servers are our own (on BranaPay's VPN), and BranaPay keeps its uploads on its own server too. So pictures moved to a
+volume on each server, served by the API on the `files` host as BranaPay serves its files. This drops a provider,
+its keys and the S3 compatibility settings, and the local stack loses its RustFS container. The trade: no CDN in front
+of the pictures (each is cached by browsers for a year, and nginx compresses nothing it needn't), and backing them
+up is ours to do. Existing local pictures were copied across with rclone once.

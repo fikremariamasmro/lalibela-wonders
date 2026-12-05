@@ -1,8 +1,12 @@
-# Every pull request into dev, and every push to staging or master: the API's test suites, the web
-# workspace's checks, the dependency scan and the docs-with-code rule. Work reaches staging and
-# master by fast-forward from dev, already checked. A push to staging or master that passes also
-# builds the images and pushes them to GitHub Container Registry tagged sha-<commit> and the
-# branch; deploy.yml then deploys that commit: staging to the test server, master to production.
+# Every pull request into dev, and every push to staging: the API's test suites, the web workspace's checks, the shell,
+# secret and dependency scans, and the docs-with-code rule. A push to staging that passes builds the images, scans them
+# and pushes them to GitHub Container Registry tagged sha-<commit> and staging; deploy.yml then deploys that commit to
+# the test server.
+#
+# Actions minutes are limited, so production reuses what test ran: master moves only by fast-forward to a staging
+# commit, whose images were already built, scanned and tried on test. A push to master just tags those images master
+# and latest (a minute); deploy.yml then deploys them to production. Only a master commit that never went through
+# staging is checked and built in full. End-to-end tests run locally against the stack before staging is pushed.
 name: CI
 
 on:
@@ -20,8 +24,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Master after staging: the commit's images exist already (built, scanned, deployed to test), so they are only tagged
+  # master and latest, and every other job is skipped. Anything else: built=false, and the full run follows.
+  promote:
+    name: Reuse the images test ran
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      built: ${{ steps.find.outputs.built }}
+    steps:
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: find
+        env:
+          IS_MASTER: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        run: |
+          set -euo pipefail
+          built=false
+          if [ "$IS_MASTER" = true ]; then
+            repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+            images=(api migrator worker web shop media admin)
+            built=true
+            for image in "${images[@]}"; do
+              docker buildx imagetools inspect "$repo/$image:sha-$GITHUB_SHA" > /dev/null 2>&1 || { built=false; echo "No $image:sha-$GITHUB_SHA yet: checking and building in full."; break; }
+            done
+            if [ "$built" = true ]; then
+              for image in "${images[@]}"; do
+                docker buildx imagetools create -t "$repo/$image:master" -t "$repo/$image:latest" "$repo/$image:sha-$GITHUB_SHA"
+              done
+              echo "Reused the images staging built for $GITHUB_SHA."
+            fi
+          fi
+          echo "built=$built" >> "$GITHUB_OUTPUT"
+
   api:
     name: API tests
+    needs: promote
+    if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,6 +93,8 @@ jobs:
 
   web:
     name: Web checks
+    needs: promote
+    if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,11 +112,15 @@ jobs:
         run: pnpm typecheck
       - name: Package tests
         run: pnpm test
+      # On a push the images build every app anyway; a pull request has no images, so it builds them here.
       - name: Build every app
+        if: github.event_name == 'pull_request'
         run: pnpm build
 
   security:
     name: Dependency scan
+    needs: promote
+    if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,10 +136,29 @@ jobs:
       - run: dotnet restore api/LalibelaWonders.slnx
       - name: Known vulnerabilities
         run: bash scripts/security-audit.sh
-      - name: No secrets in the history
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  scripts:
+    name: Shell scripts
+    needs: promote
+    if: needs.promote.outputs.built != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The deploy, backup and server scripts run on the servers: no shell mistakes.
+      - name: ShellCheck
+        run: shellcheck -S warning scripts/*.sh scripts/*/*.sh
+
+  secrets:
+    name: Secret scan
+    needs: promote
+    if: needs.promote.outputs.built != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The gitleaks CLI, pinned (its GitHub action needs a paid licence for organization repositories; BranaPay's way).
+      - name: No secrets in the repository or its history
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --no-banner --redact --exit-code 1
 
   docs:
     name: Docs change with code
@@ -101,8 +172,8 @@ jobs:
 
   images:
     name: Image ${{ matrix.image }}
-    needs: [api, web, security]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging')
+    needs: [promote, api, web, security, scripts, secrets]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/staging') && needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     # Images carry no deployment's settings: each server's .env supplies them at run time.
     permissions:
@@ -144,13 +215,12 @@ jobs:
             type=gha,scope=${{ matrix.image }}
             ${{ matrix.file == 'Dockerfile.web' && 'type=gha,scope=web' || '' }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }},ignore-error=true
+      # No critical or high vulnerability with a published fix may ship. Trivy's own image, pinned, rather than its
+      # GitHub action, which a supply-chain attack hit in March 2026 (BranaPay's way). Scanned before it is pushed.
       - name: Scan the image
-        uses: aquasecurity/trivy-action@0.33.1
-        with:
-          image-ref: ${{ steps.name.outputs.repo }}:sha-${{ github.sha }}
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "1"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.1 image \
+            --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "${{ steps.name.outputs.repo }}:sha-${{ github.sha }}"
       - name: Push
         run: |
           repo="${{ steps.name.outputs.repo }}"

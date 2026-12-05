@@ -73,6 +73,12 @@ rclone copy "$dir" "$target" --immutable --retries 3
 step="checking the off-site copy"
 verify "$dir" "$target"
 
+# The pictures' mirror: only new files go up, and nothing is ever removed off-site.
+if [ -d "${BACKUP_DIR:-backups}/files" ]; then
+  step="copying the pictures"
+  rclone copy "${BACKUP_DIR:-backups}/files" "${remote%/}/${host}-files" --immutable --retries 3
+fi
+
 # The first backup of each month is kept for a year besides the dailies.
 monthly="${remote%/}/${host}-monthly"
 month="${name:0:6}"

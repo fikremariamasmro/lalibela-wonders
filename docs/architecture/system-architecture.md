@@ -10,9 +10,7 @@ flowchart TB
     S[Social links]
     STAFF[Dave and staff]
   end
-  CF[Cloudflare: DNS, CDN, WAF, Turnstile, bot rules]
-  G & AI & S & STAFF --> CF
-  CF --> NGX[nginx on the server: TLS, one site per host]
+  G & AI & S & STAFF --> NGX[nginx on the server: TLS, one site per host]
   subgraph Stack[Docker Compose project lalibela-wonders]
     WEB[apps/web<br/>apex: tours]
     SHOP[apps/shop<br/>shop.]
@@ -28,7 +26,7 @@ flowchart TB
   API --> PG
   WRK --> PG
   WRK -->|revalidate tags| WEB & SHOP & MEDIA
-  API & WRK --> R2[(Cloudflare R2<br/>media)]
+  API & WRK --> R2[(files volume<br/>pictures)]
   subgraph External[Called only from API or Worker]
     MAIL[Zoho SMTP]
     PUSH[Web Push services]
@@ -97,8 +95,8 @@ Full detail (ports, email, storage, seed data, badges): [Environments standard](
 | Environment | Hosts | Where | Deploys |
 |---|---|---|---|
 | Development | `localhost:72xx` via `docker-compose.yml` (Postgres, Mailpit, API, worker, four apps) | Developer machine | On save (`pnpm dev`, `dotnet watch`) |
-| Test | `staging.`, `shop.staging.`, `media.staging.`, `admin.staging.`, `api.staging.` — basic auth, `noindex`, TEST badge | BranaPay's test server, own compose project | Every push to `staging` that passes CI |
-| Production | apex, `shop.`, `media.`, `admin.`, `api.` (`www.` → apex) | BranaPay's production server, own compose project | Push to `master` that passes CI, after approval on `production` |
+| Test | `test.`, `shop-test.`, `media-test.`, `portal-test.`, `files-test.` — password on the public sites, `noindex`, TEST badge | BranaPay's test server, own compose project | Every push to `staging` that passes CI |
+| Production | apex, `shop.`, `media.`, `portal.`, `files.` (`www.` → apex); the API has no public host | BranaPay's production server, own compose project | Push to `master` that passes CI, after approval on `production` |
 
 ## Performance budget
 LCP < 2.5 s, INP < 200 ms, CLS < 0.1 on a mid-range phone over 4G; ≤ 1 MB transferred on a tour

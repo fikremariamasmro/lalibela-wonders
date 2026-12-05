@@ -28,7 +28,7 @@ show a broken image.
 ## Storage keys
 - Original: `originals/<assetId>.<jpg|png>` (private: never linked from a page). One per asset; reprocessing reads it again.
 - Variant: `v/<assetId>/<revision>/<width>.<avif|webp|jpg|png>`, public, `Cache-Control: public, max-age=31536000, immutable`
-- Public URL: `<Storage:PublicBaseUrl>/<key>` (`https://img.lalibelawonderstours.com/v/…` in production)
+- Public URL: `<Storage:PublicBaseUrl>/<key>` (`https://files.lalibelawonderstours.com/v/…` in production)
 
 ## Invariants
 - A `ready` asset has at least one variant in every format it promises, for its current revision.

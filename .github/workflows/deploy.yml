@@ -67,13 +67,15 @@ jobs:
           umask 177
           printf '%s\n' "$ENV_FILE" > "$DEPLOY_DIR/.env"
           for key in LW_ENVIRONMENT POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD JWT_SIGNING_KEY \
-                     WEB_PUBLIC_URL SHOP_PUBLIC_URL MEDIA_PUBLIC_URL ADMIN_PUBLIC_URL API_PUBLIC_URL COOKIE_DOMAIN \
+                     WEB_PUBLIC_URL SHOP_PUBLIC_URL MEDIA_PUBLIC_URL ADMIN_PUBLIC_URL \
                      EMAIL_SMTP_HOST EMAIL_SMTP_USERNAME EMAIL_SMTP_PASSWORD EMAIL_FROM_ADDRESS WEBPUSH_PUBLIC_KEY WEBPUSH_PRIVATE_KEY \
-                     STORAGE_SERVICE_URL STORAGE_BUCKET STORAGE_ACCESS_KEY STORAGE_SECRET_KEY STORAGE_PUBLIC_BASE_URL REVALIDATE_SECRET; do
+                     STORAGE_PUBLIC_BASE_URL REVALIDATE_SECRET; do
             grep -Eq "^${key}=.+" "$DEPLOY_DIR/.env" || { echo "ENV_FILE has no value for $key."; exit 1; }
           done
           env_name="$(grep -E '^LW_ENVIRONMENT=' "$DEPLOY_DIR/.env" | cut -d= -f2- | tr -d '"')"
           if [ "$env_name" != "$TARGET" ]; then echo "ENV_FILE says LW_ENVIRONMENT=$env_name but this is the $TARGET environment."; exit 1; fi
+          # Production's sites share the language cookie; test leaves it empty so it never mixes with production's.
+          if [ "$TARGET" = production ] && ! grep -Eq '^COOKIE_DOMAIN=.+' "$DEPLOY_DIR/.env"; then echo "ENV_FILE has no value for COOKIE_DOMAIN."; exit 1; fi
           if [ "$(grep -E '^JWT_SIGNING_KEY=' "$DEPLOY_DIR/.env" | cut -d= -f2- | tr -d '"' | wc -c)" -lt 33 ]; then
             echo "JWT_SIGNING_KEY must be at least 32 characters."; exit 1
           fi
@@ -88,7 +90,7 @@ jobs:
           # Read single values: sourcing .env would run a value with spaces or symbols as a command.
           val() { grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/' || true; }
           project="$(basename "$DEPLOY_DIR")"
-          for port in "$(val POSTGRES_PORT)" "$(val API_PORT)" "$(val WEB_PORT)" "$(val SHOP_PORT)" "$(val MEDIA_PORT)" "$(val ADMIN_PORT)" "$(val WORKER_PORT)"; do
+          for port in "$(val POSTGRES_PORT)" "$(val API_PORT)" "$(val WEB_PORT)" "$(val SHOP_PORT)" "$(val MEDIA_PORT)" "$(val ADMIN_PORT)" "$(val WORKER_PORT)" "$(val FILES_PORT)"; do
             [ -n "$port" ] || continue
             other="$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E ":${port}->" | grep -v "^${project}-" || true)"
             if [ -n "$other" ]; then echo "Host port $port is taken by another container: $other"; exit 1; fi
