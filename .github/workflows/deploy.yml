@@ -45,7 +45,7 @@ jobs:
           if [ -z "$DEPLOY_DIR" ]; then echo "Set the $TARGET environment variable DEPLOY_DIR (e.g. /srv/lalibela-wonders-$TARGET)."; exit 1; fi
           echo "Deploying $IMAGE_TAG to $TARGET in $DEPLOY_DIR"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
