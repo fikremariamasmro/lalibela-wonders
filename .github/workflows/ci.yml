@@ -36,7 +36,7 @@ jobs:
     outputs:
       built: ${{ steps.find.outputs.built }}
     steps:
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         with:
           registry: ghcr.io
@@ -73,8 +73,8 @@ jobs:
       run:
         working-directory: api
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: api/global.json
       - name: Build (warnings are errors)
@@ -97,9 +97,9 @@ jobs:
     if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -123,12 +123,12 @@ jobs:
     if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: api/global.json
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -142,7 +142,7 @@ jobs:
     if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The deploy, backup and server scripts run on the servers: no shell mistakes.
       - name: ShellCheck
         run: shellcheck -S warning scripts/*.sh scripts/*/*.sh
@@ -153,7 +153,7 @@ jobs:
     if: needs.promote.outputs.built != 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # The gitleaks CLI, pinned (its GitHub action needs a paid licence for organization repositories; BranaPay's way).
@@ -165,7 +165,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: bash scripts/check-docs.sh "origin/${{ github.base_ref }}" HEAD
@@ -191,9 +191,9 @@ jobs:
           - { image: media, file: Dockerfile.web, target: runtime }
           - { image: admin, file: Dockerfile.web, target: runtime }
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -201,7 +201,7 @@ jobs:
       - name: Image name
         id: name
         run: echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.file }}
