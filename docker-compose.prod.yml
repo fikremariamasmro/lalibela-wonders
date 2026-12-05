@@ -41,6 +41,7 @@ x-dotnet-env: &dotnet-env
   Revalidation__Targets__0: http://web:3000
   Revalidation__Targets__1: http://shop:3000
   Revalidation__Targets__2: http://media:3000
+  IndexNow__Key: ${INDEXNOW_KEY:-}
   # Cloudflare Turnstile on the public forms: empty = off (docs/standards/security.md).
   Turnstile__SecretKey: ${TURNSTILE_SECRET_KEY:-}
   # Traces and metrics: empty = off (docs/standards/observability.md).
@@ -144,6 +145,7 @@ services:
     environment:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/web:${IMAGE_TAG:-latest}
     ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-6803}:3000"]
 
@@ -152,6 +154,7 @@ services:
     environment:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/shop:${IMAGE_TAG:-latest}
     ports: ["${BIND_ADDRESS:-127.0.0.1}:${SHOP_PORT:-6804}:3000"]
 
@@ -160,6 +163,7 @@ services:
     environment:
       <<: *web-env
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
     image: ${LW_IMAGE_REPO:-ghcr.io/brana-software-solution/lalibela-wonders}/media:${IMAGE_TAG:-latest}
     ports: ["${BIND_ADDRESS:-127.0.0.1}:${MEDIA_PORT:-6805}:3000"]
 

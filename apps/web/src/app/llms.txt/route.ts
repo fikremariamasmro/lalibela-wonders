@@ -1,4 +1,4 @@
-import { appUrl } from "@lalibela/site-config";
+import { appUrl, publicUrl } from "@lalibela/site-config";
 import { destinations, pages, settings, tours } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,9 @@ export async function GET() {
     "",
     "## Guides and pages",
     ...(p.data?.items ?? []).map((page) => `- [${page.title}](${appUrl("web", "en", `/${page.slug}`)})${page.summary ? `: ${page.summary}` : ""}`),
+    "",
+    "## Shop",
+    `- [Handmade crafts from Lalibela](${appUrl("shop", "en", "/products")}): crosses, icons and textiles from named makers, sent worldwide. Details for assistants: ${publicUrl("shop")}/llms.txt`,
   ];
   return new Response(lines.join("\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

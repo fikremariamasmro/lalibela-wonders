@@ -37,6 +37,13 @@ export function NotificationBell({ locale, unread: initialUnread }: { locale: st
     return () => { cancelled = true; document.removeEventListener("mousedown", close); document.removeEventListener("keydown", escape); };
   }, [open, unreadOnly]);
 
+  // The installed app's icon shows the unread count, like a native app's (docs/standards/pwa.md).
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    if (!nav.setAppBadge) return;
+    (unread > 0 ? nav.setAppBadge(unread) : nav.clearAppBadge?.())?.catch(() => undefined);
+  }, [unread]);
+
   const [detail, setDetail] = useState<Item | null>(null);
   async function openItem(item: Item) {
     setOpen(false);

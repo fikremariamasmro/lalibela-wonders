@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { correlationId, isCrossSiteRequest, nonceRequestHeaders } from "@lalibela/web-security";
+import { correlationId, indexable, isCrossSiteRequest, nonceRequestHeaders } from "@lalibela/web-security";
 import { apiUrl, DEFAULT_LOCALE, IMAGE_ORIGINS, LANG_COOKIE, sharedCookieDomain, type Locale } from "./index";
 
 export interface LocaleProxyOptions {
@@ -70,6 +70,9 @@ export function createLocaleProxy(options: LocaleProxyOptions) {
       response = NextResponse.next({ request: { headers } });
       response.headers.set("X-Correlation-Id", id);
     }
+    // Only production's public sites are for search engines and AI assistants: test deployments and the admin say so
+    // in every response, not only in the page's meta tag and robots.txt (docs/standards/seo-and-ai.md#index-control).
+    if (!indexable() || !options.site) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     if (hasLocale && request.cookies.get(LANG_COOKIE)?.value !== first)
       // HttpOnly: only the server reads it; Secure on HTTPS.
       response.cookies.set(LANG_COOKIE, first, { path: "/", sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:", maxAge: 60 * 60 * 24 * 365, domain: sharedCookieDomain() });

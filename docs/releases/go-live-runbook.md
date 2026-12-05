@@ -55,8 +55,9 @@ DNS has to move to **Cloudflare** before anything else: R2 (image storage) can o
     ```sh
     sudo certbot certonly --nginx --cert-name lw-staging -d staging.lalibelawonderstours.com -d shop.staging.lalibelawonderstours.com \
       -d media.staging.lalibelawonderstours.com -d admin.staging.lalibelawonderstours.com -d api.staging.lalibelawonderstours.com
+    sudo apt install apache2-utils && sudo htpasswd -c /etc/nginx/lalibela-test.htpasswd preview   # a password to share with Dave
     bash scripts/deploy/nginx-sites.sh --base staging.lalibelawonderstours.com --ports 68 --cert-name lw-staging \
-      | sudo tee /etc/nginx/conf.d/lalibela-wonders-test.conf
+      --basic-auth /etc/nginx/lalibela-test.htpasswd | sudo tee /etc/nginx/conf.d/lalibela-wonders-test.conf
     sudo install -m 644 scripts/deploy/lalibela-proxy.conf /etc/nginx/lalibela-proxy.conf
     sudo nginx -t && sudo systemctl reload nginx
     ```
@@ -64,7 +65,7 @@ DNS has to move to **Cloudflare** before anything else: R2 (image storage) can o
     with `LW_ENVIRONMENT=test`). Then `git push origin dev:staging`. CI builds the images and the deploy job runs on the server.
 14. **Content**: run `import-resources`, `import-catalog`, then `import-content` against `https://api.staging.lalibelawonderstours.com`
     (each script's README). In the admin, set the payment instructions for tours and for the shop, the shop's shipping rates and the products.
-15. **Checks**: `scripts/smoke/run-all.sh`; a booking and a shop order end to end (emails arrive at `EMAIL_DEV_RECIPIENT`); upload an image
+15. **Checks**: `scripts/smoke/run-all.sh`; `PREVIEW_AUTH=preview:<password>` in `backup.env` for `server-check.sh`; a booking and a shop order end to end (emails arrive at `EMAIL_DEV_RECIPIENT`); upload an image
     and open its WebP; the v1 addresses (`/tours/<slug>`, `/destinations/<slug>`, `/about`, `/contact`, `/book`) answer 301 to their
     new pages. **Dave signs off.**
 
@@ -85,7 +86,7 @@ DNS has to move to **Cloudflare** before anything else: R2 (image storage) can o
     sudo nginx -t && sudo systemctl reload nginx
     ```
 18. **GitHub** environment `production` (required reviewer): `DEPLOY_DIR`, and `ENV_FILE` with `LW_ENVIRONMENT=production`, `SEED_MODE=System`,
-    real Turnstile keys and the Zoho password. Merge `staging` into `master` and approve the deploy.
+    real Turnstile keys, the Zoho password and `INDEXNOW_KEY` (`openssl rand -hex 16`; test leaves it empty). Merge `staging` into `master` and approve the deploy.
 19. **Production content**: the same imports as step 14, against `https://api.lalibelawonderstours.com`; payment instructions; products;
     shipping rates. Check the site before anyone sees it:
     `curl --resolve lalibelawonderstours.com:443:<server-ip> https://lalibelawonderstours.com/en`.
@@ -98,7 +99,8 @@ DNS has to move to **Cloudflare** before anything else: R2 (image storage) can o
     - `server-check.sh` is green.
 22. **After**:
     - Search Console (Domain property, DNS-verified): submit the sitemaps of the tours site and the shop;
-    - IndexNow ping;
+    - IndexNow: check `https://lalibelawonderstours.com/indexnow-key.txt` shows the key, then
+      `bash scripts/seo/indexnow-submit.sh` in the deploy directory (the worker sends changes from then on);
     - Bing Webmaster;
     - the cron jobs (offsite backup, server check);
     - release notes `docs/releases/v1.0.0.md`.

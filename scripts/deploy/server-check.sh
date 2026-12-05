@@ -5,7 +5,8 @@
 #   */15 * * * * cd /home/<user>/lalibela-wonders-prod && bash scripts/deploy/server-check.sh >> backups/server-check.log 2>&1
 #
 # Reads TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID and BACKUP_HOST from backup.env (as offsite-backup.sh does), and there
-# optionally DISK_WARN_PERCENT (default 85) and MEMORY_WARN_PERCENT (default 90).
+# optionally DISK_WARN_PERCENT (default 85), MEMORY_WARN_PERCENT (default 90) and, on test, PREVIEW_AUTH=name:password
+# for the public sites' password (nginx-sites.sh --basic-auth).
 set -euo pipefail
 
 # Read KEY=value lines without running them as shell, so a value can't execute anything.
@@ -15,6 +16,7 @@ chat="$(setting TELEGRAM_CHAT_ID)"
 host="$(setting BACKUP_HOST)"; host="${host:-$(hostname -s)}"
 disk_limit="$(setting DISK_WARN_PERCENT)"; disk_limit="${disk_limit:-85}"
 memory_limit="$(setting MEMORY_WARN_PERCENT)"; memory_limit="${memory_limit:-90}"
+preview_auth="$(setting PREVIEW_AUTH)"
 state="backups/.server-check"
 mkdir -p backups
 
@@ -60,7 +62,7 @@ admin="$(env_val ADMIN_PUBLIC_URL)"; api="$(env_val API_PUBLIC_URL)"
 check_url() {
   local key="$1" url="$2" code
   [ -n "$url" ] || return 0
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -L "$url" || true)"; code="${code:-000}"
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -L ${preview_auth:+-u "$preview_auth"} "$url" || true)"; code="${code:-000}"
   case "$code" in 2*|3*) ;; *) add "url:$key" "${url} answers ${code}";; esac
 }
 check_url web "${web:+$web/en}"

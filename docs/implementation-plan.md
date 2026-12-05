@@ -123,7 +123,7 @@ The payment gateway may move earlier than Phase 4 once chosen; it changes no oth
 - [x] JSON-LD builders per page type; sitemaps (pages, tours, destinations, images); hreflang + x-default; breadcrumbs; `llms.txt` listing all three public apps; robots with AI crawler policy (2026-12-01: JSON-LD, sitemap with images, hreflang, breadcrumbs, llms.txt and robots done)
 - [ ] Cookie consent shared across subdomains; GA4 and pixels only after consent (2026-12-01: the sites set only the language cookie and the currency choice, which need no consent, so no banner yet; it comes with the first statistics tool)
 - [x] Currency display (USD stored; EUR, GBP, ETB from the daily FX rate) (2026-12-01: header picker, euros by default in de/fr, remembered per device)
-- [ ] PWA: installable, offline page, static cache only
+- [x] PWA: installable, offline page, static cache only; the admin as an app (shortcuts, install prompt, app badge, iOS home screen) (2026-12-05)
 - [ ] `apps/shop` and `apps/media` live as "coming soon" pages with email sign-up, so the hosts exist and are linked
 
 ### 1.4 Bookings, Payments (manual), Notifications — weeks 7–9

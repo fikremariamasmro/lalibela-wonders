@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     description: t("description"),
     robots: indexable() ? { index: true, follow: true } : { index: false, follow: false },
     formatDetection: { telephone: false },
+    icons: { icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/icon.svg", type: "image/svg+xml" }], apple: "/icons/apple-touch-icon.png" },
     alternates: {
       canonical: appUrl(APP, locale),
       languages: { ...Object.fromEntries(LOCALES.map((l) => [LOCALE_TAGS[l].hreflang, appUrl(APP, l)])), "x-default": appUrl(APP, DEFAULT_LOCALE) },

@@ -13,19 +13,23 @@
 # --ports      the first two digits of the environment's host ports: 68 for 6802-6806
 # --www        also redirect www.<base> to <base> (production)
 # --only-from  serve only these networks (repeatable), such as a VPN's for test: everyone else gets 403
+# --basic-auth an htpasswd file: the public sites (tours, shop, media) ask for a name and password, so test is never
+#              seen or indexed by outsiders (test: htpasswd -c /etc/nginx/lalibela-test.htpasswd preview). The API and
+#              admin stay open: the admin has its own sign-in, and the browser apps call the API directly.
 # --certs      where each host's certificate lives, as <certs>/<host>/fullchain.pem (default /etc/letsencrypt/live)
 # --cert-name  one certificate for every host, in <certs>/<cert-name>/
 # --nginx      the nginx version the sites are for (default: the one installed, else 1.25.1)
 # Images (img.) are served by Cloudflare R2, not here (ADR 0014).
 set -euo pipefail
 
-base="" prefix="" www=no certs="/etc/letsencrypt/live" cert_name="" nginx_version="" only=()
+base="" prefix="" www=no certs="/etc/letsencrypt/live" cert_name="" nginx_version="" basic_auth="" only=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --base) base="$2"; shift 2 ;;
     --ports) prefix="$2"; shift 2 ;;
     --www) www=yes; shift ;;
     --only-from) only+=("$2"); shift 2 ;;
+    --basic-auth) basic_auth="$2"; shift 2 ;;
     --certs) certs="$2"; shift 2 ;;
     --cert-name) cert_name="$2"; shift 2 ;;
     --nginx) nginx_version="$2"; shift 2 ;;
@@ -109,6 +113,10 @@ for site in "${sites[@]}"; do
   printf '    %s\n' "$compression"
   allow_block "    " ${only[@]+"${only[@]}"}
   printf '    client_max_body_size %s;\n\n' "$body"
+  if [ "$public" = yes ] && [ -n "$basic_auth" ]; then
+    printf '    # Test: a name and password for people; the worker reaches the sites directly, not through here.\n'
+    printf '    auth_basic "Lalibela Wonders test";\n    auth_basic_user_file %s;\n\n' "$basic_auth"
+  fi
   if [ "$public" = yes ]; then
     printf '    # The worker refreshes cached pages over the internal network; from outside the route does not exist\n'
     printf '    # (docs/standards/revalidation.md).\n'

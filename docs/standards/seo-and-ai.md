@@ -25,7 +25,7 @@ missing any item in the checklist.
 | Festival departure | `Event` with `offers`, `location`, `startDate`, `endDate` |
 | Destination | `TouristDestination`, `includesAttraction` (`TouristAttraction` with `geo`) |
 | Product (Phase 2) | `Product`, `Offer`, `OfferShippingDetails`, `MerchantReturnPolicy`, `Brand` |
-| Shop category | `CollectionPage` + `ItemList` |
+| Shop category, all pieces | `CollectionPage` + `ItemList` of the pieces shown, `isPartOf` the shop's `WebSite` |
 | Story | `Article`/`BlogPosting`, `VideoObject`, `Person` author |
 | About | `AboutPage`, `Person` (Dave: `jobTitle`, `knowsLanguage`, `sameAs`) |
 | Reviews | `Review`/`AggregateRating` only on tours and products, only for reviews collected on our site |
@@ -47,11 +47,24 @@ Business Profile exactly (from site settings, one source).
 - Each host has its own `robots.txt`, `sitemap.xml` and `llms.txt`; the apex `llms.txt` also lists the key shop and media pages.
 
 ## Index control
-- `noindex` on staging, admin, cart, checkout, payment return pages, search results and filter
-  combinations. Non-production deployments are `noindex` via the deployment badge and send
-  `X-Robots-Tag: noindex`.
-- `robots.ts` points to the sitemap index; sitemaps split by type and rebuilt on publish.
-- IndexNow pinged by the worker on publish (production only); Search Console and Bing Webmaster verified.
+- Only production's public sites are indexable (`indexable()` in `@lalibela/web-security`, from `LW_ENVIRONMENT`).
+  Everywhere else, and always on the admin, the page says `noindex`, `robots.txt` disallows everything and the shared
+  proxy (`packages/site-config/src/proxy.ts`) sends `X-Robots-Tag: noindex, nofollow` on every response.
+- Test's public sites are also behind a name and password (`nginx-sites.sh --basic-auth`), so a stray link can't
+  get them crawled. Give the checks the password as `PREVIEW_AUTH=name:password` (`headers.sh`; `backup.env` for
+  `server-check.sh`).
+- `noindex` also on cart, checkout, payment return pages, search results and filter combinations.
+- `robots.ts` points to the sitemap; sitemaps are rebuilt on publish (revalidation).
+- **IndexNow** (Bing, Yandex, Seznam, Naver and the others that share it), production only:
+  - `INDEXNOW_KEY` (32 hex characters, `openssl rand -hex 16`) in the environment's `.env`; empty turns it off.
+  - The web, shop and media sites serve it at `/indexnow-key.txt` (404 when empty).
+  - The worker's `seo.indexnow` job (`IndexNowJob` in `LalibelaWonders.Senders.Revalidation`) reads the three
+    sitemaps every 30 minutes over the internal network and sends addresses that are new or have a newer `lastmod`,
+    one request per host. It remembers the sitemaps in memory, so its first run after a restart only takes note;
+    if any sitemap can't be read it skips the run, and a failed send is retried next time.
+  - At launch, send everything once: `bash scripts/seo/indexnow-submit.sh` from the production deploy directory.
+- Google doesn't use IndexNow: verify the domain in Search Console and submit each host's sitemap there; Bing
+  Webmaster Tools can import from Search Console.
 
 ## AI assistants
 - **Let them in.** `robots.ts` allows Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User,
@@ -59,7 +72,8 @@ Business Profile exactly (from site settings, one source).
   Google-Extended, CCBot) allowed by default (being known to models is the goal). Check that
   Cloudflare's AI-crawler blocking is off for these.
 - **`/llms.txt`** generated from published content (BranaPay route pattern): what the business is,
-  key tours, guides, contact.
+  key tours, guides, contact. The shop's lists how buying and shipping work (staff confirm the postage before
+  payment), each kind of craft, every piece in stock with its price, and the makers; the tours site's links to it.
 - **Answer-ready guide pages:** a direct two-sentence answer first, then detail, then FAQ; every
   time-sensitive page shows "Updated <date>". Priority guides are listed in the implementation plan.
 - **One entity everywhere:** same name, phone, address, logo and founder across site and profiles.

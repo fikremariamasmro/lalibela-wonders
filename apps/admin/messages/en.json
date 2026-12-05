@@ -1876,5 +1876,14 @@
       "notePlaceholder": "e.g. The post office raised its rates this week.",
       "submit": "Confirm and email {name}"
     }
+  },
+  "install": {
+    "title": "Install the admin app",
+    "text": "Open it from your home screen in its own window, and get booking and order notifications on this device.",
+    "install": "Install",
+    "later": "Not now",
+    "close": "Close",
+    "shareIcon": "Share",
+    "apple": "Tap <share></share> Share, then “Add to Home Screen”."
   }
 }

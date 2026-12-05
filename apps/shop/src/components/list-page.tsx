@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import type { Locale } from "@lalibela/site-config";
+import { appUrl, ORGANIZATION_ID_PATH, publicUrl, type Locale } from "@lalibela/site-config";
 import type { Category, ProductCard } from "@/lib/data";
 import { origin } from "@/lib/seo";
 import { Breadcrumbs } from "./breadcrumbs";
 import { ProductGrid } from "./product-grid";
 import { CurrencyNote } from "./currency";
+import { JsonLd } from "./json-ld";
 
 /** All pieces, or one category's: a head, chips for the categories, and the sortable grid. */
 export async function ListPage({ locale, items, cats, current }: { locale: Locale; items: ProductCard[]; cats: Category[]; current: Category | null }) {
@@ -35,6 +36,21 @@ export async function ListPage({ locale, items, cats, current }: { locale: Local
         {items.length > 0 ? <ProductGrid items={items} locale={locale} showCategory={!current} /> : <div className="lw-empty"><p>{t("empty")}</p></div>}
         <CurrencyNote />
       </div>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: current?.name ?? t("title"),
+        description: current?.summary ?? t("lead"),
+        url: current ? appUrl("shop", locale, `/category/${current.slug}`) : appUrl("shop", locale, "/products"),
+        inLanguage: locale,
+        isPartOf: { "@type": "WebSite", name: "Lalibela Wonders Shop", url: publicUrl("shop") },
+        publisher: { "@id": `${publicUrl("web")}${ORGANIZATION_ID_PATH}` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: items.length,
+          itemListElement: items.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: appUrl("shop", locale, `/products/${p.slug}`), name: p.title })),
+        },
+      }} />
     </>
   );
 }

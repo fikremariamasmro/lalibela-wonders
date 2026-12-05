@@ -3,7 +3,7 @@
 // Next.js's fingerprinted build files and icons are cached. API calls are never touched.
 const VERSION = "lw-shop-v1";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon.svg"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon.svg", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));

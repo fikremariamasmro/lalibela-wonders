@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, Toaster } from "@lalibela/ui";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
+import { InstallApp } from "./install-app";
 
 /** Every signed-in screen: the menu at the side (a slide-out sheet on phones), the top bar, and the page. */
 export function AppShell({ locale, me, unread, children }: {
@@ -39,6 +40,7 @@ export function AppShell({ locale, me, unread, children }: {
           <div className="w-full">{children}</div>
         </main>
       </div>
+      <InstallApp />
       <Toaster position="top-right" richColors />
     </div>
   );

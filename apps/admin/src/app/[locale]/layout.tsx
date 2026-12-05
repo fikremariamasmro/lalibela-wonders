@@ -28,6 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("description"),
     robots: { index: false, follow: false },
     formatDetection: { telephone: false },
+    // Installed on an iPhone or iPad (Add to Home Screen): its own window, title and icon (docs/standards/pwa.md).
+    appleWebApp: { capable: true, title: badge ? `LW Admin ${badge.label}` : "LW Admin", statusBarStyle: "default" },
+    icons: { icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/icon.svg", type: "image/svg+xml" }], apple: "/icons/apple-touch-icon.png" },
   };
 }
 

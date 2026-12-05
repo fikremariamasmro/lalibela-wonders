@@ -3,6 +3,7 @@
 # referrer policy, no framing, and no server banner. A web page also needs a permissions policy and HSTS. Run locally
 # (defaults: the docker compose ports) or against an environment by giving its addresses:
 #   WEB_URL=https://... SHOP_URL=... MEDIA_URL=... ADMIN_URL=... API_URL=... bash scripts/smoke/headers.sh
+# Test's public sites ask for a password (nginx-sites.sh --basic-auth): give it as PREVIEW_AUTH=name:password.
 set -uo pipefail
 
 WEB_URL=${WEB_URL:-http://localhost:7203}
@@ -23,7 +24,7 @@ lacks() {
 }
 page() {
   local name="$1" url="$2" headers before=$failed
-  headers="$(curl -sS -D - -o /dev/null --max-time 15 "$url")" || { echo "FAIL $name: $url didn't answer"; failed=1; return; }
+  headers="$(curl -sS -D - -o /dev/null --max-time 15 ${PREVIEW_AUTH:+-u "$PREVIEW_AUTH"} "$url")" || { echo "FAIL $name: $url didn't answer"; failed=1; return; }
   has "$name" "$headers" content-security-policy "frame-ancestors 'none'"
   has "$name" "$headers" content-security-policy "object-src 'none'"
   has "$name" "$headers" x-content-type-options "^nosniff$"

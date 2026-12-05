@@ -69,6 +69,7 @@ builder.Services.AddWebPushSender(builder.Configuration);
 builder.Services.AddS3Storage(builder.Configuration);
 // Tells the public apps which cached pages changed (docs/standards/revalidation.md).
 builder.Services.AddPageRevalidation(builder.Configuration);
+builder.Services.AddIndexNow(builder.Configuration);
 
 var app = builder.Build();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
